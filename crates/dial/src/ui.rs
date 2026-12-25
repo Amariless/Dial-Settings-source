@@ -120,34 +120,18 @@ pub struct Start {
 }
 
 pub fn run(start: Start) -> Result<(), Box<dyn std::error::Error>> {
-    let began = std::time::Instant::now();
     let win = MainWindow::new()?;
     // Before anything writes a text.
     let prefs = Prefs::load();
     frame::speak(&prefs.language);
-    if std::env::var_os("DIAL_TIMING").is_some() {
-        // The first frames: an empty window, then the catalog, then values.
-        let mut left = 5;
-        win.window().set_rendering_notifier(move |state, _| {
-            if matches!(state, slint::RenderingState::AfterRendering) && left > 0 {
-                left -= 1;
-                let rows = UI.with(|u| u.try_borrow().ok().and_then(|u| Some(u.as_ref()?.lines.len())));
-                eprintln!(
-                    "{:>5} ms  frame, {} rows",
-                    began.elapsed().as_millis(),
-                    rows.unwrap_or(0)
-                );
-            }
-        })?;
-    }
-    slint::set_xdg_app_id("dial")?;
+    slint::set_xdg_app_id("io.github.Amariless.DialSettings")?;
     let theme_error = theme::apply(&win, &prefs).err();
     win.set_version(env!("CARGO_PKG_VERSION").into());
     connect(&win);
 
     let mut paths = Paths::from_env();
-    if let Ok(me) = std::env::current_exe() {
-        paths.guardian = vec![me.to_string_lossy().into_owned(), "guard".into()];
+    if let Some(me) = crate::cli::myself() {
+        paths.guardian = vec![me, "guard".into()];
     }
     paths.watch = vec![theme::user_dir(), theme::caelestia_scheme()];
     let service = Service::start(paths, |e| {

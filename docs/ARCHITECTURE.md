@@ -103,4 +103,4 @@ code.
 
 `DIAL_CONFIG_DIR`, `DIAL_STATE_DIR` and `DIAL_CACHE_DIR` move Dial's own
 files. Set `XDG_CONFIG_HOME` to a copy to also protect everybody else's.
-`DIAL_TIMING=1` prints when the first frames appear.
+`WAYLAND_DEBUG=1` shows when each frame is handed over.

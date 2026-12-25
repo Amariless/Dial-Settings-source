@@ -1,0 +1,22 @@
+[Desktop Entry]
+Type=Application
+Name=Dial Settings
+GenericName=Settings
+GenericName[es]=Ajustes
+GenericName[pt]=Configurações
+GenericName[fr]=Réglages
+GenericName[de]=Einstellungen
+GenericName[it]=Impostazioni
+Comment=All your KDE Plasma settings in one place
+Comment[es]=Todos los ajustes de KDE Plasma en un solo lugar
+Comment[pt]=Todas as configurações do KDE Plasma em um só lugar
+Comment[fr]=Tous les réglages de KDE Plasma au même endroit
+Comment[de]=Alle Einstellungen von KDE Plasma an einem Ort
+Comment[it]=Tutte le impostazioni di KDE Plasma in un solo posto
+Exec=dial
+Icon=io.github.Amariless.DialSettings
+Terminal=false
+Categories=Settings;DesktopSettings;
+Keywords=config;preferences;theme;kwin;plasma;ajustes;configuración;preferencias;caelestia;
+StartupNotify=true
+StartupWMClass=io.github.Amariless.DialSettings

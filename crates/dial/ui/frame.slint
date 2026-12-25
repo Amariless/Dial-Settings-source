@@ -96,15 +96,17 @@ component Knob inherits Rectangle {
         border-radius: self.width / 2;
         background: Theme.surface;
     }
-    Rectangle {
-        property <length> r: side * 0.185 * 1px;
-        width: side * 0.05 * 1px;
-        height: side * 0.15 * 1px;
-        border-radius: self.width / 2;
-        x: parent.width / 2 + sin(hand) * r - self.width / 2;
-        y: parent.height / 2 - cos(hand) * r - self.height / 2;
-        transform-rotation: hand;
-        background: Theme.accent;
+    // A line instead of a turned rectangle: the renderer doesn't rotate.
+    Path {
+        width: side * 1px;
+        height: self.width;
+        viewbox-width: 1;
+        viewbox-height: 1;
+        stroke: Theme.accent;
+        stroke-width: side * 0.05 * 1px;
+        stroke-line-cap: round;
+        MoveTo { x: 0.5 + sin(hand) * 0.135; y: 0.5 - cos(hand) * 0.135; }
+        LineTo { x: 0.5 + sin(hand) * 0.235; y: 0.5 - cos(hand) * 0.235; }
     }
     TouchArea {
         mouse-cursor: pointer;

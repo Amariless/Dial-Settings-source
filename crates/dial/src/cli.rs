@@ -15,12 +15,19 @@ type Res = Result<(), Box<dyn std::error::Error>>;
 
 pub const HOLD_SECONDS: u64 = 20;
 
+/// This program, for the processes that outlive the window. The files inside
+/// an AppImage go away when it closes, so there it is the AppImage.
+pub fn myself() -> Option<String> {
+    let me = std::env::var_os("APPIMAGE").or_else(|| Some(std::env::current_exe().ok()?.into()));
+    Some(me?.to_string_lossy().into_owned())
+}
+
 /// Stops KDE from acting on shortcuts while new keys are being pressed. If
 /// this program dies meanwhile, another process of ours lets them go.
 pub fn hold_shortcuts(on: bool) {
     if on {
-        let Ok(me) = std::env::current_exe() else { return };
-        let argv = [me.to_string_lossy().into_owned(), "release-shortcuts".into()];
+        let Some(me) = myself() else { return };
+        let argv = [me, "release-shortcuts".into()];
         if command::launch_apart(&argv).is_err() {
             return;
         }

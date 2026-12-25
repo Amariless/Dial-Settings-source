@@ -19,7 +19,9 @@ slint = { version = "1.19", default-features = false, features = [
     "std",
     "compat-1-2",
     "backend-winit",
-    "renderer-femtovg",
+    # Looks the same as the OpenGL one, scrolls as cheaply even at 2560x1440,
+    # takes 40 MB less and needs no graphics driver.
+    "renderer-software",
     "accessibility",
     "unstable-winit-030",
 ] }

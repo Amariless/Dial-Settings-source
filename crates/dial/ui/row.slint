@@ -363,10 +363,8 @@ export component SettingRow inherits VerticalLayout {
                                     spacing: 2px;
                                     Text { text: data.children; color: Theme.dim; font-size: Theme.small; vertical-alignment: center; }
                                     Icon {
-                                        source: Icons.right;
+                                        source: data.expanded ? Icons.down : Icons.right;
                                         side: Theme.small * 1.2;
-                                        transform-rotation: data.expanded ? 90deg : 0deg;
-                                        animate transform-rotation { duration: Theme.motion; }
                                     }
                                 }
                                 TouchArea {

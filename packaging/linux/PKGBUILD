@@ -1,0 +1,27 @@
+# Maintainer: Amariless <179225926+Amariless@users.noreply.github.com>
+# Installs the program of the public releases. With a new version: change
+# pkgver and run updpkgsums.
+pkgname=dial-settings-bin
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="All your KDE Plasma settings in one place"
+arch=('x86_64')
+url="https://github.com/Amariless/Dial-Settings"
+license=('MIT')
+depends=('gcc-libs' 'fontconfig' 'libxkbcommon' 'libxkbcommon-x11' 'wayland' 'libx11' 'libxcursor' 'libxi' 'hicolor-icon-theme')
+optdepends=('systemsettings: open the original page of a setting'
+            'kscreen: screens'
+            'libpulse: volume and sound devices'
+            'power-profiles-daemon: power profiles'
+            'curl: notice of new versions')
+provides=('dial-settings')
+conflicts=('dial-settings')
+options=('!strip' '!debug')
+source=("$url/releases/download/v$pkgver/dial-settings-$pkgver-x86_64.tar.gz")
+sha256sums=('SKIP')
+
+package() {
+    cd "dial-settings-$pkgver"
+    cp -r usr "$pkgdir/"
+    install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" LICENSE CREDITS.md
+}

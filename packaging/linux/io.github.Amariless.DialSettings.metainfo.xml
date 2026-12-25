@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.Amariless.DialSettings</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Dial Settings</name>
+  <summary>All your KDE Plasma settings in one place</summary>
+  <summary xml:lang="es">Todos los ajustes de KDE Plasma en un solo lugar</summary>
+  <developer id="io.github.amariless"><name>Amariless</name></developer>
+  <description>
+    <p>A fast settings window for KDE Plasma 6. It finds the settings of Plasma, of your programs and of projects such as Caelestia, groups them by what they do, and lets you change them with previews, screen maps and shortcut capture.</p>
+    <p>Every change saves a copy first and can be undone. What your version of Plasma does differently is shown locked, with the reason and a way to KDE's own page.</p>
+  </description>
+  <launchable type="desktop-id">io.github.Amariless.DialSettings.desktop</launchable>
+  <url type="homepage">https://github.com/Amariless/Dial-Settings</url>
+  <url type="bugtracker">https://github.com/Amariless/Dial-Settings/issues</url>
+  <provides><binary>dial</binary></provides>
+  <content_rating type="oars-1.1"/>
+  <releases><release version="1.0.0" date="2026-12-25"/></releases>
+</component>
