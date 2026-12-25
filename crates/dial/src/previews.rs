@@ -79,13 +79,13 @@ fn make(list: &str, value: &str) -> Option<Look> {
         }
         "color-schemes" => {
             let file = find_file(&format!("color-schemes/{value}.colors"))?;
-            scheme(&std::fs::read_to_string(file).ok()?)
+            scheme(&kconfig::parse(&std::fs::read_to_string(file).ok()?))
         }
         "plasma-themes" => {
             let own = package("plasma/desktoptheme").map(|d| d.join("colors"));
             let text = own.and_then(|f| std::fs::read_to_string(f).ok());
             // Without colors of its own it follows the system's.
-            scheme(&text.or_else(|| std::fs::read_to_string(expand("$XDG_CONFIG_HOME/kdeglobals")).ok())?)
+            scheme(&text.map_or_else(crate::theme::desktop, |t| kconfig::parse(&t)))
         }
         "dial-themes" => Some(Look::Scheme(crate::theme::sample(value)?)),
         "icon-themes" => icons(value),
@@ -99,7 +99,7 @@ fn find_dir(sub: &str) -> Option<PathBuf> {
     data_dirs().into_iter().map(|d| d.join(sub)).find(|p| p.is_dir())
 }
 
-fn find_file(sub: &str) -> Option<PathBuf> {
+pub fn find_file(sub: &str) -> Option<PathBuf> {
     data_dirs().into_iter().map(|d| d.join(sub)).find(|p| p.is_file())
 }
 
@@ -161,18 +161,17 @@ fn color(doc: &kconfig::KDoc, group: &str, key: &str) -> Option<Color> {
     Some(Color::from_rgb_u8(r, g, b))
 }
 
-fn scheme(text: &str) -> Option<Look> {
-    let doc = kconfig::parse(text);
-    let window = color(&doc, "Colors:Window", "BackgroundNormal")?;
+fn scheme(doc: &kconfig::KDoc) -> Option<Look> {
+    let window = color(doc, "Colors:Window", "BackgroundNormal")?;
     Some(Look::Scheme([
         window,
-        color(&doc, "Colors:View", "BackgroundNormal").unwrap_or(window),
-        color(&doc, "Colors:Window", "ForegroundNormal")?,
-        color(&doc, "Colors:Selection", "BackgroundNormal")
-            .or_else(|| color(&doc, "Colors:View", "DecorationFocus"))
+        color(doc, "Colors:View", "BackgroundNormal").unwrap_or(window),
+        color(doc, "Colors:Window", "ForegroundNormal")?,
+        color(doc, "Colors:Selection", "BackgroundNormal")
+            .or_else(|| color(doc, "Colors:View", "DecorationFocus"))
             .unwrap_or(Color::from_rgb_u8(61, 174, 233)),
-        color(&doc, "Colors:Header", "BackgroundNormal")
-            .or_else(|| color(&doc, "WM", "activeBackground"))
+        color(doc, "Colors:Header", "BackgroundNormal")
+            .or_else(|| color(doc, "WM", "activeBackground"))
             .unwrap_or(window),
     ]))
 }
@@ -357,9 +356,8 @@ fn cursor(b: &[u8]) -> Option<Pixmap> {
 /// the top of a window with them. The other frames are programs, and take
 /// the colors of the system.
 fn frame(value: &str) -> Option<Look> {
-    let system = || scheme(&std::fs::read_to_string(expand("$XDG_CONFIG_HOME/kdeglobals")).ok()?);
     let Some(name) = value.strip_prefix("__aurorae__svg__") else {
-        return system();
+        return scheme(&crate::theme::desktop());
     };
     let dir = find_dir(&format!("aurorae/themes/{name}"))?;
     let read = |f: &str| ["svg", "svgz"].iter().find_map(|x| svg(&dir.join(format!("{f}.{x}"))));
@@ -421,7 +419,7 @@ fn frame(value: &str) -> Option<Look> {
     }
     let bar = size("TitleHeight", 20.0);
     // What a program would paint inside.
-    if let Some(Look::Scheme([_, view, ..])) = system() {
+    if let Some(Look::Scheme([_, view, ..])) = scheme(&crate::theme::desktop()) {
         let (x, y) = (
             MARGIN + size("BorderLeft", 5.0),
             MARGIN + size("TitleEdgeTop", 5.0) + bar + size("TitleEdgeBottom", 5.0),

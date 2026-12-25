@@ -543,7 +543,9 @@ impl Ui {
         let (a, b) = to.split_once('/').map_or((to, None), |(a, b)| (a, Some(b)));
         let topics = &self.snap.nav.topics;
         if let Some(t) = topics.iter().position(|t| t.id == a) {
-            let p = b.map_or(Some(0), |b| topics[t].pages.iter().position(|p| p.title == b));
+            // By its name on screen, or the original one, the same in every language.
+            let named = |p: &dial_core::nav::Page, b: &str| p.title == b || lang::source(&p.title) == b;
+            let p = b.map_or(Some(0), |b| topics[t].pages.iter().position(|p| named(p, b)));
             if let Some(p) = p {
                 self.open(t, p);
                 return true;

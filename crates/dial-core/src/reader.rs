@@ -94,13 +94,17 @@ fn xdg_config_dirs() -> &'static [PathBuf] {
 }
 
 /// A file of KDE's with every layer: the user's, Plasma's and the system's.
-pub fn kde_file(name: &str) -> kconfig::KDoc {
+pub fn kde_text(name: &str) -> String {
     let layers = xdg_config_dirs().iter().rev().map(|d| d.join(name));
     let texts = layers
         .chain([expand("$XDG_CONFIG_HOME").join(name)])
         .map(|p| std::fs::read(p).unwrap_or_default());
     let all: Vec<String> = texts.map(|b| String::from_utf8_lossy(&b).into_owned()).collect();
-    kconfig::parse(&all.join("\n"))
+    all.join("\n")
+}
+
+pub fn kde_file(name: &str) -> kconfig::KDoc {
+    kconfig::parse(&kde_text(name))
 }
 
 /// The command behind a reading. The arrangement of the screens comes out of

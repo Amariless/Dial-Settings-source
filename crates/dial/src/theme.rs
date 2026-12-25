@@ -6,11 +6,12 @@ use std::path::PathBuf;
 
 use dial_core::backend::kconfig;
 use dial_core::fsutil::expand;
-use dial_core::reader::kde_file;
+use dial_core::reader::kde_text;
 use dial_core::{data, tr, value};
 use serde::Deserialize;
 use slint::{Color, ComponentHandle};
 
+use crate::previews::find_file;
 use crate::{MainWindow, Theme};
 
 /// Has everything; the others only say what they change.
@@ -294,19 +295,35 @@ fn qt_font(t: &str) -> Option<(String, f32)> {
     Some((family, (points * 96.0 / 72.0).round()))
 }
 
-/// By the window color; Plasma leaves it out while its first theme is in use.
+/// kdeglobals, with its colors. Plasma leaves them out until another scheme
+/// is chosen: then they are the ones of the scheme that the theme names.
+pub fn desktop() -> kconfig::KDoc {
+    let text = kde_text("kdeglobals");
+    let kde = kconfig::parse(&text);
+    if kde.get(&["Colors:Window".into()], "BackgroundNormal").is_some() {
+        return kde;
+    }
+    let scheme = |d: &kconfig::KDoc, g: &[&str]| {
+        let group: Vec<String> = g.iter().map(|g| g.to_string()).collect();
+        d.get(&group, "ColorScheme").map(str::to_string)
+    };
+    let of_theme = || {
+        let id = kde.get(&["KDE".into()], "LookAndFeelPackage")?;
+        let file = find_file(&format!("plasma/look-and-feel/{id}/contents/defaults"))?;
+        let doc = kconfig::parse(&std::fs::read_to_string(file).ok()?);
+        scheme(&doc, &["kdeglobals", "General"])
+    };
+    let name = scheme(&kde, &["General"]).or_else(of_theme);
+    let colors = |n: &str| std::fs::read_to_string(find_file(&format!("color-schemes/{n}.colors"))?).ok();
+    let base = name.and_then(|n| colors(&n)).or_else(|| colors("BreezeLight"));
+    kconfig::parse(&format!("{}\n{text}", base.unwrap_or_default()))
+}
+
 fn desktop_is_dark() -> bool {
-    let kde = kde_file("kdeglobals");
-    let window = kde
+    let window = desktop()
         .get(&["Colors:Window".to_string()], "BackgroundNormal")
         .and_then(parse);
-    window.map_or_else(
-        || {
-            kde.get(&["KDE".to_string()], "LookAndFeelPackage")
-                .is_some_and(|t| t.contains("dark"))
-        },
-        |c| luminance(c) < 0.18,
-    )
+    window.is_some_and(|c| luminance(c) < 0.18)
 }
 
 fn palette(defs: BTreeMap<String, String>) -> Palette {
@@ -322,7 +339,7 @@ fn palette(defs: BTreeMap<String, String>) -> Palette {
         .collect();
     Palette {
         defs,
-        kde: kde_file("kdeglobals"),
+        kde: desktop(),
         caelestia,
     }
 }
