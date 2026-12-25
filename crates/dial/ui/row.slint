@@ -1,0 +1,355 @@
+// One setting. Its control is picked by `kind`; its box by Theme.rows.
+
+import { Theme, Icons } from "theme.slint";
+import { Row, Actions } from "model.slint";
+import { Icon, Label, Button } from "widgets/base.slint";
+import { Toggle, Field, SliderBar, Segments, SelectButton } from "widgets/controls.slint";
+
+component NumberControl inherits HorizontalLayout {
+    in property <Row> data;
+    in property <bool> enabled;
+    callback set(float);
+    callback typed(string);
+
+    function shown(v: float) -> string {
+        return data.step >= 1 ? round(v) : round(v * 1000) / 1000;
+    }
+
+    spacing: 10px;
+    if data.ranged: slider := SliderBar {
+        horizontal-stretch: 1;
+        value: data.number;
+        minimum: data.min;
+        maximum: data.max;
+        step: data.step;
+        enabled: root.enabled;
+        label: data.title;
+        changed-to(v) => { root.set(v); }
+        moving(v) => { field.set-text(root.shown(v)); }
+    }
+    if !data.ranged: Rectangle { horizontal-stretch: 1; }
+    field := Field {
+        width: max(84px, Theme.size * 6.6);
+        value: data.text;
+        suffix: data.unit;
+        enabled: root.enabled;
+        label: data.title;
+        align: right;
+        // As text: a float would lose digits of long numbers.
+        accepted(t) => { root.typed(t); }
+        key(e) => {
+            if (e.text == Key.UpArrow) {
+                root.set(data.number + data.step);
+                return accept;
+            }
+            if (e.text == Key.DownArrow) {
+                root.set(data.number - data.step);
+                return accept;
+            }
+            reject
+        }
+    }
+}
+
+component Control inherits HorizontalLayout {
+    in property <Row> data;
+    in property <int> index;
+    in property <bool> enabled: !data.locked && !data.disabled && !data.loading;
+
+    spacing: 8px;
+    alignment: end;
+
+    if data.kind == "bool": VerticalLayout {
+        alignment: center;
+        Toggle {
+            checked: data.checked;
+            enabled: root.enabled;
+            label: data.title;
+            toggled(v) => { Actions.set-bool(root.index, v); }
+        }
+    }
+    if data.kind == "number": NumberControl {
+        data: data;
+        width: data.ranged ? 270px : 130px;
+        enabled: root.enabled;
+        set(v) => { Actions.set-number(root.index, v); }
+        typed(t) => { Actions.set-text(root.index, t); }
+    }
+    if data.kind == "select": SelectButton {
+        width: 240px;
+        value: data.text;
+        label: data.title;
+        enabled: root.enabled;
+        clicked => { Actions.open-picker(root.index); }
+    }
+    if data.kind == "segments": Segments {
+        options: data.options;
+        current: data.index;
+        enabled: root.enabled;
+        chosen(i) => { Actions.set-index(root.index, i); }
+    }
+    if data.kind == "text" || data.kind == "path": Field {
+        width: 240px;
+        value: data.text;
+        placeholder: @tr("Sin definir");
+        label: data.title;
+        enabled: root.enabled;
+        accepted(t) => { Actions.set-text(root.index, t); }
+    }
+    if data.kind == "path": Button {
+        icon: Icons.folder; hint: @tr("Elegir archivo");
+        enabled: root.enabled;
+        clicked => { Actions.browse(root.index); }
+    }
+    if data.kind == "font": SelectButton {
+        width: 178px;
+        value: data.text;
+        label: data.title;
+        enabled: root.enabled;
+        clicked => { Actions.open-picker(root.index); }
+    }
+    if data.kind == "font": Field {
+        width: 70px;
+        value: data.number;
+        suffix: "pt";
+        align: right;
+        label: data.title;
+        enabled: root.enabled;
+        accepted(t) => { Actions.set-number(root.index, t.to-float()); }
+    }
+    if data.kind == "color": Rectangle {
+        width: Theme.control * 1.5;
+        height: Theme.control;
+        border-radius: Theme.control-radius;
+        border-width: Theme.line-width;
+        border-color: Theme.line;
+        background: data.swatch;
+        accessible-role: button;
+        accessible-label: data.title;
+        TouchArea {
+            enabled: root.enabled;
+            mouse-cursor: pointer;
+            clicked => { Actions.open-color(root.index); }
+        }
+    }
+    if data.kind == "color": Field {
+        width: 120px;
+        value: data.text;
+        placeholder: @tr("Sin definir");
+        label: data.title;
+        enabled: root.enabled;
+        accepted(t) => { Actions.set-text(root.index, t); }
+    }
+    if data.kind == "info": Label {
+        text: data.text;
+        color: Theme.dim;
+        max-width: 420px;
+        horizontal-alignment: right;
+        wrap: word-wrap;
+    }
+    if data.kind == "action": Button {
+        label: data.text;
+        clicked => { Actions.run(root.index); }
+    }
+}
+
+component Heading inherits VerticalLayout {
+    in property <Row> data;
+    in property <int> index;
+    padding-top: data.first ? 2px : Theme.pad * 1.7;
+    padding-bottom: Theme.gap * 0.9;
+    padding-left: Theme.rows == "lines" ? 0px : 2px;
+    Label {
+        text: data.title;
+        font-size: round(Theme.size * 1.08 / 1px) * 1px;
+        font-weight: Theme.title-weight;
+        overflow: elide;
+    }
+}
+
+component Notes inherits HorizontalLayout {
+    in property <Row> data;
+    in property <int> index;
+    spacing: 6px;
+    alignment: start;
+    if data.error != "": Icon { source: Icons.warning; tint: Theme.danger; side: Theme.small * 1.25; }
+    if data.locked || data.auth: Icon { source: Icons.lock; side: Theme.small * 1.25; }
+    if data.error != "" || data.notes != "": Text {
+        text: data.error != "" ? data.error : data.notes;
+        color: data.error != "" ? Theme.danger : Theme.dim;
+        font-size: Theme.small;
+        overflow: elide;
+        max-width: 560px;
+    }
+    if data.related != "": Rectangle {
+        HorizontalLayout {
+            spacing: 4px;
+            Icon { source: Icons.link; tint: Theme.accent; side: Theme.small * 1.2; }
+            Text { text: data.related; color: Theme.accent; font-size: Theme.small; }
+        }
+        TouchArea {
+            mouse-cursor: pointer;
+            clicked => { Actions.go-related(root.index); }
+        }
+    }
+}
+
+// A layout, so its height is the one of whatever it shows.
+export component SettingRow inherits VerticalLayout {
+    in property <Row> data;
+    in property <int> index;
+    in property <bool> editing;
+    // Narrow windows put the control under the text.
+    in property <bool> stacked;
+
+    property <bool> heading: data.kind == "heading";
+    property <bool> tiles: Theme.rows == "tiles";
+    property <bool> cards: Theme.rows == "cards";
+    property <length> inset: Theme.rows == "lines" ? 0px : Theme.pad;
+
+    if heading: Heading { data: data; index: root.index; }
+
+    if data.kind == "more": HorizontalLayout {
+        alignment: center;
+        padding-top: Theme.gap;
+        Button { quiet: true; icon: Icons.tune; label: data.title; clicked => { Actions.toggle-advanced(); } }
+    }
+
+    if !heading && data.kind != "more": VerticalLayout {
+        padding-bottom: tiles ? 6px : 0px;
+        box := Rectangle {
+            background: Theme.rows == "lines" ? transparent : Theme.surface;
+            border-top-left-radius: tiles || data.first ? Theme.radius : 0px;
+            border-top-right-radius: self.border-top-left-radius;
+            border-bottom-left-radius: tiles || data.last ? Theme.radius : 0px;
+            border-bottom-right-radius: self.border-bottom-left-radius;
+
+            if data.marked: Rectangle {
+                border-top-left-radius: parent.border-top-left-radius;
+                border-top-right-radius: parent.border-top-right-radius;
+                border-bottom-left-radius: parent.border-bottom-left-radius;
+                border-bottom-right-radius: parent.border-bottom-right-radius;
+                background: Theme.selected;
+            }
+            if !tiles && !data.first: Rectangle {
+                x: inset + data.depth * Theme.pad * 1.4;
+                y: 0;
+                width: parent.width - self.x - inset;
+                height: Theme.line-width;
+                background: Theme.line;
+            }
+
+            HorizontalLayout {
+                padding-left: inset + data.depth * Theme.pad * 1.4;
+                padding-right: inset;
+                padding-top: Theme.pad * 0.72;
+                padding-bottom: Theme.pad * 0.72;
+                spacing: Theme.pad;
+
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    spacing: 3px;
+                    alignment: center;
+                    opacity: data.disabled || data.hidden ? 0.5 : 1;
+                    if data.context != "": Rectangle {
+                        height: place.preferred-height;
+                        place := Text {
+                            x: 0;
+                            text: data.context;
+                            color: where.has-hover ? Theme.accent : Theme.dim;
+                            font-size: Theme.small;
+                        }
+                        where := TouchArea {
+                            width: place.width;
+                            mouse-cursor: pointer;
+                            clicked => { Actions.go-to(root.index); }
+                        }
+                    }
+                    HorizontalLayout {
+                        spacing: 7px;
+                        alignment: start;
+                        Text {
+                            text: data.title;
+                            color: Theme.text;
+                            font-size: Theme.size;
+                            wrap: word-wrap;
+                            max-width: max(120px, box.width - (stacked ? 80px : data.kind == "bool" && !editing ? 150px : 340px));
+                        }
+                        if data.modified: Rectangle {
+                            width: 6px;
+                            VerticalLayout {
+                                alignment: center;
+                                Rectangle { height: 6px; border-radius: 3px; background: Theme.accent; }
+                            }
+                        }
+                        if data.children > 0: VerticalLayout {
+                            alignment: center;
+                            Rectangle {
+                                HorizontalLayout {
+                                    spacing: 2px;
+                                    Text { text: data.children; color: Theme.dim; font-size: Theme.small; vertical-alignment: center; }
+                                    Icon {
+                                        source: Icons.right;
+                                        side: Theme.small * 1.2;
+                                        transform-rotation: data.expanded ? 90deg : 0deg;
+                                        animate transform-rotation { duration: Theme.motion; }
+                                    }
+                                }
+                                TouchArea {
+                                    x: -8px;
+                                    y: -6px;
+                                    width: parent.width + 16px;
+                                    height: parent.height + 12px;
+                                    mouse-cursor: pointer;
+                                    clicked => { Actions.expand(root.index); }
+                                }
+                            }
+                        }
+                    }
+                    if data.description != "": Text {
+                        text: data.description;
+                        color: Theme.dim;
+                        font-size: Theme.small;
+                        wrap: word-wrap;
+                    }
+                    if data.notes != "" || data.error != "" || data.locked || data.auth || data.related != "": Notes {
+                        data: data;
+                        index: root.index;
+                    }
+                    if stacked && !editing: HorizontalLayout {
+                        alignment: start;
+                        padding-top: 6px;
+                        Control { data: data; index: root.index; alignment: start; }
+                    }
+                }
+
+                if !stacked && !editing: VerticalLayout {
+                    alignment: center;
+                    opacity: data.loading ? 0 : data.disabled ? 0.45 : 1;
+                    Control { data: data; index: root.index; }
+                }
+                if editing: HorizontalLayout {
+                    spacing: 4px;
+                    Button { quiet: true; icon: Icons.up; hint: @tr("Subir"); clicked => { Actions.move(root.index, -1); } }
+                    Button { quiet: true; icon: Icons.move-down; hint: @tr("Bajar"); clicked => { Actions.move(root.index, 1); } }
+                    Button { quiet: true; icon: data.hidden ? Icons.eye-off : Icons.eye; hint: @tr("Ocultar o mostrar"); clicked => { Actions.hide(root.index); } }
+                    Button { icon: Icons.edit; hint: @tr("Editar"); clicked => { Actions.edit(root.index); } }
+                }
+                // The slot is always there so controls stay aligned.
+                if !editing && data.kind != "info" && data.kind != "action": VerticalLayout {
+                    alignment: center;
+                    Rectangle {
+                        width: Theme.control * 0.8;
+                        height: Theme.control;
+                        if data.modified && !data.locked: Button {
+                            width: parent.width;
+                            quiet: true;
+                            icon: Icons.reset; hint: @tr("Volver al valor de fábrica");
+                            clicked => { Actions.reset(root.index); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

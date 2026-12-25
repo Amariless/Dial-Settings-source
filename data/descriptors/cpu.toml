@@ -1,0 +1,29 @@
+[app]
+id = "cpu"
+name = "Procesador"
+category = "commands"
+icon = "cpu"
+topic = "power"
+page = "Rendimiento"
+requires = { files = ["/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor"] }
+
+[[source]]
+id = "cmd"
+format = "command"
+
+[[setting]]
+id = "driver"
+title = "Controlador de frecuencia"
+type = "info"
+section = "Procesador"
+read = ["cat", "/sys/devices/system/cpu/cpu0/cpufreq/scaling_driver"]
+advanced = true
+
+[[setting]]
+id = "governor"
+title = "Modo de frecuencia"
+description = "Lo maneja el perfil de energía."
+type = "info"
+section = "Procesador"
+read = ["cat", "/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor"]
+advanced = true

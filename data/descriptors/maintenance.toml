@@ -1,0 +1,24 @@
+[app]
+id = "maintenance"
+name = "Mantenimiento"
+category = "commands"
+icon = "run-build-clean"
+topic = "system"
+page = "Almacenamiento"
+requires = { commands = ["systemctl"], files = ["/usr/lib/systemd/system/fstrim.timer"] }
+
+[[source]]
+id = "cmd"
+format = "command"
+
+[[setting]]
+id = "trim"
+title = "Optimizar los SSD cada semana"
+description = "Avisa al disco de los bloques libres."
+type = "bool"
+read = ["sh", "-c", "systemctl is-enabled fstrim.timer 2>/dev/null || true"]
+write = ["systemctl", "--now", "{value}", "fstrim.timer"]
+on = "enabled|enable"
+off = "disabled|disable"
+auth = true
+section = "Limpieza automática"

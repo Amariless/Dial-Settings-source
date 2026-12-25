@@ -1,0 +1,72 @@
+[app]
+id = "ufw"
+name = "Cortafuegos"
+category = "commands"
+icon = "security-high"
+topic = "security"
+page = "Cortafuegos"
+requires = { commands = ["ufw", "pkexec"], files = ["/etc/ufw/ufw.conf"] }
+
+[[source]]
+id = "cmd"
+format = "command"
+
+[[setting]]
+id = "enabled"
+title = "Cortafuegos"
+description = "Bloquea las conexiones entrantes que no hayas permitido."
+type = "bool"
+read = ["sed", "-n", "s/^ENABLED=//p", "/etc/ufw/ufw.conf"]
+write = ["pkexec", "ufw", "--force", "{value}"]
+on = "yes|enable"
+off = "no|disable"
+auth = true
+
+[[setting]]
+id = "incoming"
+title = "Conexiones entrantes"
+type = "enum"
+read = ["sh", "-c", "sed -n \"s/^DEFAULT_INPUT_POLICY=//p\" /etc/default/ufw | tr -d \"\\\"\" | sed \"s/ACCEPT/allow/;s/DROP/deny/;s/REJECT/reject/\""]
+write = ["pkexec", "ufw", "default", "{value}", "incoming"]
+options = [
+  { value = "deny", label = "Bloquear" },
+  { value = "reject", label = "Rechazar con aviso" },
+  { value = "allow", label = "Permitir" },
+]
+default = "deny"
+auth = true
+depends = "enabled"
+
+[[setting]]
+id = "outgoing"
+title = "Conexiones salientes"
+type = "enum"
+read = ["sh", "-c", "sed -n \"s/^DEFAULT_OUTPUT_POLICY=//p\" /etc/default/ufw | tr -d \"\\\"\" | sed \"s/ACCEPT/allow/;s/DROP/deny/;s/REJECT/reject/\""]
+write = ["pkexec", "ufw", "default", "{value}", "outgoing"]
+options = [
+  { value = "allow", label = "Permitir" },
+  { value = "deny", label = "Bloquear" },
+  { value = "reject", label = "Rechazar con aviso" },
+]
+default = "allow"
+auth = true
+depends = "enabled"
+confirm = true
+
+[[setting]]
+id = "logging"
+title = "Registro"
+type = "enum"
+read = ["sh", "-c", "sed -n \"s/^LOGLEVEL=//p\" /etc/ufw/ufw.conf"]
+write = ["pkexec", "ufw", "logging", "{value}"]
+options = [
+  { value = "off", label = "Ninguno" },
+  { value = "low", label = "Bajo" },
+  { value = "medium", label = "Medio" },
+  { value = "high", label = "Alto" },
+  { value = "full", label = "Completo" },
+]
+default = "low"
+auth = true
+depends = "enabled"
+advanced = true

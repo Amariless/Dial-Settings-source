@@ -1,0 +1,119 @@
+# Dial's own preferences, edited like any other app's.
+[app]
+id = "dial"
+name = "Dial"
+category = "commands"
+icon = "configure"
+topic = "dial"
+page = "Aspecto"
+
+[[source]]
+id = "file"
+format = "toml"
+path = "$DIAL_CONFIG_DIR/dial.toml"
+
+[[setting]]
+id = "theme"
+key = "theme"
+title = "Tema"
+description = "Colores, letra, formas y disposición. Añade los tuyos en ~/.config/dial/themes."
+type = "enum"
+options_from = "dial-themes"
+default = "sistema"
+
+[[setting]]
+id = "scale"
+key = "scale"
+title = "Tamaño del texto"
+type = "int"
+min = 80
+max = 160
+step = 5
+unit = "%"
+default = 100
+
+[[setting]]
+id = "motion"
+key = "motion"
+title = "Animaciones"
+type = "bool"
+default = true
+
+[[setting]]
+id = "nav"
+key = "nav"
+title = "Navegación"
+section = "Cambiar partes del tema"
+type = "enum"
+options = [
+  { value = "auto", label = "La del tema" },
+  { value = "sidebar", label = "Barra lateral y pestañas" },
+  { value = "columns", label = "Tres columnas" },
+  { value = "rail", label = "Riel de iconos" },
+]
+default = "auto"
+
+[[setting]]
+id = "rows"
+key = "rows"
+title = "Forma de las filas"
+section = "Cambiar partes del tema"
+type = "enum"
+options = [
+  { value = "auto", label = "La del tema" },
+  { value = "cards", label = "Tarjetas" },
+  { value = "lines", label = "Líneas" },
+  { value = "tiles", label = "Bloques" },
+]
+default = "auto"
+
+[[setting]]
+id = "toggle"
+key = "toggle"
+title = "Interruptores"
+section = "Cambiar partes del tema"
+type = "enum"
+options = [
+  { value = "auto", label = "Los del tema" },
+  { value = "switch", label = "Deslizantes" },
+  { value = "check", label = "Casillas" },
+]
+default = "auto"
+
+[[setting]]
+id = "density"
+key = "density"
+title = "Espaciado"
+section = "Cambiar partes del tema"
+type = "enum"
+options = [
+  { value = "auto", label = "El del tema" },
+  { value = "compact", label = "Compacto" },
+  { value = "normal", label = "Normal" },
+  { value = "roomy", label = "Amplio" },
+]
+default = "auto"
+
+[[setting]]
+id = "accent"
+key = "accent"
+title = "Color de acento"
+description = "Sustituye el del tema. Restablécelo para volver al suyo."
+section = "Cambiar partes del tema"
+type = "color"
+
+[[setting]]
+id = "advanced"
+key = "advanced"
+title = "Mostrar siempre los ajustes avanzados"
+page = "Contenido"
+type = "bool"
+default = false
+
+[[setting]]
+id = "open-config"
+title = "Carpeta de Dial"
+description = "Temas, descripciones propias y tus cambios de orden y textos."
+page = "Contenido"
+type = "action"
+write = ["sh", "-c", 'd="${DIAL_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/dial}"; mkdir -p "$d" && xdg-open "$d"']

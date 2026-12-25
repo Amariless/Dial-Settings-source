@@ -1,0 +1,37 @@
+name = "Índice"
+description = "Tres columnas, líneas finas y todo a la vista. Para encontrar rápido."
+
+[colors]
+bg = "#121416"
+panel = "#0c0e0f"
+surface = "#121416"
+raised = "#22262a"
+line = "#2a2f33"
+text = "#e9ebea"
+dim = "#99a1a3"
+accent = "#ff7350"
+on-accent = "#1c0a04"
+danger = "#ff8f8f"
+
+[type]
+font = "Fira Sans"
+size = 13
+title-weight = 500
+
+[shape]
+radius = 0
+control-radius = 3
+line-width = 1
+
+[space]
+density = 0.82
+measure = 900
+sidebar = 216
+
+[layout]
+nav = "columns"
+rows = "lines"
+toggle = "check"
+
+[motion]
+ms = 0

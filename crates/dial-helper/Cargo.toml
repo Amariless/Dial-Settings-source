@@ -1,0 +1,9 @@
+[package]
+name = "dial-helper"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Writes the few root-owned settings Dial knows, through polkit."
+
+# Runs as root: keep it free of dependencies.
+[dependencies]

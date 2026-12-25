@@ -1,0 +1,73 @@
+// Every visual decision lives here. Values come from the theme file in use
+// (data/themes/*.toml); widgets must not hard-code colors, sizes or fonts.
+
+export global Theme {
+    // Colors
+    in property <color> bg: #1b1d21;
+    in property <color> panel: #16181b;
+    in property <color> surface: #23262b;
+    in property <color> raised: #2d3137;
+    in property <color> line: #353a41;
+    in property <color> text: #e6e7e9;
+    in property <color> dim: #a3a8b0;
+    in property <color> accent: #7fbbb3;
+    in property <color> on-accent: #14201f;
+    in property <color> danger: #e67e80;
+
+    // Shape
+    in property <length> radius: 10px;
+    in property <length> control-radius: 7px;
+    in property <length> line-width: 1px;
+
+    // Type
+    in property <string> font: "";
+    in property <length> size: 13px;
+    in property <int> title-weight: 600;
+    out property <length> small: round(root.size * 0.88 / 1px) * 1px;
+    out property <length> large: round(root.size * 1.55 / 1px) * 1px;
+
+    // Space. `density` scales everything between things.
+    in property <float> density: 1;
+    out property <length> gap: 8px * root.density;
+    out property <length> pad: 14px * root.density;
+    out property <length> control: max(24px, root.size * 2.2 * root.density);
+    in property <length> measure: 820px;
+    in property <length> sidebar: 236px;
+
+    // Structure
+    in property <string> nav: "sidebar";      // sidebar | columns | rail
+    in property <string> rows: "cards";       // cards | lines | tiles
+    in property <string> toggle: "switch";    // switch | check
+    in property <bool> headings-inside: false;
+    in property <duration> motion: 140ms;
+
+    // Derived, so themes stay short
+    out property <color> hover: root.text.with-alpha(0.07);
+    out property <color> pressed: root.text.with-alpha(0.12);
+    out property <color> selected: root.accent.with-alpha(0.18);
+}
+
+export global Icons {
+    out property <image> search: @image-url("icons/search.svg");
+    out property <image> down: @image-url("icons/down.svg");
+    out property <image> right: @image-url("icons/right.svg");
+    out property <image> undo: @image-url("icons/undo.svg");
+    out property <image> lock: @image-url("icons/lock.svg");
+    out property <image> link: @image-url("icons/link.svg");
+    out property <image> reset: @image-url("icons/reset.svg");
+    out property <image> edit: @image-url("icons/edit.svg");
+    out property <image> eye: @image-url("icons/eye.svg");
+    out property <image> eye-off: @image-url("icons/eye-off.svg");
+    out property <image> up: @image-url("icons/up.svg");
+    out property <image> move-down: @image-url("icons/move-down.svg");
+    out property <image> check: @image-url("icons/check.svg");
+    out property <image> close: @image-url("icons/close.svg");
+    out property <image> plus: @image-url("icons/plus.svg");
+    out property <image> minus: @image-url("icons/minus.svg");
+    out property <image> warning: @image-url("icons/warning.svg");
+    out property <image> folder: @image-url("icons/folder.svg");
+    out property <image> tune: @image-url("icons/tune.svg");
+    out property <image> dot: @image-url("icons/dot.svg");
+    out property <image> info: @image-url("icons/info.svg");
+    out property <image> copy: @image-url("icons/copy.svg");
+}

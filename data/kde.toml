@@ -1,0 +1,357 @@
+# KDE's own schemas (/usr/share/config.kcfg) -> where each one goes.
+# Schemas not listed here still appear under "Archivos detectados".
+# rc: file they write, when the schema doesn't say. apply: how KDE is told.
+# advanced: every setting starts hidden behind the advanced switch.
+
+[schema.baloosettings]
+name = "Índice de archivos"
+topic = "search"
+page = "Índice de archivos"
+
+[schema.bluedevilglobalsettings]
+name = "Bluetooth"
+topic = "network"
+page = "Bluetooth"
+
+[schema.breeze]
+name = "Estilo Brisa"
+topic = "appearance"
+page = "Estilo Brisa"
+advanced = true
+
+[schema.breeze-decoration]
+name = "Marco Brisa"
+topic = "appearance"
+page = "Marco Brisa"
+advanced = true
+
+[schema.colorssettings]
+name = "Colores"
+topic = "appearance"
+page = "Colores"
+
+[schema.cursorthemesettings]
+name = "Puntero"
+topic = "appearance"
+page = "Iconos y puntero"
+
+[schema.desktopthemesettings]
+name = "Estilo de Plasma"
+topic = "appearance"
+page = "Temas"
+
+[schema.discover-appstream-settings]
+name = "Discover: versiones nuevas"
+topic = "apps"
+page = "Discover"
+
+[schema.discover-updates]
+name = "Discover: actualizaciones"
+topic = "apps"
+page = "Discover"
+
+[schema.discoversettings]
+name = "Discover"
+topic = "apps"
+page = "Discover"
+
+[schema.discoversettings-kcm]
+name = "Discover: instalación"
+topic = "apps"
+page = "Discover"
+
+[schema.feedbacksettings]
+name = "Datos de uso"
+topic = "security"
+page = "Privacidad"
+
+[schema.ffmpegthumbnailersettings5]
+name = "Miniaturas de video"
+topic = "apps"
+page = "Miniaturas"
+
+[schema.jpegcreatorsettings5]
+name = "Miniaturas JPEG"
+topic = "apps"
+page = "Miniaturas"
+
+[schema.filereceiver]
+name = "Archivos por Bluetooth"
+topic = "network"
+page = "Bluetooth"
+
+[schema.fontssettings]
+name = "Tipografía"
+topic = "appearance"
+page = "Tipografía"
+apply = [["dbus-send", "--session", "--type=signal", "/KGlobalSettings", "org.kde.KGlobalSettings.notifyChange", "int32:1", "int32:0"]]
+
+[schema.freespacenotifier]
+name = "Aviso de poco espacio"
+topic = "system"
+page = "Almacenamiento"
+
+[schema.gamecontrolleremulationsettings]
+name = "Mando de juego"
+topic = "input"
+page = "Mando de juego"
+apply = [["qdbus6", "org.kde.KWin", "/KWin", "reconfigure"]]
+
+[schema.gwenview-importer]
+name = "Importador de fotos"
+topic = "apps"
+page = "Gwenview"
+
+[schema.gwenviewconfig]
+name = "Gwenview"
+topic = "apps"
+page = "Gwenview"
+
+[schema.iconssettingsbase]
+name = "Iconos"
+topic = "appearance"
+page = "Iconos y puntero"
+
+[schema.kactivitymanagerd_plugins_settings]
+name = "Historial de actividad"
+topic = "desktops"
+page = "Actividades"
+
+[schema.kcalc]
+name = "KCalc"
+topic = "apps"
+page = "KCalc"
+
+[schema.kcmaccessibilitybell]
+name = "Timbre"
+topic = "accessibility"
+page = "Timbre"
+
+[schema.kcmaccessibilitycolorblindnesscorrection]
+name = "Corrección de color"
+topic = "accessibility"
+page = "Visión"
+apply = [["qdbus6", "org.kde.KWin", "/KWin", "reconfigure"]]
+
+[schema.kcmaccessibilityinvert]
+name = "Invertir colores"
+topic = "accessibility"
+page = "Visión"
+apply = [["qdbus6", "org.kde.KWin", "/KWin", "reconfigure"]]
+
+[schema.kcmaccessibilitykeyboard]
+name = "Teclas"
+topic = "accessibility"
+page = "Teclado"
+
+[schema.kcmaccessibilitymouse]
+name = "Teclas del ratón"
+topic = "accessibility"
+page = "Ratón"
+
+[schema.kcmaccessibilityscreenreader]
+name = "Lector de pantalla"
+topic = "accessibility"
+page = "Visión"
+
+[schema.kcmaccessibilityshakecursor]
+name = "Sacudir el puntero"
+topic = "accessibility"
+page = "Ratón"
+apply = [["qdbus6", "org.kde.KWin", "/KWin", "reconfigure"]]
+
+[schema.kcmaccessibilityzoommagnifier]
+name = "Lupa"
+topic = "accessibility"
+page = "Visión"
+apply = [["qdbus6", "org.kde.KWin", "/KWin", "reconfigure"]]
+
+[schema.keyboardmiscsettings]
+name = "Teclado"
+topic = "input"
+page = "Teclado"
+
+[schema.keyboardsettings]
+name = "Distribución del teclado"
+topic = "input"
+page = "Distribución"
+apply = [["dbus-send", "--session", "--type=signal", "/Layouts", "org.kde.keyboard.reloadConfig"]]
+
+[schema.kioslave]
+name = "Proxy"
+topic = "network"
+page = "Proxy"
+
+[schema.klipper]
+name = "Portapapeles"
+topic = "search"
+page = "Portapapeles"
+
+[schema.konsole]
+name = "Konsole"
+topic = "apps"
+page = "Konsole"
+
+[schema.krunnersettingsbase]
+name = "KRunner"
+topic = "search"
+page = "KRunner"
+
+[schema.kscreenlockersettings]
+name = "Bloqueo de pantalla"
+topic = "security"
+page = "Bloqueo de pantalla"
+apply = [["qdbus6", "org.kde.screensaver", "/ScreenSaver", "org.kde.screensaver.configure"]]
+
+[schema.kwalletsettings]
+name = "Cartera de claves"
+topic = "security"
+page = "Cartera de claves"
+
+[schema.kwin]
+name = "KWin"
+topic = "windows"
+page = "Foco"
+apply = [["qdbus6", "org.kde.KWin", "/KWin", "reconfigure"]]
+rc = "kwinrc"
+
+[schema.kwindecorationsettings]
+name = "Marco de las ventanas"
+topic = "appearance"
+page = "Marco de las ventanas"
+apply = [["qdbus6", "org.kde.KWin", "/KWin", "reconfigure"]]
+
+[schema.landingpage_kdeglobalssettings]
+name = "Aspecto general"
+topic = "appearance"
+page = "Temas"
+
+[schema.launchfeedbacksettings]
+name = "Aviso de apertura"
+topic = "notifications"
+page = "Indicadores"
+
+[schema.lookandfeelsettings]
+name = "Tema claro y oscuro"
+topic = "appearance"
+page = "Temas"
+
+[schema.nightlightsettings]
+name = "Luz nocturna"
+topic = "display"
+page = "Luz nocturna"
+apply = [["qdbus6", "org.kde.KWin", "/KWin", "reconfigure"]]
+rc = "kwinrc"
+
+[schema.nighttimesettings]
+name = "Ciclo día-noche"
+topic = "display"
+page = "Luz nocturna"
+
+[schema.notifications_badgesettings]
+name = "Contadores"
+topic = "notifications"
+page = "Indicadores"
+
+[schema.notifications_donotdisturbsettings]
+name = "No molestar"
+topic = "notifications"
+page = "No molestar"
+
+[schema.notifications_jobsettings]
+name = "Progreso de tareas"
+topic = "notifications"
+page = "Avisos"
+
+[schema.notificationsettings]
+name = "Avisos"
+topic = "notifications"
+page = "Avisos"
+
+[schema.plasma-renderersettings]
+name = "Dibujo de Plasma"
+topic = "display"
+page = "Composición"
+rc = "kdeglobals"
+advanced = true
+
+[schema.plasmakeyboardsettings]
+name = "Teclado en pantalla"
+topic = "input"
+page = "Teclado en pantalla"
+
+[schema.plasmapa]
+name = "Volumen en el panel"
+topic = "sound"
+page = "Indicadores"
+
+[schema.regionandlangsettingsbase]
+name = "Idioma y formatos"
+topic = "region"
+page = "Idioma y formatos"
+
+[schema.smserversettings]
+name = "Sesión"
+topic = "startup"
+page = "Sesión"
+
+[schema.soundthemesettings]
+name = "Sonidos del sistema"
+topic = "sound"
+page = "Sonidos del sistema"
+
+[schema.spectacle]
+name = "Spectacle"
+topic = "apps"
+page = "Spectacle"
+
+[schema.splashscreensettings]
+name = "Pantalla de bienvenida"
+topic = "appearance"
+page = "Temas"
+
+[schema.stylesettings]
+name = "Estilo de las aplicaciones"
+topic = "appearance"
+page = "Aplicaciones"
+apply = [["dbus-send", "--session", "--type=signal", "/KGlobalSettings", "org.kde.KGlobalSettings.notifyChange", "int32:2", "int32:0"]]
+
+[schema.terminal_settings]
+name = "Terminal predeterminada"
+topic = "apps"
+page = "Predeterminadas"
+
+[schema.virtualdesktopssettings]
+name = "Escritorios virtuales"
+topic = "desktops"
+page = "Escritorios virtuales"
+apply = [["qdbus6", "org.kde.KWin", "/KWin", "reconfigure"]]
+
+[schema.workspaceoptions_kdeglobalssettings]
+name = "Clics y arrastre"
+topic = "input"
+page = "Clics y arrastre"
+apply = [["dbus-send", "--session", "--type=signal", "/KGlobalSettings", "org.kde.KGlobalSettings.notifyChange", "int32:3", "int32:0"]]
+
+[schema.workspaceoptions_kwinsettings]
+name = "Entrada en KWin"
+topic = "input"
+page = "Clics y arrastre"
+apply = [["qdbus6", "org.kde.KWin", "/KWin", "reconfigure"]]
+
+[schema.workspaceoptions_plasmasettings]
+name = "Indicadores en pantalla"
+topic = "notifications"
+page = "Indicadores"
+
+[schema.notifications_behaviorsettings]
+skip = true
+
+[schema.notifications_eventsettings]
+skip = true
+
+[schema.partitionmanager]
+skip = true
+
+[schema.systemsettings-config]
+skip = true

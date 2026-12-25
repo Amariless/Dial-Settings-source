@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Dial
+GenericName=Settings
+GenericName[es]=Ajustes
+Comment=All your settings in one place
+Comment[es]=Todos los ajustes de tu equipo en un solo lugar
+Exec=dial
+Icon=dial
+Terminal=false
+Categories=Settings;
+Keywords=config;preferences;ajustes;configuración;preferencias;caelestia;plasma;
+StartupWMClass=dial

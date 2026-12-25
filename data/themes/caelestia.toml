@@ -1,0 +1,37 @@
+name = "Caelestia"
+description = "Los colores de Caelestia, riel de iconos y bloques redondos."
+
+[colors]
+bg = "caelestia:surface | kde:Window.BackgroundNormal | #343f44"
+panel = "caelestia:surfaceDim | #232a2e"
+surface = "caelestia:surfaceContainerHigh | #475258"
+raised = "mix(surface, text, 0.1)"
+line = "mix(surface, text, 0.16)"
+text = "caelestia:onSurface | #d3c6aa"
+dim = "caelestia:onSurfaceVariant | #9da9a0"
+accent = "caelestia:primary | #7fbbb3"
+on-accent = "caelestia:onPrimary | #2d353b"
+danger = "caelestia:error | #e67e80"
+
+[type]
+font = "Rubik"
+size = 14
+title-weight = 500
+
+[shape]
+radius = 20
+control-radius = 15
+line-width = 1
+
+[space]
+density = 1.08
+measure = 800
+sidebar = 240
+
+[layout]
+nav = "rail"
+rows = "tiles"
+toggle = "switch"
+
+[motion]
+ms = 200

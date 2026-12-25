@@ -1,0 +1,352 @@
+// The controls that edit a value. They never hold state of their own: the
+// value shown is always the one Rust read back.
+
+import { Theme, Icons } from "../theme.slint";
+import { Icon, Label, FocusRing, Button } from "base.slint";
+
+export component Toggle inherits Rectangle {
+    in property <bool> checked;
+    in property <bool> enabled: true;
+    in property <string> label;
+    callback toggled(bool);
+
+    property <bool> box: Theme.toggle == "check";
+    property <length> h: round(Theme.size * (box ? 1.5 : 1.6) / 1px) * 1px;
+    width: box ? h : round(h * 1.8 / 1px) * 1px;
+    height: h;
+    border-radius: box ? min(Theme.control-radius, 6px) : h / 2;
+    background: checked ? Theme.accent : box ? transparent : Theme.text.with-alpha(0.16);
+    border-width: checked ? 0px : box ? 1.5px : 0px;
+    border-color: Theme.dim;
+    animate background { duration: Theme.motion; }
+
+    accessible-role: switch;
+    accessible-label: label;
+    accessible-checked: checked;
+    accessible-action-default => { root.toggled(!root.checked); }
+
+    if !box: Rectangle {
+        property <length> side: h - 6px;
+        x: checked ? root.width - self.side - 3px : 3px;
+        width: self.side;
+        height: self.side;
+        border-radius: self.side / 2;
+        background: checked ? Theme.on-accent : Theme.text;
+        animate x { duration: Theme.motion; easing: ease-out; }
+    }
+    if box && checked: Icon {
+        source: Icons.check;
+        tint: Theme.on-accent;
+        side: h - 4px;
+    }
+    TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { root.toggled(!root.checked); }
+    }
+    fs := FocusScope {
+        enabled: root.enabled;
+        focus-on-click: false;
+        key-pressed(e) => {
+            if (e.text == " " || e.text == Key.Return) {
+                root.toggled(!root.checked);
+                return accept;
+            }
+            reject
+        }
+        FocusRing { shown: fs.has-focus; radius: root.border-radius; }
+    }
+}
+
+export component Field inherits Rectangle {
+    in property <string> value;
+    in property <string> placeholder;
+    in property <string> label;
+    in property <bool> enabled: true;
+    in property <image> icon;
+    in property <TextHorizontalAlignment> align: left;
+    // Reports every keystroke instead of waiting for Enter.
+    in property <bool> live;
+    in property <InputType> input-type: text;
+    in property <string> suffix;
+    callback accepted(string);
+    callback key(KeyEvent) -> EventResult;
+    key(e) => { reject }
+
+    public function focus-input() {
+        input.focus();
+    }
+
+    public function typed() -> string {
+        return input.text;
+    }
+
+    public function set-text(t: string) {
+        input.text = t;
+    }
+
+    function send() {
+        if (input.text != root.value) {
+            root.accepted(input.text);
+        }
+    }
+
+    height: Theme.control;
+    min-width: 60px;
+    border-radius: Theme.control-radius;
+    background: Theme.text.with-alpha(0.06);
+    border-width: input.has-focus ? 2px : Theme.line-width;
+    border-color: input.has-focus ? Theme.accent : Theme.line;
+    clip: true;
+
+    // The value changed outside while the field wasn't being edited.
+    changed value => {
+        if (!input.has-focus || root.live) {
+            input.text = root.value;
+        }
+    }
+    init => { input.text = root.value; }
+
+    HorizontalLayout {
+        padding-left: 9px;
+        padding-right: 9px;
+        spacing: 7px;
+        if icon.width > 0: Icon { source: icon; y: (parent.height - self.height) / 2; }
+        Rectangle {
+            horizontal-stretch: 1;
+            if input.text == "" && placeholder != "": Label {
+                x: 0;
+                width: 100%;
+                height: 100%;
+                text: placeholder;
+                color: Theme.dim;
+                overflow: elide;
+            }
+            input := TextInput {
+                // Keeps the cursor in view in long values.
+                property <length> over: max(0px, self.preferred-width + 2px - parent.width);
+                x: -min(self.over, max(0px, self.text-cursor-x - parent.width + 12px));
+                property <length> text-cursor-x;
+                width: max(parent.width, self.preferred-width + 2px);
+                height: 100%;
+                enabled: root.enabled;
+                color: Theme.text;
+                font-size: Theme.size;
+                selection-background-color: Theme.accent;
+                selection-foreground-color: Theme.on-accent;
+                vertical-alignment: center;
+                horizontal-alignment: root.align;
+                single-line: true;
+                input-type: root.input-type;
+                accessible-label: root.label;
+                cursor-position-changed(p) => { self.text-cursor-x = p.x; }
+                accepted => { send(); }
+                edited => {
+                    if (root.live) {
+                        root.accepted(self.text);
+                    }
+                }
+                changed has-focus => {
+                    if (!self.has-focus && !root.live) {
+                        send();
+                    }
+                }
+                key-pressed(e) => {
+                    if (root.key(e) == EventResult.accept) {
+                        return accept;
+                    }
+                    if (e.text == Key.Escape && !root.live) {
+                        self.text = root.value;
+                        self.clear-focus();
+                        return accept;
+                    }
+                    reject
+                }
+            }
+        }
+        if suffix != "": Label { text: suffix; color: Theme.dim; font-size: Theme.small; }
+    }
+}
+
+export component SliderBar inherits Rectangle {
+    in property <float> value;
+    in property <float> minimum;
+    in property <float> maximum: 100;
+    in property <float> step: 1;
+    in property <bool> enabled: true;
+    in property <string> label;
+    // While dragging, `shown` moves and nothing is written until release.
+    out property <float> shown: drag.pressed ? pending : value;
+    out property <bool> dragging: drag.pressed;
+    in property <brush> track: Theme.text.with-alpha(0.16);
+    in property <bool> filled: true;
+    callback changed-to(float);
+    callback moving(float);
+
+    property <float> pending;
+    property <float> ratio: clamp((shown - minimum) / max(0.000001, maximum - minimum), 0, 1);
+    property <length> knob: round(Theme.size * 1.15 / 1px) * 1px;
+
+    function snap(v: float) -> float {
+        return clamp(minimum + round((v - minimum) / max(0.000001, step)) * step, minimum, maximum);
+    }
+
+    height: Theme.control;
+    min-width: 80px;
+    accessible-role: slider;
+    accessible-label: label;
+    accessible-value: shown;
+    accessible-value-minimum: minimum;
+    accessible-value-maximum: maximum;
+
+    Rectangle {
+        x: 0;
+        height: filled ? 4px : 10px;
+        border-radius: self.height / 2;
+        background: track;
+        if filled: Rectangle {
+            x: 0;
+            width: parent.width * ratio;
+            border-radius: parent.border-radius;
+            background: Theme.accent;
+        }
+    }
+    Rectangle {
+        x: (root.width - knob) * ratio;
+        width: knob;
+        height: knob;
+        border-radius: knob / 2;
+        background: filled ? Theme.accent : Theme.text;
+        border-width: 2px;
+        border-color: Theme.surface;
+    }
+    drag := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        function at() -> float {
+            return snap(minimum + clamp((self.mouse-x - knob / 2) / max(1px, root.width - knob), 0, 1) * (maximum - minimum));
+        }
+        pointer-event(e) => {
+            if (e.kind == PointerEventKind.down) {
+                root.pending = self.at();
+                root.moving(root.pending);
+            } else if (e.kind == PointerEventKind.up) {
+                if (root.pending != root.value) {
+                    root.changed-to(root.pending);
+                }
+            }
+        }
+        moved => {
+            root.pending = self.at();
+            root.moving(root.pending);
+        }
+    }
+    fs := FocusScope {
+        enabled: root.enabled;
+        focus-on-click: false;
+        key-pressed(e) => {
+            if (e.text == Key.LeftArrow) {
+                root.changed-to(snap(root.value - root.step));
+                return accept;
+            }
+            if (e.text == Key.RightArrow) {
+                root.changed-to(snap(root.value + root.step));
+                return accept;
+            }
+            reject
+        }
+        FocusRing { shown: fs.has-focus; }
+    }
+}
+
+export component Segments inherits Rectangle {
+    in property <[string]> options;
+    in property <int> current;
+    in property <bool> enabled: true;
+    callback chosen(int);
+
+    height: Theme.control;
+    border-radius: Theme.control-radius;
+    background: Theme.text.with-alpha(0.08);
+    HorizontalLayout {
+        padding: 2px;
+        spacing: 2px;
+        for option[i] in options: Rectangle {
+            property <bool> on: i == current;
+            border-radius: max(0px, Theme.control-radius - 2px);
+            background: on ? Theme.accent : t.has-hover ? Theme.hover : transparent;
+            animate background { duration: Theme.motion; }
+            accessible-role: radio-button;
+            accessible-label: option;
+            accessible-checked: on;
+            HorizontalLayout {
+                padding-left: 10px;
+                padding-right: 10px;
+                Label { text: option; color: on ? Theme.on-accent : Theme.text; horizontal-alignment: center; }
+            }
+            t := TouchArea {
+                enabled: root.enabled;
+                mouse-cursor: pointer;
+                clicked => {
+                    if (!on) {
+                        root.chosen(i);
+                    }
+                }
+            }
+            fs := FocusScope {
+                enabled: root.enabled;
+                focus-on-click: false;
+                key-pressed(e) => {
+                    if (e.text == " " || e.text == Key.Return) {
+                        root.chosen(i);
+                        return accept;
+                    }
+                    reject
+                }
+                FocusRing { shown: fs.has-focus; }
+            }
+        }
+    }
+}
+
+export component SelectButton inherits Rectangle {
+    in property <string> value;
+    in property <string> label;
+    in property <bool> enabled: true;
+    in property <image> icon: Icons.down;
+    callback clicked;
+
+    height: Theme.control;
+    border-radius: Theme.control-radius;
+    background: t.pressed ? Theme.pressed : t.has-hover ? Theme.hover : Theme.text.with-alpha(0.06);
+    border-width: Theme.line-width;
+    border-color: Theme.line;
+    accessible-role: combobox;
+    accessible-label: label;
+    accessible-value: value;
+    accessible-action-default => { root.clicked(); }
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 7px;
+        spacing: 6px;
+        Label { text: value; horizontal-stretch: 1; overflow: elide; min-width: 0px; }
+        Icon { source: icon; y: (parent.height - self.height) / 2; }
+    }
+    t := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+    fs := FocusScope {
+        enabled: root.enabled;
+        focus-on-click: false;
+        key-pressed(e) => {
+            if (e.text == " " || e.text == Key.Return || e.text == Key.DownArrow) {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+        FocusRing { shown: fs.has-focus; }
+    }
+}

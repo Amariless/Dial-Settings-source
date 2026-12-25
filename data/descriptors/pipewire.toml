@@ -1,0 +1,52 @@
+[app]
+id = "pipewire"
+name = "PipeWire"
+category = "commands"
+icon = "audio-card"
+topic = "sound"
+page = "Volumen"
+requires = { commands = ["pw-metadata"], probe = [["pw-metadata", "-n", "settings", "0", "clock.rate"]] }
+
+[[source]]
+id = "cmd"
+format = "command"
+
+[[setting]]
+id = "quantum"
+title = "Tamaño del búfer"
+description = "Menos muestras dan menos retraso pero pueden provocar cortes. Vuelve a automático al reiniciar."
+type = "enum"
+options = [
+  { value = 0, label = "Automático" },
+  { value = 64, label = "64 muestras" },
+  { value = 128, label = "128 muestras" },
+  { value = 256, label = "256 muestras" },
+  { value = 512, label = "512 muestras" },
+  { value = 1024, label = "1024 muestras" },
+  { value = 2048, label = "2048 muestras" },
+]
+default = 0
+section = "Latencia"
+advanced = true
+read = ["pw-metadata", "-n", "settings", "0", "clock.force-quantum"]
+pattern = "key:'clock\\.force-quantum' value:'(\\d+)'"
+write = ["pw-metadata", "-n", "settings", "0", "clock.force-quantum", "{value}"]
+
+[[setting]]
+id = "rate"
+title = "Frecuencia de muestreo"
+description = "Fuerza la misma frecuencia para todo. Vuelve a automático al reiniciar."
+type = "enum"
+options = [
+  { value = 0, label = "Automática" },
+  { value = 44100, label = "44,1 kHz" },
+  { value = 48000, label = "48 kHz" },
+  { value = 96000, label = "96 kHz" },
+  { value = 192000, label = "192 kHz" },
+]
+default = 0
+section = "Latencia"
+advanced = true
+read = ["pw-metadata", "-n", "settings", "0", "clock.force-rate"]
+pattern = "key:'clock\\.force-rate' value:'(\\d+)'"
+write = ["pw-metadata", "-n", "settings", "0", "clock.force-rate", "{value}"]

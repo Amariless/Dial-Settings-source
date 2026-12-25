@@ -1,0 +1,21 @@
+[app]
+id = "wifi"
+name = "Wi-Fi"
+category = "commands"
+icon = "network-wireless"
+topic = "network"
+page = "Red"
+requires = { commands = ["nmcli"], probe = [["sh", "-c", "nmcli -t -f WIFI-HW radio | grep -q enabled && nmcli -t -f TYPE device | grep -qx wifi"]] }
+
+[[source]]
+id = "cmd"
+format = "command"
+
+[[setting]]
+id = "enabled"
+title = "Wi-Fi"
+type = "bool"
+read = ["nmcli", "radio", "wifi"]
+write = ["nmcli", "radio", "wifi", "{value}"]
+on = "enabled|on"
+off = "disabled|off"

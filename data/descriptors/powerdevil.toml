@@ -1,0 +1,370 @@
+[app]
+id = "powerdevil"
+name = "Suspensión y pantalla"
+category = "system"
+icon = "preferences-system-power-management"
+topic = "power"
+page = "Suspensión y pantalla"
+requires = { files = ["/usr/lib/org_kde_powerdevil"] }
+
+[[source]]
+id = "rc"
+format = "kconfig"
+path = "$XDG_CONFIG_HOME/powerdevilrc"
+apply = [["qdbus6", "org.kde.Solid.PowerManagement", "/org/kde/Solid/PowerManagement", "org.kde.Solid.PowerManagement.refreshStatus"]]
+
+[[setting]]
+id = "ac.dim"
+title = "Atenuar la pantalla"
+type = "bool"
+group = ["AC", "Display"]
+key = "DimDisplayWhenIdle"
+default = true
+page = "Suspensión y pantalla"
+section = "Conectado a la corriente"
+
+[[setting]]
+id = "ac.dim_after"
+title = "Atenuar tras"
+type = "int"
+group = ["AC", "Display"]
+key = "DimDisplayIdleTimeoutSec"
+default = 300
+unit = "s"
+min = 10
+max = 7200
+step = 30
+depends = "ac.dim"
+page = "Suspensión y pantalla"
+section = "Conectado a la corriente"
+
+[[setting]]
+id = "ac.off"
+title = "Apagar la pantalla"
+type = "bool"
+group = ["AC", "Display"]
+key = "TurnOffDisplayWhenIdle"
+default = true
+page = "Suspensión y pantalla"
+section = "Conectado a la corriente"
+
+[[setting]]
+id = "ac.off_after"
+title = "Apagarla tras"
+type = "int"
+group = ["AC", "Display"]
+key = "TurnOffDisplayIdleTimeoutSec"
+default = 600
+unit = "s"
+min = 30
+max = 36000
+step = 30
+depends = "ac.off"
+page = "Suspensión y pantalla"
+section = "Conectado a la corriente"
+
+[[setting]]
+id = "ac.off_locked"
+title = "Apagarla con la sesión bloqueada tras"
+type = "int"
+group = ["AC", "Display"]
+key = "TurnOffDisplayIdleTimeoutWhenLockedSec"
+default = 60
+unit = "s"
+min = 0
+max = 36000
+step = 10
+advanced = true
+page = "Suspensión y pantalla"
+section = "Conectado a la corriente"
+
+[[setting]]
+id = "ac.sleep"
+title = "Al no usar el equipo"
+type = "enum"
+group = ["AC", "SuspendAndShutdown"]
+key = "AutoSuspendAction"
+default = 1
+options = [
+  { value = 0, label = "Nada" },
+  { value = 1, label = "Suspender" },
+  { value = 2, label = "Hibernar" },
+  { value = 8, label = "Apagar" },
+]
+page = "Suspensión y pantalla"
+section = "Conectado a la corriente"
+
+[[setting]]
+id = "ac.sleep_after"
+title = "Después de"
+type = "int"
+group = ["AC", "SuspendAndShutdown"]
+key = "AutoSuspendIdleTimeoutSec"
+default = 900
+unit = "s"
+min = 60
+max = 36000
+step = 60
+page = "Suspensión y pantalla"
+section = "Conectado a la corriente"
+
+[[setting]]
+id = "ac.button"
+title = "Botón de encendido"
+type = "enum"
+group = ["AC", "SuspendAndShutdown"]
+key = "PowerButtonAction"
+default = 16
+options = [
+  { value = 0, label = "Nada" },
+  { value = 1, label = "Suspender" },
+  { value = 2, label = "Hibernar" },
+  { value = 8, label = "Apagar" },
+  { value = 16, label = "Preguntar qué hacer" },
+  { value = 32, label = "Bloquear la pantalla" },
+  { value = 64, label = "Apagar la pantalla" },
+]
+page = "Suspensión y pantalla"
+section = "Conectado a la corriente"
+
+[[setting]]
+id = "battery.dim"
+title = "Atenuar la pantalla"
+type = "bool"
+group = ["Battery", "Display"]
+key = "DimDisplayWhenIdle"
+default = true
+page = "Suspensión y pantalla"
+section = "Con batería"
+advanced = true
+
+[[setting]]
+id = "battery.dim_after"
+title = "Atenuar tras"
+type = "int"
+group = ["Battery", "Display"]
+key = "DimDisplayIdleTimeoutSec"
+default = 120
+unit = "s"
+min = 10
+max = 7200
+step = 30
+depends = "battery.dim"
+page = "Suspensión y pantalla"
+section = "Con batería"
+advanced = true
+
+[[setting]]
+id = "battery.off"
+title = "Apagar la pantalla"
+type = "bool"
+group = ["Battery", "Display"]
+key = "TurnOffDisplayWhenIdle"
+default = true
+page = "Suspensión y pantalla"
+section = "Con batería"
+advanced = true
+
+[[setting]]
+id = "battery.off_after"
+title = "Apagarla tras"
+type = "int"
+group = ["Battery", "Display"]
+key = "TurnOffDisplayIdleTimeoutSec"
+default = 300
+unit = "s"
+min = 30
+max = 36000
+step = 30
+depends = "battery.off"
+page = "Suspensión y pantalla"
+section = "Con batería"
+advanced = true
+
+[[setting]]
+id = "battery.off_locked"
+title = "Apagarla con la sesión bloqueada tras"
+type = "int"
+group = ["Battery", "Display"]
+key = "TurnOffDisplayIdleTimeoutWhenLockedSec"
+default = 60
+unit = "s"
+min = 0
+max = 36000
+step = 10
+advanced = true
+page = "Suspensión y pantalla"
+section = "Con batería"
+
+[[setting]]
+id = "battery.sleep"
+title = "Al no usar el equipo"
+type = "enum"
+group = ["Battery", "SuspendAndShutdown"]
+key = "AutoSuspendAction"
+default = 1
+options = [
+  { value = 0, label = "Nada" },
+  { value = 1, label = "Suspender" },
+  { value = 2, label = "Hibernar" },
+  { value = 8, label = "Apagar" },
+]
+page = "Suspensión y pantalla"
+section = "Con batería"
+advanced = true
+
+[[setting]]
+id = "battery.sleep_after"
+title = "Después de"
+type = "int"
+group = ["Battery", "SuspendAndShutdown"]
+key = "AutoSuspendIdleTimeoutSec"
+default = 600
+unit = "s"
+min = 60
+max = 36000
+step = 60
+page = "Suspensión y pantalla"
+section = "Con batería"
+advanced = true
+
+[[setting]]
+id = "battery.button"
+title = "Botón de encendido"
+type = "enum"
+group = ["Battery", "SuspendAndShutdown"]
+key = "PowerButtonAction"
+default = 16
+options = [
+  { value = 0, label = "Nada" },
+  { value = 1, label = "Suspender" },
+  { value = 2, label = "Hibernar" },
+  { value = 8, label = "Apagar" },
+  { value = 16, label = "Preguntar qué hacer" },
+  { value = 32, label = "Bloquear la pantalla" },
+  { value = 64, label = "Apagar la pantalla" },
+]
+page = "Suspensión y pantalla"
+section = "Con batería"
+advanced = true
+
+[[setting]]
+id = "low.dim"
+title = "Atenuar la pantalla"
+type = "bool"
+group = ["LowBattery", "Display"]
+key = "DimDisplayWhenIdle"
+default = true
+page = "Suspensión y pantalla"
+section = "Con poca batería"
+advanced = true
+
+[[setting]]
+id = "low.dim_after"
+title = "Atenuar tras"
+type = "int"
+group = ["LowBattery", "Display"]
+key = "DimDisplayIdleTimeoutSec"
+default = 60
+unit = "s"
+min = 10
+max = 7200
+step = 30
+depends = "low.dim"
+page = "Suspensión y pantalla"
+section = "Con poca batería"
+advanced = true
+
+[[setting]]
+id = "low.off"
+title = "Apagar la pantalla"
+type = "bool"
+group = ["LowBattery", "Display"]
+key = "TurnOffDisplayWhenIdle"
+default = true
+page = "Suspensión y pantalla"
+section = "Con poca batería"
+advanced = true
+
+[[setting]]
+id = "low.off_after"
+title = "Apagarla tras"
+type = "int"
+group = ["LowBattery", "Display"]
+key = "TurnOffDisplayIdleTimeoutSec"
+default = 120
+unit = "s"
+min = 30
+max = 36000
+step = 30
+depends = "low.off"
+page = "Suspensión y pantalla"
+section = "Con poca batería"
+advanced = true
+
+[[setting]]
+id = "low.off_locked"
+title = "Apagarla con la sesión bloqueada tras"
+type = "int"
+group = ["LowBattery", "Display"]
+key = "TurnOffDisplayIdleTimeoutWhenLockedSec"
+default = 60
+unit = "s"
+min = 0
+max = 36000
+step = 10
+advanced = true
+page = "Suspensión y pantalla"
+section = "Con poca batería"
+
+[[setting]]
+id = "low.sleep"
+title = "Al no usar el equipo"
+type = "enum"
+group = ["LowBattery", "SuspendAndShutdown"]
+key = "AutoSuspendAction"
+default = 1
+options = [
+  { value = 0, label = "Nada" },
+  { value = 1, label = "Suspender" },
+  { value = 2, label = "Hibernar" },
+  { value = 8, label = "Apagar" },
+]
+page = "Suspensión y pantalla"
+section = "Con poca batería"
+advanced = true
+
+[[setting]]
+id = "low.sleep_after"
+title = "Después de"
+type = "int"
+group = ["LowBattery", "SuspendAndShutdown"]
+key = "AutoSuspendIdleTimeoutSec"
+default = 300
+unit = "s"
+min = 60
+max = 36000
+step = 60
+page = "Suspensión y pantalla"
+section = "Con poca batería"
+advanced = true
+
+[[setting]]
+id = "low.button"
+title = "Botón de encendido"
+type = "enum"
+group = ["LowBattery", "SuspendAndShutdown"]
+key = "PowerButtonAction"
+default = 16
+options = [
+  { value = 0, label = "Nada" },
+  { value = 1, label = "Suspender" },
+  { value = 2, label = "Hibernar" },
+  { value = 8, label = "Apagar" },
+  { value = 16, label = "Preguntar qué hacer" },
+  { value = 32, label = "Bloquear la pantalla" },
+  { value = 64, label = "Apagar la pantalla" },
+]
+page = "Suspensión y pantalla"
+section = "Con poca batería"
+advanced = true

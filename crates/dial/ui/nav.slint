@@ -1,0 +1,191 @@
+// Topics and pages. Which of these are used depends on Theme.nav.
+
+import { Theme, Icons } from "theme.slint";
+import { Topic, Page, Actions } from "model.slint";
+import { Icon, Label, ListView, FocusRing } from "widgets/base.slint";
+import { Field } from "widgets/controls.slint";
+
+component NavItem inherits Rectangle {
+    in property <string> label;
+    in property <string> detail;
+    in property <image> icon;
+    in property <bool> selected;
+    in property <bool> icon-only;
+    in property <bool> tinted: true;
+    out property <bool> hovered: t.has-hover;
+    callback clicked;
+
+    height: Theme.control * 1.12;
+    border-radius: Theme.control-radius;
+    background: selected ? Theme.selected : t.has-hover ? Theme.hover : transparent;
+    accessible-role: tab;
+    accessible-label: label;
+    accessible-item-selected: selected;
+    accessible-action-default => { root.clicked(); }
+
+    HorizontalLayout {
+        padding-left: icon-only ? 0px : 10px;
+        padding-right: icon-only ? 0px : 10px;
+        spacing: 10px;
+        alignment: icon-only ? center : stretch;
+        if icon.width > 0: Icon {
+            source: icon;
+            side: round(Theme.size * (icon-only ? 1.75 : 1.4) / 1px) * 1px;
+            tint: !tinted ? transparent : selected ? Theme.accent : Theme.dim;
+            y: (parent.height - self.height) / 2;
+        }
+        if !icon-only: Label {
+            horizontal-stretch: 1;
+            min-width: 0px;
+            text: label;
+            overflow: elide;
+            font-weight: selected ? 600 : 400;
+        }
+        if !icon-only && detail != "": Label { text: detail; color: Theme.dim; font-size: Theme.small; }
+    }
+    t := TouchArea { clicked => { root.clicked(); } mouse-cursor: pointer; }
+    fs := FocusScope {
+        focus-on-click: false;
+        key-pressed(e) => {
+            if (e.text == " " || e.text == Key.Return) {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+        FocusRing { shown: fs.has-focus; }
+    }
+}
+
+export component SearchBox inherits Rectangle {
+    in-out property <string> query;
+    height: Theme.control * 1.1;
+    public function focus-input() {
+        f.focus-input();
+    }
+    f := Field {
+        width: 100%;
+        height: 100%;
+        icon: Icons.search;
+        placeholder: @tr("Buscar un ajuste");
+        label: @tr("Buscar un ajuste");
+        live: true;
+        value: root.query;
+        accepted(t) => {
+            root.query = t;
+            Actions.search(t);
+        }
+        key(e) => {
+            if (e.text == Key.Escape) {
+                self.set-text("");
+                root.query = "";
+                Actions.search("");
+                return accept;
+            }
+            reject
+        }
+    }
+}
+
+export component TopicList inherits ListView {
+    // The topic under the pointer, for its label when only icons show.
+    out property <string> hover-label;
+    out property <length> hover-y;
+    in property <[Topic]> topics;
+    in property <int> current;
+    in property <bool> icon-only;
+    for topic[i] in topics: VerticalLayout {
+        width: root.visible-width;
+        padding-left: 10px;
+        padding-right: 10px;
+        padding-bottom: 2px;
+        if topic.group != "" && !icon-only: VerticalLayout {
+            padding-top: i == 0 ? 4px : Theme.pad * 1.1;
+            padding-bottom: 5px;
+            padding-left: 10px;
+            Text { text: topic.group; color: Theme.dim; font-size: Theme.small; overflow: elide; }
+        }
+        if topic.group != "" && icon-only && i > 0: VerticalLayout {
+            padding: 7px;
+            Rectangle { height: Theme.line-width; background: Theme.line; }
+        }
+        NavItem {
+            label: topic.title;
+            icon: topic.icon;
+            tinted: topic.tinted;
+            selected: i == current;
+            icon-only: root.icon-only;
+            clicked => { Actions.topic(i); }
+            changed hovered => {
+                if (self.hovered) {
+                    root.hover-label = topic.title;
+                    root.hover-y = self.absolute-position.y;
+                } else if (root.hover-label == topic.title) {
+                    root.hover-label = "";
+                }
+            }
+        }
+    }
+}
+
+export component PageList inherits ListView {
+    in property <[Page]> pages;
+    in property <int> current;
+    for page[i] in pages: VerticalLayout {
+        width: root.visible-width;
+        padding-left: 10px;
+        padding-right: 10px;
+        padding-bottom: 2px;
+        NavItem {
+            label: page.title;
+            detail: page.count;
+            selected: i == current;
+            clicked => { Actions.page(i); }
+        }
+    }
+}
+
+// Pages as tabs; used when there are few.
+export component PageTabs inherits Flickable {
+    in property <[Page]> pages;
+    in property <int> current;
+    height: Theme.control * 1.25;
+    content-width: tabs.preferred-width;
+    tabs := HorizontalLayout {
+        alignment: start;
+        spacing: 4px;
+        for page[i] in pages: Rectangle {
+            property <bool> on: i == current;
+            border-radius: Theme.control-radius;
+            background: t.has-hover && !on ? Theme.hover : transparent;
+            accessible-role: tab;
+            accessible-label: page.title;
+            accessible-item-selected: on;
+            HorizontalLayout {
+                padding-left: 10px;
+                padding-right: 10px;
+                Label { text: page.title; color: on ? Theme.accent : Theme.dim; font-weight: on ? 600 : 400; }
+            }
+            Rectangle {
+                y: parent.height - 2px;
+                x: 10px;
+                width: parent.width - 20px;
+                height: 2px;
+                border-radius: 1px;
+                background: on ? Theme.accent : transparent;
+            }
+            t := TouchArea { clicked => { Actions.page(i); } mouse-cursor: pointer; }
+            fs := FocusScope {
+                focus-on-click: false;
+                key-pressed(e) => {
+                    if (e.text == " " || e.text == Key.Return) {
+                        Actions.page(i);
+                        return accept;
+                    }
+                    reject
+                }
+                FocusRing { shown: fs.has-focus; }
+            }
+        }
+    }
+}

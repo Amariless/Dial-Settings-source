@@ -1,0 +1,50 @@
+[app]
+id = "nvidia"
+name = "NVIDIA"
+category = "commands"
+icon = "video-display"
+topic = "system"
+page = "Gráficos"
+requires = { commands = ["nvidia-smi"], probe = [["nvidia-smi", "-L"]] }
+
+[[source]]
+id = "cmd"
+format = "command"
+
+[[setting]]
+id = "name"
+title = "Tarjeta"
+type = "info"
+read = ["nvidia-smi", "--query-gpu=name", "--format=csv,noheader,nounits", "--id=0"]
+
+[[setting]]
+id = "driver"
+title = "Versión del controlador"
+type = "info"
+read = ["nvidia-smi", "--query-gpu=driver_version", "--format=csv,noheader,nounits", "--id=0"]
+
+[[setting]]
+id = "power_limit"
+title = "Límite de consumo"
+description = "La tarjeta no acepta valores fuera de su rango. Vuelve al normal al reiniciar."
+type = "float"
+read = ["nvidia-smi", "--query-gpu=power.limit", "--format=csv,noheader,nounits", "--id=0"]
+write = ["pkexec", "nvidia-smi", "-i", "0", "-pl", "{value}"]
+unit = "W"
+min = 50
+max = 600
+step = 5
+auth = true
+
+[[setting]]
+id = "persistence"
+title = "Mantener cargado el controlador"
+description = "Evita la espera al usar la tarjeta sin escritorio."
+type = "bool"
+read = ["nvidia-smi", "--query-gpu=persistence_mode", "--format=csv,noheader,nounits", "--id=0"]
+write = ["pkexec", "nvidia-smi", "-i", "0", "-pm", "{value}"]
+on = "Enabled|1"
+off = "Disabled|0"
+default = false
+auth = true
+advanced = true

@@ -1,0 +1,77 @@
+[app]
+id = "audio"
+name = "Volumen y dispositivos"
+category = "commands"
+icon = "audio-volume-high"
+topic = "sound"
+page = "Volumen"
+requires = { commands = ["wpctl", "pactl"], probe = [["pactl", "get-default-sink"]] }
+
+[[source]]
+id = "cmd"
+format = "command"
+
+[[setting]]
+id = "sink"
+title = "Salida de sonido"
+type = "enum"
+read = ["pactl", "get-default-sink"]
+write = ["pactl", "set-default-sink", "{value}"]
+options_from = "audio-sinks"
+
+[[setting]]
+id = "volume"
+title = "Volumen"
+type = "float"
+read = ["wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@"]
+pattern = "Volume: ([0-9.]+)"
+write = ["wpctl", "set-volume", "-l", "1.5", "@DEFAULT_AUDIO_SINK@", "{value}"]
+factor = 100
+min = 0
+max = 100
+step = 1
+unit = "%"
+
+[[setting]]
+id = "mute"
+title = "Silenciar"
+type = "bool"
+read = ["pactl", "get-sink-mute", "@DEFAULT_SINK@"]
+pattern = "Mute: (\\w+)"
+write = ["pactl", "set-sink-mute", "@DEFAULT_SINK@", "{value}"]
+on = "yes|1"
+off = "no|0"
+
+[[setting]]
+id = "source"
+title = "Micrófono"
+type = "enum"
+section = "Micrófono"
+read = ["pactl", "get-default-source"]
+write = ["pactl", "set-default-source", "{value}"]
+options_from = "audio-sources"
+
+[[setting]]
+id = "mic_volume"
+title = "Sensibilidad"
+type = "float"
+section = "Micrófono"
+read = ["wpctl", "get-volume", "@DEFAULT_AUDIO_SOURCE@"]
+pattern = "Volume: ([0-9.]+)"
+write = ["wpctl", "set-volume", "-l", "1.5", "@DEFAULT_AUDIO_SOURCE@", "{value}"]
+factor = 100
+min = 0
+max = 100
+step = 1
+unit = "%"
+
+[[setting]]
+id = "mic_mute"
+title = "Silenciar el micrófono"
+type = "bool"
+section = "Micrófono"
+read = ["pactl", "get-source-mute", "@DEFAULT_SOURCE@"]
+pattern = "Mute: (\\w+)"
+write = ["pactl", "set-source-mute", "@DEFAULT_SOURCE@", "{value}"]
+on = "yes|1"
+off = "no|0"

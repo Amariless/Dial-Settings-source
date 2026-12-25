@@ -1,0 +1,189 @@
+# The organization of the app. Reorder, rename or regroup topics here; copy it
+# to ~/.config/dial/nav.toml to keep your own version.
+# `pages` only fixes the order: pages not listed follow in catalog order.
+
+group = [
+  { id = "desktop", title = "Escritorio" },
+  { id = "device", title = "Equipo" },
+  { id = "system", title = "Sistema" },
+  { id = "projects", title = "Proyectos" },
+  { id = "custom", title = "Tuyos" },
+  { id = "other", title = "Más" },
+]
+
+[[topic]]
+id = "appearance"
+group = "desktop"
+title = "Apariencia"
+icon = "palette"
+description = "Temas, colores, tipografías, iconos y estilo de las aplicaciones."
+pages = ["Temas", "Colores", "Tipografía", "Iconos y puntero", "Marco de las ventanas", "Aplicaciones", "Aplicaciones GTK"]
+
+[[topic]]
+id = "effects"
+group = "desktop"
+title = "Efectos"
+icon = "sparkle"
+description = "Animaciones, desenfoque y efectos de las ventanas."
+pages = ["Apariencia", "Animaciones", "Decorativos", "Foco y vista general", "Herramientas"]
+
+[[topic]]
+id = "windows"
+group = "desktop"
+title = "Ventanas"
+icon = "window"
+description = "Foco, colocación, bordes de la pantalla y cambio entre ventanas."
+pages = ["Foco", "Colocación", "Barra de título", "Acciones del ratón", "Bordes de la pantalla", "Cambio con Alt+Tab", "Scripts", "Aplicaciones X11"]
+
+[[topic]]
+id = "desktops"
+group = "desktop"
+title = "Escritorios y actividades"
+icon = "grid"
+description = "Escritorios virtuales, actividades e historial de uso."
+pages = ["Escritorios virtuales", "Actividades"]
+
+[[topic]]
+id = "notifications"
+group = "desktop"
+title = "Notificaciones"
+icon = "bell"
+description = "Avisos, no molestar e indicadores en pantalla."
+pages = ["Avisos", "No molestar", "Indicadores"]
+
+[[topic]]
+id = "search"
+group = "desktop"
+title = "Búsqueda y portapapeles"
+icon = "find"
+description = "KRunner, índice de archivos e historial del portapapeles."
+pages = ["KRunner", "Portapapeles", "Índice de archivos"]
+
+[[topic]]
+id = "display"
+group = "device"
+title = "Pantallas"
+icon = "monitor"
+description = "Resolución, brillo, luz nocturna y composición."
+pages = ["Monitores", "Luz nocturna", "Composición"]
+
+[[topic]]
+id = "input"
+group = "device"
+title = "Ratón y teclado"
+icon = "keyboard"
+description = "Dispositivos de entrada, distribución y velocidad."
+pages = ["Ratón", "Panel táctil", "Teclado", "Distribución", "Clics y arrastre", "Teclado en pantalla"]
+
+[[topic]]
+id = "sound"
+group = "device"
+title = "Sonido"
+icon = "sound"
+description = "Volumen, dispositivos y sonidos del sistema."
+pages = ["Volumen", "Indicadores", "Sonidos del sistema"]
+
+[[topic]]
+id = "network"
+group = "device"
+title = "Red y Bluetooth"
+icon = "network"
+description = "Conexiones, Bluetooth, DNS y proxy."
+pages = ["Red", "Bluetooth", "Proxy"]
+
+[[topic]]
+id = "power"
+group = "device"
+title = "Energía"
+icon = "battery"
+description = "Suspensión, apagado de pantalla y rendimiento."
+pages = ["Rendimiento", "Suspensión y pantalla"]
+
+[[topic]]
+id = "apps"
+group = "system"
+title = "Aplicaciones"
+icon = "apps"
+description = "Programas predeterminados y ajustes de las aplicaciones de KDE."
+pages = ["Predeterminadas", "Git", "Discover", "Spectacle", "Konsole", "Gwenview", "KCalc"]
+
+[[topic]]
+id = "startup"
+group = "system"
+title = "Inicio y servicios"
+icon = "power"
+description = "Qué se abre al iniciar sesión y qué corre de fondo."
+pages = ["Sesión", "Programas al iniciar"]
+
+[[topic]]
+id = "security"
+group = "system"
+title = "Seguridad y privacidad"
+icon = "shield"
+description = "Bloqueo de pantalla, cartera, cortafuegos y datos de uso."
+pages = ["Bloqueo de pantalla", "Cortafuegos", "Cartera de claves", "Privacidad"]
+
+[[topic]]
+id = "region"
+group = "system"
+title = "Idioma y hora"
+icon = "globe"
+description = "Idioma, formatos, zona horaria y reloj."
+pages = ["Idioma y formatos", "Fecha y hora"]
+
+[[topic]]
+id = "accessibility"
+group = "system"
+title = "Accesibilidad"
+icon = "person"
+description = "Lupa, lector de pantalla, teclas y colores."
+pages = ["Visión", "Teclado", "Ratón", "Timbre"]
+
+[[topic]]
+id = "system"
+group = "system"
+title = "Sistema"
+icon = "chip"
+description = "Paquetes, memoria, núcleo, almacenamiento e identidad del equipo."
+pages = ["Equipo", "Paquetes", "Memoria y núcleo", "Gráficos", "Almacenamiento", "Terminal"]
+
+[[topic]]
+id = "kde-modules"
+group = "other"
+title = "Módulos de KDE"
+icon = "external"
+description = "Abre las páginas originales de Preferencias del sistema: atajos, reglas de ventanas, usuarios, impresoras…"
+
+[[topic]]
+id = "discovered"
+group = "other"
+title = "Archivos detectados"
+icon = "file"
+description = "Configuraciones encontradas en tu equipo que nadie ha descrito todavía. Puedes traducirlas y ordenarlas."
+
+# Detected projects get a topic of their own, "app:<id>". Declaring it here
+# only fixes the order of its pages.
+[[topic]]
+id = "app:caelestia"
+group = "projects"
+title = "Caelestia"
+icon = "moon"
+description = "El shell que dibuja la barra, el lanzador, el panel y los avisos."
+pages = [
+  "Tema y efectos", "Colores avanzados", "Ajustes del fondo de pantalla", "Reloj",
+  "Panel", "Barra de tareas", "Dock", "Espacios de trabajo", "Iconos de estado", "Bandeja del sistema", "Ajuste de escala por elemento",
+  "Lanzador", "Menú de aplicaciones", "Escritorio", "Barra lateral", "Panel de utilidades", "Ajustes rápidos", "Atajos rápidos", "Atajo rápido",
+  "OSD", "Notificaciones emergentes", "Comportamiento de notificaciones", "Eventos emergentes", "Sonidos",
+  "Vista general", "Selector de ventanas", "Mosaico de ventanas", "Complementos del escritorio",
+  "Pantalla de bloqueo", "Pantalla de bienvenida", "Sesión", "Mantener despierto", "Modo de juego", "Sesiones de concentración",
+  "Multimedia", "Rendimiento", "Captura de pantalla", "Quick Share", "Asistente IA", "GitHub", "Presencia enriquecida de Discord",
+  "Servicios del sistema", "Accesibilidad", "Actualizaciones", "Configuración de Nexus",
+]
+
+[[topic]]
+id = "dial"
+group = "other"
+title = "Dial"
+icon = "dial"
+description = "El aspecto y el comportamiento de esta aplicación."
+pages = ["Aspecto", "Contenido"]

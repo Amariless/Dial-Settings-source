@@ -1,0 +1,84 @@
+[app]
+id = "git"
+name = "Git"
+category = "commands"
+icon = "git-gui"
+topic = "apps"
+page = "Git"
+requires = { commands = ["git"] }
+
+[[source]]
+id = "file"
+format = "command"
+
+[[setting]]
+id = "user.name"
+title = "Nombre"
+type = "string"
+read = ["sh", "-c", "git config --global --get user.name || true"]
+write = ["git", "config", "--global", "user.name", "{value}"]
+section = "Autor de los cambios"
+default = ""
+
+[[setting]]
+id = "user.email"
+title = "Correo"
+type = "string"
+read = ["sh", "-c", "git config --global --get user.email || true"]
+write = ["git", "config", "--global", "user.email", "{value}"]
+section = "Autor de los cambios"
+default = ""
+
+[[setting]]
+id = "init.defaultBranch"
+title = "Rama inicial"
+type = "string"
+read = ["sh", "-c", "git config --global --get init.defaultBranch || true"]
+write = ["git", "config", "--global", "init.defaultBranch", "{value}"]
+default = "master"
+
+[[setting]]
+id = "core.editor"
+title = "Editor"
+type = "string"
+read = ["sh", "-c", "git config --global --get core.editor || true"]
+write = ["git", "config", "--global", "core.editor", "{value}"]
+default = ""
+
+[[setting]]
+id = "pull.rebase"
+title = "Reorganizar los cambios propios al hacer pull"
+type = "bool"
+read = ["sh", "-c", "git config --global --get pull.rebase || true"]
+write = ["git", "config", "--global", "pull.rebase", "{value}"]
+default = false
+
+[[setting]]
+id = "push.autoSetupRemote"
+title = "Crear la rama remota al hacer push"
+type = "bool"
+read = ["sh", "-c", "git config --global --get push.autoSetupRemote || true"]
+write = ["git", "config", "--global", "push.autoSetupRemote", "{value}"]
+default = false
+
+[[setting]]
+id = "fetch.prune"
+title = "Olvidar ramas borradas en el servidor"
+type = "bool"
+read = ["sh", "-c", "git config --global --get fetch.prune || true"]
+write = ["git", "config", "--global", "fetch.prune", "{value}"]
+default = false
+
+[[setting]]
+id = "core.autocrlf"
+title = "Finales de línea"
+type = "enum"
+read = ["sh", "-c", "git config --global --get core.autocrlf || true"]
+write = ["git", "config", "--global", "core.autocrlf", "{value}"]
+default = "false"
+options = [
+  { value = "false", label = "No tocarlos" },
+  { value = "input", label = "Convertir a Linux al guardar" },
+  { value = "true", label = "Convertir a Windows al abrir" },
+]
+advanced = true

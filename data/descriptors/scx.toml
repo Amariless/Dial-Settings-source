@@ -1,0 +1,37 @@
+[app]
+id = "scx"
+name = "Planificador de procesos"
+category = "commands"
+icon = "cpu"
+topic = "power"
+page = "Rendimiento"
+requires = { commands = ["scxctl"], probe = [["scxctl", "get"]] }
+
+[[source]]
+id = "cmd"
+format = "command"
+
+[[setting]]
+id = "scheduler"
+title = "Planificador de procesos"
+description = "Decide qué programa usa el procesador en cada momento. Vuelve al configurado al reiniciar."
+type = "enum"
+section = "Procesador"
+read = ["sh", "-c", "scxctl get | sed -nE \"s/^running ([A-Za-z0-9_]+).*/\\L\\1/p\" | grep . || echo none"]
+write = ["sh", "-c", "if [ \"$1\" = none ]; then exec scxctl stop; fi; scxctl get | grep -q ^running && exec scxctl switch -s \"$1\"; exec scxctl start -s \"$1\"", "_", "{value}"]
+options_from = ["sh", "-c", "printf \"none\\tEl del núcleo\\n\"; scxctl list | tr -d \"[]\\\" \" | cut -d: -f2 | tr , \"\\n\""]
+
+[[setting]]
+id = "mode"
+title = "Modo"
+type = "enum"
+section = "Procesador"
+read = ["sh", "-c", "scxctl get | sed -nE \"s/.* in ([A-Za-z]+) mode.*/\\L\\1/p\""]
+write = ["scxctl", "switch", "-m", "{value}"]
+options = [
+  { value = "auto", label = "Automático" },
+  { value = "gaming", label = "Juegos" },
+  { value = "lowlatency", label = "Baja latencia" },
+  { value = "powersave", label = "Ahorro" },
+  { value = "server", label = "Servidor" },
+]

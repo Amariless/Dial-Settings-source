@@ -1,0 +1,87 @@
+[app]
+id = "paru"
+name = "Paru"
+category = "commands"
+icon = "package-x-generic"
+topic = "system"
+page = "Paquetes"
+requires = { commands = ["paru"] }
+
+[[source]]
+id = "file"
+format = "ini"
+path = "$XDG_CONFIG_HOME/paru/paru.conf"
+fallback = ["/etc/paru.conf"]
+
+[[setting]]
+id = "BottomUp"
+title = "Mostrar los resultados de abajo arriba"
+type = "bool"
+section = "AUR con paru"
+group = "options"
+key = "BottomUp"
+on = ""
+default = false
+
+[[setting]]
+id = "SudoLoop"
+title = "Mantener sudo activo durante la compilación"
+type = "bool"
+section = "AUR con paru"
+group = "options"
+key = "SudoLoop"
+on = ""
+default = false
+
+[[setting]]
+id = "CleanAfter"
+title = "Borrar los archivos de compilación al terminar"
+type = "bool"
+section = "AUR con paru"
+group = "options"
+key = "CleanAfter"
+on = ""
+default = false
+
+[[setting]]
+id = "UpgradeMenu"
+title = "Elegir qué actualizar"
+type = "bool"
+section = "AUR con paru"
+group = "options"
+key = "UpgradeMenu"
+on = ""
+default = false
+
+[[setting]]
+id = "NewsOnUpgrade"
+title = "Mostrar las noticias de Arch al actualizar"
+type = "bool"
+section = "AUR con paru"
+group = "options"
+key = "NewsOnUpgrade"
+on = ""
+default = false
+
+[[setting]]
+id = "SkipReview"
+title = "No revisar los PKGBUILD"
+type = "bool"
+section = "AUR con paru"
+group = "options"
+key = "SkipReview"
+on = ""
+default = false
+advanced = true
+description = "Se instalaría código de la comunidad sin verlo antes."
+
+[[setting]]
+id = "Devel"
+title = "Buscar cambios en los paquetes -git"
+type = "bool"
+section = "AUR con paru"
+group = "options"
+key = "Devel"
+on = ""
+default = false
+advanced = true

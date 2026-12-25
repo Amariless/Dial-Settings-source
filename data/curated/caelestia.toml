@@ -1,0 +1,47 @@
+["caelestia"]
+app = { description = "El shell que dibuja la barra, el lanzador, el panel y los avisos." }
+["caelestia".settings]
+"services.autoSchemeLightTime" = { type = "string", min = 0, max = 0 }
+"services.autoSchemeDarkTime" = { type = "string", min = 0, max = 0 }
+"ai.defaultOllamaModel" = { t = "Modelo de Ollama", p = "Asistente IA", advanced = false }
+"ai.defaultProvider" = { t = "Proveedor predeterminado", p = "Asistente IA", advanced = false }
+"ai.ollamaUrl" = { t = "Dirección de Ollama", p = "Asistente IA", advanced = false }
+"appearance.islands" = { t = "Barra en islas", p = "Tema y efectos", advanced = false }
+"background.wallpaperEnabled" = { t = "Mostrar el fondo de Caelestia", p = "Ajustes del fondo de pantalla", advanced = false }
+"background.wallpaperFillMode" = { t = "Ajuste de la imagen", p = "Ajustes del fondo de pantalla" }
+"paths.wallpaperDir" = { t = "Carpeta de fondos", p = "Ajustes del fondo de pantalla", advanced = false }
+"bar.dock.pinnedApps" = { t = "Aplicaciones fijadas", p = "Dock", advanced = false }
+"bar.entries" = { t = "Elementos de la barra", p = "Barra de tareas" }
+"bar.perElementFontScale" = { t = "Tamaño de letra por elemento", p = "Ajuste de escala por elemento", advanced = false }
+"bar.statusIcons" = { t = "Iconos de estado", p = "Iconos de estado" }
+"bar.workspaces.displayType" = { t = "Aspecto de los espacios", p = "Espacios de trabajo" }
+"dashboard.profilePicShape" = { t = "Forma de la foto de perfil", p = "Panel" }
+"dashboard.showDashboard" = { t = "Pestaña Panel", p = "Panel", advanced = false }
+"dashboard.showTerminal" = { t = "Pestaña Terminal", p = "Panel", advanced = false }
+"general.caelestiaMode" = { t = "Modo Caelestia", p = "Tema y efectos" }
+"general.logo" = { t = "Logotipo", p = "Tema y efectos", advanced = false }
+"launcher.browseLayout" = { t = "Vista al explorar", p = "Lanzador" }
+"launcher.favouriteApps" = { t = "Aplicaciones favoritas", p = "Lanzador", advanced = false }
+"launcher.hiddenApps" = { t = "Aplicaciones ocultas", p = "Lanzador", s = "" }
+"launcher.nameOverflow" = { t = "Nombres largos", p = "Lanzador" }
+"services.defaultPlayer" = { t = "Reproductor predeterminado", p = "Multimedia", advanced = false }
+"session.icons.logout" = { t = "Icono de cerrar sesión", p = "Sesión" }
+"sidebar.pinned" = { t = "Barra lateral fija", p = "Barra lateral", advanced = false }
+"sidebar.width" = { t = "Ancho", p = "Barra lateral", unit = "px", advanced = false }
+"utilities.gameMode.autoEnableRegexes" = { t = "Programas que activan el modo de juego", d = "Expresiones regulares.", p = "Modo de juego" }
+"utilities.quickToggles" = { t = "Botones de los ajustes rápidos", p = "Ajustes rápidos" }
+"osd.enabled" = { related = ["kde.workspaceoptions_plasma/OSD.Enabled"] }
+"general.debugLogs" = { t = "Registro de depuración", advanced = true }
+"bar.previewFontScales.audio" = { t = "Audio", p = "Ajuste de escala por elemento", s = "Vistas previas" }
+"bar.previewFontScales.battery" = { t = "Batería", p = "Ajuste de escala por elemento", s = "Vistas previas" }
+"bar.previewFontScales.bluetooth" = { t = "Bluetooth", p = "Ajuste de escala por elemento", s = "Vistas previas" }
+"bar.previewFontScales.clock" = { t = "Reloj", p = "Ajuste de escala por elemento", s = "Vistas previas" }
+"bar.previewFontScales.dock" = { t = "Dock", p = "Ajuste de escala por elemento", s = "Vistas previas" }
+"bar.previewFontScales.github" = { t = "GitHub", p = "Ajuste de escala por elemento", s = "Vistas previas" }
+"bar.previewFontScales.greeter" = { t = "Bienvenida", p = "Ajuste de escala por elemento", s = "Vistas previas" }
+"bar.previewFontScales.lockStatus" = { t = "Bloqueos del teclado", p = "Ajuste de escala por elemento", s = "Vistas previas" }
+"bar.previewFontScales.media" = { t = "Multimedia", p = "Ajuste de escala por elemento", s = "Vistas previas" }
+"bar.previewFontScales.network" = { t = "Red", p = "Ajuste de escala por elemento", s = "Vistas previas" }
+"bar.previewFontScales.notifications" = { t = "Notificaciones", p = "Ajuste de escala por elemento", s = "Vistas previas" }
+"bar.previewFontScales.peripheralBattery" = { t = "Batería de accesorios", p = "Ajuste de escala por elemento", s = "Vistas previas" }
+"bar.previewFontScales.trayMenu" = { t = "Menú de la bandeja", p = "Ajuste de escala por elemento", s = "Vistas previas" }

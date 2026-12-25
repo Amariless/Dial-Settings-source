@@ -1,0 +1,36 @@
+[app]
+id = "snapper"
+name = "Instantáneas"
+category = "commands"
+icon = "backup"
+topic = "system"
+page = "Almacenamiento"
+requires = { commands = ["snapper"], files = ["/usr/lib/systemd/system/snapper-timeline.timer"] }
+
+[[source]]
+id = "cmd"
+format = "command"
+
+[[setting]]
+id = "timeline"
+title = "Crear instantáneas cada hora"
+description = "Permiten volver el sistema a un punto anterior."
+type = "bool"
+read = ["sh", "-c", "systemctl is-enabled snapper-timeline.timer 2>/dev/null || true"]
+write = ["systemctl", "--now", "{value}", "snapper-timeline.timer"]
+on = "enabled|enable"
+off = "disabled|disable"
+auth = true
+section = "Instantáneas"
+
+[[setting]]
+id = "cleanup"
+title = "Borrar instantáneas antiguas"
+description = "Sin esto el disco se puede llenar."
+type = "bool"
+read = ["sh", "-c", "systemctl is-enabled snapper-cleanup.timer 2>/dev/null || true"]
+write = ["systemctl", "--now", "{value}", "snapper-cleanup.timer"]
+on = "enabled|enable"
+off = "disabled|disable"
+auth = true
+section = "Instantáneas"

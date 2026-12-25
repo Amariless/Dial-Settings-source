@@ -1,0 +1,180 @@
+["kde.kscreenlocker".settings]
+"Daemon.Autolock" = { t = "Bloquear al no usar el equipo", d = "" }
+"Daemon.Timeout" = { t = "Tiempo sin uso", d = "", unit = "min", min = 1, max = 300, default = 5, depends = "Daemon.Autolock", advanced = false }
+"Daemon.LockGrace" = { t = "Tiempo para volver sin contraseña", d = "", unit = "s", min = 0, max = 900, default = 5, advanced = false }
+"Daemon.RequirePassword" = { t = "Pedir la contraseña al volver", d = "", advanced = false }
+"Daemon.LockOnResume" = { t = "Bloquear al despertar de la suspensión", d = "", advanced = false }
+"Daemon.LockOnStart" = { t = "Bloquear al iniciar sesión", d = "" }
+"Daemon.Lock" = { hidden = true }
+"Greeter.WallpaperPlugin" = { t = "Fondo de la pantalla de bloqueo", d = "", labels = { "org.kde.image" = "Una imagen", "org.kde.color" = "Un color", "org.kde.slideshow" = "Presentación", "org.kde.potd" = "Imagen del día" } }
+
+["kde.kwallet".settings]
+"Wallet.Enabled" = { t = "Cartera de KDE", d = "Guarda cifradas las contraseñas del Wi-Fi, el correo y otros programas.", advanced = false, order = -10 }
+"Wallet.Close When Idle" = { t = "Cerrarla si no se usa", depends = "Wallet.Enabled", advanced = false }
+"Wallet.Idle Timeout" = { t = "Cerrarla tras", unit = "min", min = 1, max = 1440, depends = "Wallet.Close When Idle", advanced = false }
+"Wallet.Default Wallet" = { t = "Cartera predeterminada", depends = "Wallet.Enabled" }
+"Wallet.Use One Wallet" = { t = "Una sola cartera para todo", depends = "Wallet.Enabled" }
+"Wallet.Local Wallet" = { t = "Cartera para contraseñas locales", depends = "Wallet.Enabled" }
+"Wallet.Launch Manager" = { t = "Mostrar el gestor en la bandeja", depends = "Wallet.Enabled" }
+"Wallet.Leave Manager Open" = { t = "Dejar abierto el gestor al cerrar la última cartera" }
+"Wallet.First Use" = { hidden = true }
+"KSecretD.Enabled" = { t = "Servicio de secretos de KDE" }
+"org.freedesktop.secrets.apiEnabled" = { t = "Ofrecer la cartera a programas que no son de KDE" }
+"Migration.MigrateTo3rdParty" = { hidden = true }
+"Migration.WalletsMigratedToSecretService" = { hidden = true }
+
+["kde.feedback".settings]
+"Global.FeedbackLevel" = { t = "Datos de uso que se envían a KDE", d = "Son anónimos y sirven para mejorar Plasma.", advanced = false, default = 0, min = 0, max = 100, labels = { 0 = "Ninguno", 16 = "Información básica del sistema", 32 = "Básica y estadísticas de uso", 48 = "Detallada del sistema", 64 = "Detallada y estadísticas" } }
+
+["kde.freespacenotifier".settings]
+"General.enableNotification" = { t = "Avisar si queda poco espacio", d = "", order = -5 }
+"General.minimumSpace" = { t = "Avisar por debajo de", d = "", unit = "MiB", min = 10, max = 100000, step = 50, depends = "General.enableNotification" }
+"General.minimumSpacePercentage" = { t = "O por debajo de", d = "", unit = "%", min = 0, max = 50, depends = "General.enableNotification" }
+
+["kde.regionandlangsettingsbase".settings]
+"Formats.LANG" = { t = "Región", options_from = "locales", advanced = false, takes_effect = "session", order = -10 }
+"Translations.LANGUAGE" = { t = "Idiomas de la interfaz", d = "En orden de preferencia, separados por dos puntos.", advanced = false, takes_effect = "session", order = -9 }
+"Formats.LC_NUMERIC" = { t = "Números", s = "Formatos distintos a la región", options_from = "locales", advanced = false, takes_effect = "session" }
+"Formats.LC_TIME" = { t = "Fecha y hora", s = "Formatos distintos a la región", options_from = "locales", advanced = false, takes_effect = "session" }
+"Formats.LC_MONETARY" = { t = "Moneda", s = "Formatos distintos a la región", options_from = "locales", advanced = false, takes_effect = "session" }
+"Formats.LC_MEASUREMENT" = { t = "Medidas", s = "Formatos distintos a la región", options_from = "locales", advanced = false, takes_effect = "session" }
+"Formats.LC_PAPER" = { t = "Tamaño de papel", s = "Formatos distintos a la región", options_from = "locales", takes_effect = "session" }
+"Formats.LC_ADDRESS" = { t = "Direcciones", s = "Formatos distintos a la región", options_from = "locales", takes_effect = "session" }
+"Formats.LC_NAME" = { t = "Nombres de persona", s = "Formatos distintos a la región", options_from = "locales", takes_effect = "session" }
+"Formats.LC_TELEPHONE" = { t = "Teléfonos", s = "Formatos distintos a la región", options_from = "locales", takes_effect = "session" }
+"Formats.LC_CTYPE" = { hidden = true }
+
+["kde.smserver".settings]
+"General.loginMode" = { t = "Al iniciar sesión", d = "", labels = { restorePreviousLogout = "Abrir lo que estaba abierto", restoreSavedSession = "Abrir la sesión guardada", emptySession = "Empezar sin nada abierto" } }
+"General.excludeApps" = { t = "Programas que no se vuelven a abrir", d = "", type = "list" }
+"General.confirmLogout" = { t = "Preguntar antes de cerrar sesión o apagar", d = "" }
+"General.shutdownType" = { t = "Opción resaltada al salir", d = "", labels = { 0 = "Cerrar sesión", 1 = "Reiniciar", 2 = "Apagar" } }
+
+["kde.terminal".settings]
+"General.TerminalApplication" = { t = "Terminal", d = "Comando que abre la terminal.", advanced = false }
+"General.TerminalService" = { t = "Archivo .desktop de la terminal" }
+
+["kde.kcmaccessibilitybell".settings]
+"Bell.SystemBell" = { t = "Timbre del sistema" }
+"Bell.ArtsBell" = { t = "Usar un sonido propio", d = "" }
+"Bell.ArtsBellFile" = { t = "Archivo de sonido", d = "", depends = "Bell.ArtsBell" }
+"Bell.VisibleBell" = { t = "Aviso visual en lugar de sonido", d = "", advanced = false }
+"Bell.VisibleBellInvert" = { t = "Invertir los colores de la pantalla", d = "", depends = "Bell.VisibleBell" }
+"Bell.VisibleBellColor" = { t = "Color del aviso", d = "", depends = "Bell.VisibleBell" }
+"Bell.VisibleBellPause" = { t = "Duración del aviso", d = "", unit = "ms", min = 100, max = 2000, step = 50, depends = "Bell.VisibleBell" }
+
+["kde.kcmaccessibilitycolorblindnesscorrection".settings]
+"Plugins.colorblindnesscorrectionEnabled" = { t = "Corregir colores para daltonismo", s = "Color" }
+"Effect-colorblindnesscorrection.Mode" = { t = "Tipo", s = "Color", depends = "Plugins.colorblindnesscorrectionEnabled", advanced = false, labels = { 0 = "Rojo y verde (protanopia)", 1 = "Verde y rojo (deuteranopia)", 2 = "Azul y amarillo (tritanopia)", 3 = "Escala de grises" } }
+"Effect-colorblindnesscorrection.Intensity" = { t = "Intensidad", s = "Color", depends = "Plugins.colorblindnesscorrectionEnabled", min = 0, max = 1, step = 0.05, advanced = false }
+
+["kde.kcmaccessibilityinvert".settings]
+"Plugins.invertEnabled" = { t = "Permitir invertir los colores", d = "Se activa con el atajo de teclado.", s = "Color" }
+
+["kde.kcmaccessibilitykeyboard".settings]
+"Keyboard.StickyKeys" = { t = "Teclas adhesivas", d = "Pulsar Mayús, Ctrl o Alt una vez equivale a mantenerla." }
+"Keyboard.StickyKeysLatch" = { t = "Bloquearlas con dos pulsaciones", d = "", depends = "Keyboard.StickyKeys" }
+"Keyboard.StickyKeysAutoOff" = { t = "Desactivarlas al pulsar dos teclas a la vez", d = "", depends = "Keyboard.StickyKeys" }
+"Keyboard.StickyKeysBeep" = { t = "Sonido al pulsarlas", d = "", depends = "Keyboard.StickyKeys" }
+"Keyboard.ToggleKeysBeep" = { t = "Sonido al activar Bloq Mayús o Bloq Num", d = "" }
+"Keyboard.kNotifyModifiers" = { t = "Avisar al pulsar un modificador", d = "" }
+
+["kde.kcmaccessibilitymouse".settings]
+"Mouse.MouseKeys" = { t = "Mover el puntero con el teclado numérico", d = "" }
+"Mouse.MKDelay" = { t = "Espera antes de moverse", d = "", unit = "ms", min = 1, max = 1000, depends = "Mouse.MouseKeys" }
+"Mouse.MKInterval" = { t = "Intervalo entre movimientos", d = "", unit = "ms", min = 1, max = 1000, depends = "Mouse.MouseKeys" }
+"Mouse.MKTimeToMax" = { t = "Tiempo hasta la velocidad máxima", d = "", min = 100, max = 10000, depends = "Mouse.MouseKeys" }
+"Mouse.MKMaxSpeed" = { t = "Velocidad máxima", d = "", unit = "px/s", min = 1, max = 2000, depends = "Mouse.MouseKeys" }
+"Mouse.MKCurve" = { t = "Curva de aceleración", d = "", min = -1000, max = 1000, depends = "Mouse.MouseKeys" }
+
+["kde.kcmaccessibilityscreenreader".settings]
+"ScreenReader.Enabled" = { t = "Lector de pantalla", d = "Lee en voz alta lo que aparece en la pantalla (Orca).", s = "Lectura" }
+"ScreenReader.SystemdManaged" = { hidden = true }
+
+["kde.kcmaccessibilityshakecursor".settings]
+"Plugins.shakecursorEnabled" = { t = "Agrandar el puntero al sacudirlo" }
+"Effect-shakecursor.Magnification" = { t = "Cuánto se agranda", min = 1, max = 20, unit = "×", depends = "Plugins.shakecursorEnabled" }
+
+["kde.kcmaccessibilityzoommagnifier".settings]
+"Plugins.zoomEnabled" = { t = "Ampliar la pantalla", d = "Con Meta y los signos + y -.", s = "Ampliación" }
+"Effect-zoom.ZoomFactor" = { t = "Cuánto amplía cada paso", s = "Ampliación", min = 1.01, max = 10, step = 0.05, unit = "×", depends = "Plugins.zoomEnabled" }
+"Effect-zoom.MouseTracking" = { t = "Seguimiento del ratón", s = "Ampliación", depends = "Plugins.zoomEnabled", labels = { 0 = "Proporcional", 1 = "Centrado", 2 = "Al llegar al borde", 3 = "Ninguno" } }
+"Effect-zoom.EnableTextCaretTracking" = { t = "Seguir el cursor de texto", s = "Ampliación", depends = "Plugins.zoomEnabled" }
+"Effect-zoom.PixelGridZoom" = { t = "Cuadrícula de píxeles a partir de", s = "Ampliación", unit = "×", depends = "Plugins.zoomEnabled" }
+"Effect-zoom.PointerAxisGestureModifiers" = { t = "Teclas para ampliar con la rueda", s = "Ampliación", depends = "Plugins.zoomEnabled" }
+"Effect-zoom.UsePatternUpscaler" = { t = "Suavizar bordes al ampliar", s = "Ampliación", depends = "Plugins.zoomEnabled" }
+"Plugins.magnifierEnabled" = { t = "Lupa", d = "Amplía solo la zona que rodea al puntero.", s = "Lupa" }
+"Effect-magnifier.Width" = { t = "Ancho", s = "Lupa", unit = "px", min = 50, max = 2000, depends = "Plugins.magnifierEnabled" }
+"Effect-magnifier.Height" = { t = "Alto", s = "Lupa", unit = "px", min = 50, max = 2000, depends = "Plugins.magnifierEnabled" }
+
+["kde.discover".settings]
+"DiscoverUI.appsListPageSorting" = { hidden = true }
+"DiscoverUI.installedPageSorting" = { hidden = true }
+"DiscoverUI.installedPageCategorize" = { t = "Agrupar por categoría lo instalado" }
+["kde.discover-updates".settings]
+"Global.UseUnattendedUpdates" = { t = "Instalar actualizaciones automáticamente", advanced = false }
+"Global.RequiredNotificationInterval" = { t = "Segundos entre avisos de actualización", d = "-1 no avisa nunca.", unit = "s", min = -1, advanced = false }
+["kde.discoversettings-kcm".settings]
+"Software.UseOfflineUpdates" = { t = "Aplicar las actualizaciones al reiniciar", advanced = false }
+["kde.discover-appstream".settings]
+"DistroUpgrade.AllowPreRelease" = { t = "Ofrecer versiones previas del sistema" }
+"DistroUpgrade.AllowDevelopmentRelease" = { t = "Ofrecer versiones en desarrollo" }
+
+["kde.ffmpegthumbnailersettings5".settings]
+"General.filmstrip" = { t = "Marco de película en las miniaturas de video" }
+"General.sequenceSeekPercentages" = { t = "Momentos del video que se muestran", d = "En porcentaje.", advanced = true }
+"General.cacheSize" = { t = "Memoria para miniaturas", unit = "KiB", advanced = true }
+["kde.jpegcreatorsettings5".settings]
+"General.rotate" = { t = "Girar las miniaturas según la foto" }
+
+["kde.spectacle".settings]
+"General.launchAction" = { t = "Al abrir Spectacle" }
+"General.printKeyRunningAction" = { t = "Al pulsar ImprPant con Spectacle abierto" }
+"General.autoSaveImage" = { t = "Guardar sola cada captura" }
+"General.closeAfterOcr" = { t = "Cerrar tras extraer texto" }
+"General.clipboardGroup" = { t = "Copiar tras capturar" }
+"General.useLightMaskColor" = { t = "Oscurecer con un tono claro al elegir la región", d = "" }
+"General.showMagnifier" = { t = "Lupa al elegir la región", d = "" }
+"General.useReleaseToCapture" = { t = "Capturar al soltar el botón" }
+"General.rememberSelectionRect" = { t = "Recordar la última región" }
+"General.ocrLanguages" = { t = "Idiomas para extraer texto", type = "list" }
+"GuiConfig.captureOnClick" = { t = "Capturar al hacer clic", d = "" }
+"GuiConfig.includePointer" = { t = "Incluir el puntero", s = "Qué se captura", d = "" }
+"GuiConfig.includeDecorations" = { t = "Incluir la barra de título", s = "Qué se captura", d = "" }
+"GuiConfig.includeShadow" = { t = "Incluir la sombra", s = "Qué se captura", d = "" }
+"GuiConfig.transientOnly" = { t = "Solo el menú emergente", s = "Qué se captura", d = "" }
+"GuiConfig.videoIncludePointer" = { t = "Incluir el puntero", s = "Grabación", d = "" }
+"GuiConfig.videoRecordSystemAudio" = { t = "Grabar el sonido del sistema", s = "Grabación", d = "" }
+"GuiConfig.videoRecordMicrophone" = { t = "Grabar el micrófono", s = "Grabación", d = "" }
+"GuiConfig.quitAfterSaveCopyExport" = { t = "Cerrar tras guardar o copiar", d = "" }
+"GuiConfig.captureDelay" = { t = "Espera antes de capturar", unit = "s", min = 0, max = 60, step = 0.5, d = "" }
+"GuiConfig.captureMode" = { hidden = true }
+"ImageSave.imageSaveLocation" = { t = "Carpeta de las capturas", s = "Guardar imágenes", d = "" }
+"ImageSave.imageCompressionQuality" = { t = "Calidad", s = "Guardar imágenes", unit = "%", min = 1, max = 100, d = "" }
+"ImageSave.preferredImageFormat" = { t = "Formato", s = "Guardar imágenes", d = "" }
+"ImageSave.imageFilenameTemplate" = { t = "Nombre de los archivos", s = "Guardar imágenes", d = "Admite <yyyy>, <MM>, <dd>, <hh>, <mm> y <title>." }
+"ImageSave.lastImageSaveLocation" = { hidden = true }
+"ImageSave.lastImageSaveAsLocation" = { hidden = true }
+"VideoSave.videoSaveLocation" = { t = "Carpeta de las grabaciones", s = "Guardar video", d = "" }
+"VideoSave.preferredVideoFormat" = { t = "Formato", s = "Guardar video", d = "" }
+"VideoSave.videoFilenameTemplate" = { t = "Nombre de los archivos", s = "Guardar video", d = "" }
+"VideoSave.lastVideoSaveLocation" = { hidden = true }
+"VideoSave.lastVideoSaveAsLocation" = { hidden = true }
+
+["kde.kcalc".settings]
+"General.CalculatorMode" = { t = "Modo", labels = { simple = "Sencillo", science = "Científico", statistics = "Estadístico", numeral = "Sistemas numéricos" }, advanced = false }
+"Colors.FollowSystemTheme" = { t = "Usar los colores del sistema", advanced = false, s = "Colores" }
+"General.beep" = { t = "Sonido al fallar", d = "" }
+"General.captionresult" = { t = "Resultado en el título de la ventana", d = "" }
+"General.groupdigits" = { t = "Separar los miles", d = "" }
+"General.twoscomplement" = { t = "Complemento a dos en números no decimales", d = "" }
+"General.ShowBitset" = { t = "Editor de bits", d = "" }
+"General.ShowConstants" = { t = "Botones de constantes", d = "" }
+"General.ShowHistory" = { t = "Historial", d = "" }
+"General.AngleMode" = { hidden = true }
+"General.BaseMode" = { hidden = true }
+
+["kde.gwenview-importer".settings]
+"General.DestinationUrl" = { t = "Carpeta para las fotos importadas", s = "Importar fotos", advanced = false }
+"General.AutoRename" = { t = "Cambiar el nombre al importar", s = "Importar fotos", advanced = false }
+"General.AutoRenameFormat" = { t = "Formato del nombre", s = "Importar fotos", depends = "General.AutoRename" }

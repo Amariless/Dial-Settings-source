@@ -1,0 +1,101 @@
+["kde.nightlight".settings]
+"NightColor.Active" = { t = "Luz nocturna", d = "Vuelve la pantalla más cálida para descansar la vista.", advanced = false }
+"NightColor.Mode" = { t = "Cuándo", depends = "NightColor.Active", advanced = false, labels = { Constant = "Siempre", DarkLight = "Según el ciclo día-noche" } }
+"NightColor.NightTemperature" = { t = "Temperatura de noche", d = "Cuanto más baja, más cálida.", unit = "K", min = 1000, max = 6500, step = 100, depends = "NightColor.Active", advanced = false }
+"NightColor.DayTemperature" = { t = "Temperatura de día", unit = "K", min = 1000, max = 6500, step = 100, depends = "NightColor.Active", advanced = false }
+
+["kde.nighttime".settings]
+"General.Source" = { t = "Calcular el día y la noche", s = "Ciclo día-noche", advanced = false, labels = { Location = "Por la ubicación", Times = "Con horas fijas" } }
+"Location.Automatic" = { t = "Detectar la ubicación", s = "Ciclo día-noche", advanced = false }
+"Location.Latitude" = { t = "Latitud", s = "Ciclo día-noche", unit = "°", min = -90, max = 90, step = 0.01 }
+"Location.Longitude" = { t = "Longitud", s = "Ciclo día-noche", unit = "°", min = -180, max = 180, step = 0.01 }
+"Times.SunriseStart" = { t = "Empieza el día", d = "Hora en formato HH:MM:SS.", s = "Ciclo día-noche", advanced = false }
+"Times.SunsetStart" = { t = "Empieza la noche", d = "Hora en formato HH:MM:SS.", s = "Ciclo día-noche", advanced = false }
+"Times.TransitionDuration" = { t = "Duración del cambio", s = "Ciclo día-noche", unit = "s", min = 60, max = 7200, step = 60 }
+
+["kde.plasma-renderer".settings]
+"QtQuickRendererSettings.RenderLoop" = { t = "Bucle de dibujo", labels = { automaticloop = "Automático", basic = "Básico", threaded = "En otro hilo" }, takes_effect = "session" }
+"QtQuickRendererSettings.SceneGraphBackend" = { t = "Motor de dibujo de Plasma", labels = { automaticbackend = "Automático", opengl = "OpenGL", software = "Por software", vulkan = "Vulkan" }, takes_effect = "session" }
+"QtQuickRendererSettings.ForceGlCoreProfile" = { t = "Forzar el perfil básico de OpenGL", takes_effect = "session" }
+
+["kde.keyboardmisc".settings]
+"Keyboard.KeyRepeat" = { t = "Al mantener una tecla", advanced = false, default = "repeat", labels = { repeat = "Repetirla", accent = "Mostrar acentos", nothing = "Nada" } }
+"Keyboard.RepeatDelay" = { t = "Espera antes de repetir", d = "Cuánto hay que mantener una tecla para que empiece a repetirse.", unit = "ms", min = 100, max = 5000, step = 10, advanced = false, default = 600 }
+"Keyboard.RepeatRate" = { t = "Repeticiones por segundo", d = "Velocidad con la que se repite una tecla mantenida.", min = 0.2, max = 100, step = 0.5, advanced = false, default = 25 }
+"Keyboard.NumLock" = { t = "Bloq Num al iniciar Plasma", advanced = false, labels = { 0 = "Encendido", 1 = "Apagado", 2 = "No cambiarlo" } }
+
+["kde.keyboard".settings]
+"Layout.Use" = { t = "Usar distribuciones propias", d = "Si está apagado se usa la del sistema.", advanced = false, order = -10 }
+"Layout.LayoutList" = { t = "Distribuciones", d = "Códigos separados por comas, por ejemplo latam,us.", depends = "Layout.Use", advanced = false }
+"Layout.VariantList" = { t = "Variantes", d = "Una por distribución, en el mismo orden.", depends = "Layout.Use" }
+"Layout.DisplayNames" = { t = "Nombres cortos", depends = "Layout.Use" }
+"Layout.Model" = { t = "Modelo del teclado", options_from = "keyboard-models", depends = "Layout.Use" }
+"Layout.Options" = { t = "Opciones de XKB", d = "Por ejemplo caps:escape o compose:ralt, separadas por comas.", advanced = false }
+"Layout.ResetOldOptions" = { t = "Aplicar las opciones de XKB", d = "Necesario para que las opciones de arriba surtan efecto.", advanced = false }
+"Layout.SwitchMode" = { t = "Recordar la distribución", depends = "Layout.Use", labels = { Global = "Una para todo", Desktop = "Por escritorio", WinClass = "Por aplicación", Window = "Por ventana" } }
+"Layout.LayoutLoopCount" = { hidden = true }
+
+["kde.workspaceoptions_kdeglobals".settings]
+"KDE.DndBehavior" = { t = "Al arrastrar archivos", advanced = false, labels = { AlwaysAsk = "Preguntar siempre", MoveIfSameDevice = "Mover si es el mismo disco" } }
+"KDE.DoubleClickInterval" = { t = "Velocidad del doble clic", unit = "ms", min = 100, max = 2000, step = 10 }
+"KDE.SmoothScroll" = { t = "Desplazamiento suave" }
+"KDE.ScrollbarLeftClickNavigatesByPage" = { t = "Clic en la barra de desplazamiento", type = "enum", labels = { true = "Avanza una página", false = "Va a ese punto" } }
+
+["kde.workspaceoptions_kwin".settings]
+"Input.TabletMode" = { t = "Modo táctil", labels = { auto = "Automático", on = "Siempre", off = "Nunca" } }
+"Wayland.EnablePrimarySelection" = { hidden = true }
+
+["kde.gamecontrolleremulation".settings]
+"Plugins.gamecontrollerEnabled" = { t = "Usar el mando como ratón y teclado", d = "Fuera de los juegos.", advanced = false }
+
+["kde.plasmakeyboard".settings]
+"General.soundEnabled" = { t = "Sonido al pulsar" }
+"General.vibrationEnabled" = { t = "Vibración al pulsar" }
+"General.vibrationMs" = { t = "Duración de la vibración", unit = "ms", min = 0, max = 200 }
+"General.enabledLocales" = { t = "Idiomas", type = "list", advanced = false }
+"General.keyboardNavigationEnabled" = { t = "Moverse con las flechas" }
+"General.autoCapitalizationEnabled" = { t = "Mayúsculas automáticas" }
+"General.panelFillScreenWidth" = { t = "Ocupar todo el ancho" }
+"General.diacriticsPopupEnabled" = { t = "Mostrar acentos al mantener una tecla física" }
+"General.diacriticsHoldThresholdMs" = { t = "Espera antes de mostrarlos", unit = "ms", min = 100, max = 3000, step = 50, depends = "General.diacriticsPopupEnabled" }
+
+["kde.plasmapa".settings]
+"General.VolumeStep" = { p = "Volumen", t = "Cuánto sube o baja cada paso", unit = "%", min = 1, max = 25 }
+"General.RaiseMaximumVolume" = { p = "Volumen", t = "Permitir más del 100 %" }
+"General.AudioFeedback" = { p = "Volumen", t = "Sonido al cambiar el volumen" }
+"General.GlobalMuteSinks" = { hidden = true }
+"General.GlobalMuteSinksMutedDevices" = { hidden = true }
+"General.GlobalMuteSources" = { hidden = true }
+"General.GlobalMuteSourcesMutedDevices" = { hidden = true }
+"General.VolumeOsd" = { t = "Al cambiar el volumen", s = "Mostrar en pantalla" }
+"General.MicrophoneSensitivityOsd" = { t = "Al cambiar el micrófono", s = "Mostrar en pantalla" }
+"General.MuteOsd" = { t = "Al silenciar", s = "Mostrar en pantalla" }
+"General.PushToTalkOsd" = { t = "Al usar pulsar para hablar", s = "Mostrar en pantalla" }
+"General.MutedMicrophoneReminderOsd" = { t = "Si un programa usa el micrófono silenciado", s = "Mostrar en pantalla" }
+"General.DefaultOutputDeviceOsd" = { t = "Al cambiar de salida", s = "Mostrar en pantalla" }
+
+["kde.soundtheme".settings]
+"Sounds.Enable" = { t = "Sonidos del sistema", advanced = false, order = -1 }
+"Sounds.Theme" = { t = "Tema de sonidos", options_from = "sound-themes", depends = "Sounds.Enable", advanced = false }
+
+["kde.bluedevilglobal".settings]
+"General.launchState" = { t = "Bluetooth al iniciar sesión", labels = { remember = "Como se dejó", enable = "Encendido", disable = "Apagado" } }
+"General.bluetoothBlocked" = { hidden = true }
+"Devices.connectedDevices" = { hidden = true }
+
+["kde.filereceiver".settings]
+"General.saveUrl" = { t = "Carpeta para lo recibido", s = "Recibir archivos" }
+"General.autoAccept" = { t = "Aceptar archivos", d = "", s = "Recibir archivos", labels = { 0 = "Preguntar siempre", 1 = "Automático de dispositivos de confianza", 2 = "Automático de todos" } }
+
+["kde.kioslave".settings]
+"Proxy Settings.ProxyType" = { t = "Usar proxy", advanced = false, order = -10, default = 0, labels = { 0 = "No", 1 = "Manual", 2 = "Con una dirección de configuración", 3 = "Detectarlo", 4 = "El de las variables del sistema" } }
+"Proxy Settings.httpProxy" = { t = "HTTP", s = "Servidores", advanced = false }
+"Proxy Settings.httpsProxy" = { t = "HTTPS", s = "Servidores", advanced = false }
+"Proxy Settings.ftpProxy" = { t = "FTP", s = "Servidores" }
+"Proxy Settings.socksProxy" = { t = "SOCKS", s = "Servidores", advanced = false }
+"Proxy Settings.Proxy Config Script" = { t = "Dirección de configuración", advanced = false }
+"Proxy Settings.NoProxyFor" = { t = "Sitios sin proxy", type = "list", advanced = false }
+"Proxy Settings.ReversedException" = { t = "Usar el proxy solo en esos sitios" }
+"Proxy Settings.AuthMode" = { hidden = true }
+"<default>.ProxyUrlDisplayFlags" = { hidden = true }
+"<default>.MarkPartial" = { t = "Marcar las copias de red incompletas", d = "Añade .part al nombre hasta que termina." }

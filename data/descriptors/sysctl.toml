@@ -1,0 +1,89 @@
+[app]
+id = "sysctl"
+name = "Memoria y núcleo"
+category = "commands"
+icon = "cpu"
+topic = "system"
+page = "Memoria y núcleo"
+requires = { commands = ["sysctl", "pkexec"] }
+
+[[source]]
+id = "file"
+format = "ini"
+path = "/etc/sysctl.d/99-dial.conf"
+root = true
+fallback = ["/usr/lib/sysctl.d/70-cachyos-settings.conf"]
+
+[[source]]
+id = "cmd"
+format = "command"
+
+[[setting]]
+id = "now"
+title = "Uso de intercambio en este momento"
+description = "Valor activo de vm.swappiness. Otros programas pueden cambiarlo al arrancar."
+type = "info"
+source = "cmd"
+read = ["sysctl", "-n", "vm.swappiness"]
+
+[[setting]]
+id = "vm.swappiness"
+title = "Tendencia a usar el intercambio"
+description = "Más alto mueve antes memoria al intercambio. Con zram conviene alto."
+type = "int"
+key = "vm.swappiness"
+source = "file"
+min = 0
+max = 200
+default = 60
+
+[[setting]]
+id = "vm.vfs_cache_pressure"
+title = "Soltar la caché de archivos"
+description = "Más bajo conserva más tiempo las carpetas en memoria."
+type = "int"
+key = "vm.vfs_cache_pressure"
+source = "file"
+min = 0
+max = 1000
+default = 100
+
+[[setting]]
+id = "vm.dirty_ratio"
+title = "Memoria máxima sin escribir en disco"
+type = "int"
+key = "vm.dirty_ratio"
+source = "file"
+unit = "%"
+min = 1
+max = 90
+default = 20
+advanced = true
+
+[[setting]]
+id = "vm.dirty_background_ratio"
+title = "Empezar a escribir en disco a partir de"
+type = "int"
+key = "vm.dirty_background_ratio"
+source = "file"
+unit = "%"
+min = 1
+max = 90
+default = 10
+advanced = true
+
+[[setting]]
+id = "kernel.sysrq"
+title = "Teclas mágicas de emergencia"
+description = "Combinaciones con ImprPant para recuperar un equipo bloqueado."
+type = "enum"
+source = "file"
+key = "kernel.sysrq"
+options = [
+  { value = 0, label = "Desactivadas" },
+  { value = 1, label = "Todas" },
+  { value = 16, label = "Solo sincronizar discos" },
+  { value = 176, label = "Sincronizar, montar en solo lectura y reiniciar" },
+]
+default = 16
+advanced = true

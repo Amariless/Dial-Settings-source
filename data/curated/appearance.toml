@@ -1,0 +1,235 @@
+# Short keys: t = title, d = description, p = page, s = section.
+
+["kde.lookandfeel".settings]
+"KDE.AutomaticLookAndFeelOnIdle" = { t = "Cambiar de tema solo cuando el equipo esté inactivo", d = "Evita el parpadeo mientras trabajas.", s = "Tema claro y oscuro", advanced = false }
+"KDE.AutomaticLookAndFeelIdleInterval" = { t = "Segundos de inactividad antes de cambiar", s = "Tema claro y oscuro", unit = "s", min = 0, max = 600 }
+
+["kde.landingpage_kdeglobals".settings]
+"KDE.LookAndFeelPackage" = { t = "Tema global", d = "Cambia de una vez colores, iconos, puntero y estilo.", s = "Tema global", options_from = "global-themes", write = ["plasma-apply-lookandfeel", "--apply", "{value}"], order = -20 }
+"KDE.AutomaticLookAndFeel" = { t = "Cambiar el tema según la hora del día", s = "Tema claro y oscuro", order = -3 }
+"KDE.DefaultLightLookAndFeel" = { t = "Tema de día", s = "Tema claro y oscuro", options_from = "global-themes", depends = "KDE.AutomaticLookAndFeel", order = -2 }
+"KDE.DefaultDarkLookAndFeel" = { t = "Tema de noche", s = "Tema claro y oscuro", options_from = "global-themes", depends = "KDE.AutomaticLookAndFeel", order = -1 }
+"KDE.SingleClick" = { t = "Abrir archivos con un solo clic", topic = "input", p = "Clics y arrastre" }
+"KDE.AnimationDurationFactor" = { t = "Duración de las animaciones", d = "1 es lo normal; 0 las quita y 2 las hace el doble de lentas.", topic = "effects", p = "Animaciones", min = 0, max = 4, step = 0.05, unit = "×", order = -10 }
+
+["kde.desktoptheme".settings]
+"Theme.name" = { t = "Estilo de Plasma", d = "Aspecto del panel, los menús y los widgets.", s = "Tema global", options_from = "plasma-themes", write = ["plasma-apply-desktoptheme", "{value}"] }
+
+["kde.splashscreen".settings]
+"KSplash.Theme" = { t = "Pantalla de bienvenida", d = "Lo que se ve mientras carga el escritorio.", s = "Inicio", options_from = "splash-screens", takes_effect = "session" }
+"KSplash.Engine" = { t = "Mostrar la pantalla de bienvenida", s = "Inicio", type = "bool", on = "KSplashQML", off = "none", default = true, takes_effect = "session", advanced = false, order = -1 }
+
+["kde.colors".settings]
+"General.ColorScheme" = { t = "Esquema de colores", options_from = "color-schemes", write = ["plasma-apply-colorscheme", "{value}"] }
+"General.AccentColor" = { t = "Color de acento", d = "Color de los elementos seleccionados y enlaces.", write = ["plasma-apply-colorscheme", "--accent-color", "{value}"] }
+"General.accentColorFromWallpaper" = { t = "Tomar el acento del fondo de pantalla" }
+"General.LastUsedCustomAccentColor" = { hidden = true }
+
+["kde.fonts".settings]
+"General.font" = { t = "General", d = "La letra de casi toda la interfaz.", default = "Noto Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1" }
+"General.fixed" = { t = "De ancho fijo", d = "Terminal, código y tablas.", default = "Hack,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1" }
+"General.smallestReadableFont" = { t = "Pequeña", default = "Noto Sans,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1" }
+"General.toolBarFont" = { t = "Barras de herramientas", default = "Noto Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1" }
+"General.menuFont" = { t = "Menús", default = "Noto Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1" }
+"WM.activeFont" = { t = "Título de las ventanas", default = "Noto Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1" }
+
+["kde.iconssettingsbase".settings]
+"Icons.Theme" = { t = "Tema de iconos", options_from = "icon-themes", write = ["/usr/lib/plasma-changeicons", "{value}"] }
+
+["kde.cursortheme".settings]
+"Mouse.cursorTheme" = { t = "Tema del puntero", options_from = "cursor-themes", write = ["plasma-apply-cursortheme", "{value}"] }
+"Mouse.cursorSize" = { t = "Tamaño del puntero", unit = "px", min = 16, max = 128, step = 8, default = 24 }
+
+["kde.style".settings]
+"KDE.widgetStyle" = { t = "Estilo de las aplicaciones", d = "Forma de botones, listas y barras en los programas de KDE y Qt.", options_from = "widget-styles", takes_effect = "app" }
+"KDE.unionStyle" = { t = "Estilo Union", advanced = true }
+"KDE.ShowIconsOnPushButtons" = { t = "Iconos en los botones" }
+"KDE.ShowIconsInMenuItems" = { t = "Iconos en los menús" }
+"Toolbar style.ToolButtonStyle" = { t = "Texto de la barra principal", s = "Barras de herramientas", labels = { NoText = "Solo iconos", TextOnly = "Solo texto", TextBesideIcon = "Texto al lado", TextUnderIcon = "Texto debajo" } }
+"Toolbar style.ToolButtonStyleOtherToolbars" = { t = "Texto de las demás barras", s = "Barras de herramientas", labels = { NoText = "Solo iconos", TextOnly = "Solo texto", TextBesideIcon = "Texto al lado", TextUnderIcon = "Texto debajo" } }
+
+["kde.kwindecoration".settings]
+"org.kde.kdecoration2.library" = { t = "Motor del marco", d = "Complemento que dibuja el borde y la barra de título.", advanced = true }
+"org.kde.kdecoration2.theme" = { t = "Tema del marco", advanced = true }
+"org.kde.kdecoration2.BorderSizeAuto" = { t = "Usar el borde que trae el tema", s = "Bordes", advanced = false }
+"org.kde.kdecoration2.BorderSize" = { t = "Grosor del borde", s = "Bordes", labels = { None = "Sin borde", NoSides = "Sin laterales", Tiny = "Mínimo", Normal = "Normal", Large = "Grande", VeryLarge = "Muy grande", Huge = "Enorme", VeryHuge = "Muy enorme", Oversized = "Gigante" } }
+"org.kde.kdecoration2.ButtonsOnLeft" = { t = "Botones a la izquierda", d = "Una letra por botón: M menú, S en todos los escritorios, E actividades, H ayuda, I minimizar, A maximizar, X cerrar, F mantener encima, B mantener debajo, _ espacio.", s = "Botones", advanced = false }
+"org.kde.kdecoration2.ButtonsOnRight" = { t = "Botones a la derecha", d = "Usa las mismas letras que a la izquierda.", s = "Botones", advanced = false }
+"org.kde.kdecoration2.CloseOnDoubleClickOnMenu" = { t = "Cerrar con doble clic en el botón de menú", s = "Botones" }
+"org.kde.kdecoration2.ShowToolTips" = { t = "Ayuda al pasar por los botones", s = "Botones" }
+"org.kde.kdecoration2.AlwaysShowExcludeFromCapture" = { t = "Mostrar siempre «Ocultar en capturas»", d = "Enseña el botón que saca la ventana de las capturas y grabaciones.", s = "Botones" }
+
+["kde.breeze".settings]
+"Style.AnimationsEnabled" = { t = "Animaciones en los controles" }
+"Style.AnimationSteps" = { t = "Pasos de cada animación" }
+"Style.AnimationsDuration" = { t = "Duración de las animaciones", unit = "ms" }
+"Style.StackedWidgetTransitionsEnabled" = { t = "Animar el cambio de página" }
+"Style.ProgressBarAnimated" = { t = "Barra de progreso animada" }
+"Style.ProgressBarBusyStepDuration" = { t = "Velocidad de la barra sin porcentaje", unit = "ms" }
+"Style.ScrollBarAddLineButtons" = { t = "Botones al final de la barra de desplazamiento", labels = { 0 = "Ninguno", 1 = "Uno", 2 = "Dos" } }
+"Style.ScrollBarSubLineButtons" = { t = "Botones al principio de la barra de desplazamiento", labels = { 0 = "Ninguno", 1 = "Uno", 2 = "Dos" } }
+"Style.MnemonicsMode" = { t = "Letras subrayadas de los menús", labels = { MN_NEVER = "Nunca", MN_AUTO = "Al pulsar Alt", MN_ALWAYS = "Siempre" } }
+"Style.ToolBarDrawItemSeparator" = { t = "Separadores en las barras de herramientas" }
+"Style.ViewDrawFocusIndicator" = { t = "Marcar el elemento con foco en las listas" }
+"Style.SliderDrawTickMarks" = { t = "Marcas en los deslizadores" }
+"Style.ViewDrawTreeBranchLines" = { t = "Líneas en las listas en árbol" }
+"Style.ViewInvertSortIndicator" = { t = "Invertir la flecha de orden" }
+"Style.TabBarDrawCenteredTabs" = { t = "Centrar las pestañas" }
+"Style.DockWidgetDrawFrame" = { t = "Marco en los paneles acoplables" }
+"Style.SidePanelDrawFrame" = { t = "Marco en los paneles laterales" }
+"Style.MenuItemDrawStrongFocus" = { t = "Resaltar con fuerza la opción del menú" }
+"Style.WindowDragMode" = { t = "Arrastrar ventanas desde zonas vacías", labels = { WD_NONE = "No", WD_MINIMAL = "Solo desde las barras", WD_FULL = "Desde cualquier zona vacía" } }
+"Style.WindowDragWhiteList" = { t = "Arrastre: permitir en", type = "list" }
+"Style.WindowDragBlackList" = { t = "Arrastre: impedir en", type = "list" }
+"Style.SplitterProxyEnabled" = { t = "Agrandar la zona para mover divisores" }
+"Style.SplitterProxyWidth" = { t = "Ancho de esa zona", unit = "px" }
+"Style.WidgetExplorerEnabled" = { hidden = true }
+"Style.DrawWidgetRects" = { hidden = true }
+"Style.MenuOpacity" = { t = "Opacidad de los menús", min = 0, max = 100, unit = "%" }
+
+["kde.breeze-decoration".settings]
+"Common.ShadowStrength" = { t = "Intensidad de la sombra", min = 25, max = 255 }
+"Common.ShadowSize" = { t = "Tamaño de la sombra", labels = { ShadowNone = "Sin sombra", ShadowSmall = "Pequeña", ShadowMedium = "Mediana", ShadowLarge = "Grande", ShadowVeryLarge = "Muy grande" } }
+"Common.ShadowColor" = { t = "Color de la sombra" }
+"Common.OutlineCloseButton" = { t = "Círculo alrededor del botón de cerrar" }
+"Common.OutlineEnabled" = { t = "Contorno fino en las ventanas" }
+"Common.RoundedCorners" = { t = "Esquinas redondeadas" }
+"Windeco.BorderSize" = { hidden = true }
+"Windeco.TitleAlignment" = { t = "Posición del título", labels = { AlignLeft = "Izquierda", AlignCenter = "Centro", AlignCenterFullWidth = "Centro de la ventana", AlignRight = "Derecha" } }
+"Windeco.ButtonSize" = { t = "Tamaño de los botones", labels = { ButtonTiny = "Mínimo", ButtonSmall = "Pequeño", ButtonDefault = "Mediano", ButtonLarge = "Grande", ButtonVeryLarge = "Muy grande" } }
+"Windeco.DrawBorderOnMaximizedWindows" = { t = "Borde también en ventanas maximizadas" }
+"Windeco.DrawBackgroundGradient" = { t = "Degradado en la barra de título" }
+"Windeco.HideTitleBar" = { hidden = true }
+"Windeco.ExceptionType" = { hidden = true }
+"Windeco.ExceptionPattern" = { hidden = true }
+"Windeco.Enabled" = { hidden = true }
+"Windeco.Mask" = { hidden = true }
+
+["gsettings.org.gnome.desktop.interface"]
+app = { name = "Aplicaciones GTK", category = "system", topic = "appearance", page = "Aplicaciones GTK" }
+["gsettings.org.gnome.desktop.interface".settings]
+"interface.gtk-theme" = { t = "Tema de las aplicaciones GTK", d = "Aspecto de programas como GIMP o los de GNOME.", options_from = "gtk-themes" }
+"interface.color-scheme" = { t = "Preferencia de claro u oscuro", labels = { default = "Que decida cada programa", prefer-dark = "Oscuro", prefer-light = "Claro" } }
+"interface.accent-color" = { t = "Color de acento en GNOME", labels = { blue = "Azul", teal = "Verde azulado", green = "Verde", yellow = "Amarillo", orange = "Naranja", red = "Rojo", pink = "Rosa", purple = "Morado", slate = "Gris" } }
+"interface.icon-theme" = { t = "Iconos en GTK", options_from = "icon-themes", related = ["kde.iconssettingsbase/Icons.Theme"] }
+"interface.cursor-theme" = { t = "Puntero en GTK", options_from = "cursor-themes", related = ["kde.cursortheme/Mouse.cursorTheme"] }
+"interface.cursor-size" = { t = "Tamaño del puntero en GTK", unit = "px", min = 16, max = 128, related = ["kde.cursortheme/Mouse.cursorSize"] }
+"interface.font-name" = { t = "Letra en GTK", related = ["kde.fonts/General.font"] }
+"interface.document-font-name" = { t = "Letra de los documentos", advanced = true }
+"interface.monospace-font-name" = { t = "Letra de ancho fijo en GTK", related = ["kde.fonts/General.fixed"] }
+"interface.text-scaling-factor" = { t = "Escala del texto", min = 0.5, max = 3, step = 0.05, unit = "×" }
+"interface.font-antialiasing" = { t = "Suavizado del texto", labels = { none = "Ninguno", grayscale = "Escala de grises", rgba = "Subpíxel" } }
+"interface.font-hinting" = { t = "Ajuste a los píxeles", labels = { none = "Ninguno", slight = "Ligero", medium = "Medio", full = "Completo" } }
+"interface.font-rgba-order" = { t = "Orden de los subpíxeles", advanced = true }
+"interface.font-rendering" = { advanced = true }
+"interface.enable-animations" = { t = "Animaciones en GTK" }
+"interface.gtk-enable-primary-paste" = { t = "Pegar con el clic central en GTK" }
+"interface.overlay-scrolling" = { t = "Barras de desplazamiento que se ocultan" }
+"interface.cursor-blink" = { t = "Parpadeo del cursor de texto" }
+"interface.cursor-blink-time" = { t = "Velocidad del parpadeo", unit = "ms" }
+"interface.cursor-blink-timeout" = { t = "Dejar de parpadear tras", unit = "s" }
+"interface.toolbar-style" = { t = "Texto en las barras de herramientas", labels = { both = "Iconos y texto", both-horiz = "Texto al lado", icons = "Solo iconos", text = "Solo texto" } }
+"interface.toolbar-icons-size" = { advanced = true }
+"interface.menus-have-tearoff" = { hidden = true }
+"interface.can-change-accels" = { hidden = true }
+"interface.menubar-detachable" = { hidden = true }
+"interface.toolbar-detachable" = { hidden = true }
+"interface.gtk-key-theme" = { advanced = true }
+"interface.avatar-directories" = { hidden = true }
+"interface.scaling-factor" = { hidden = true }
+"interface.gtk-im-preedit-style" = { hidden = true }
+"interface.gtk-im-status-style" = { hidden = true }
+"interface.gtk-im-module" = { hidden = true }
+"interface.menubar-accel" = { hidden = true }
+"interface.gtk-timeout-initial" = { hidden = true }
+"interface.gtk-timeout-repeat" = { hidden = true }
+"interface.gtk-color-palette" = { hidden = true }
+"interface.gtk-color-scheme" = { hidden = true }
+"interface.clock-format" = { hidden = true }
+"interface.clock-show-seconds" = { hidden = true }
+"interface.clock-show-date" = { hidden = true }
+"interface.clock-show-weekday" = { hidden = true }
+"interface.enable-hot-corners" = { hidden = true }
+"interface.show-battery-percentage" = { hidden = true }
+"interface.locate-pointer" = { hidden = true }
+"interface.toolkit-accessibility" = { advanced = true }
+
+["gsettings.org.gtk.gtk4.Settings.FileChooser"]
+app = { name = "Selector de archivos GTK 4", topic = "appearance", page = "Aplicaciones GTK" }
+["gsettings.org.gtk.gtk4.Settings.FileChooser".settings]
+"FileChooser.show-hidden" = { t = "Mostrar archivos ocultos", s = "Diálogo para abrir archivos" }
+"FileChooser.sort-directories-first" = { t = "Carpetas primero", s = "Diálogo para abrir archivos" }
+"FileChooser.startup-mode" = { t = "Carpeta inicial", s = "Diálogo para abrir archivos", labels = { recent = "Recientes", cwd = "La del programa" } }
+"FileChooser.view-type" = { t = "Vista", s = "Diálogo para abrir archivos", labels = { list = "Lista", grid = "Cuadrícula" } }
+"FileChooser.clock-format" = { t = "Formato de hora", s = "Diálogo para abrir archivos", advanced = true }
+"FileChooser.location-mode" = { hidden = true }
+"FileChooser.expand-folders" = { hidden = true }
+"FileChooser.show-size-column" = { hidden = true }
+"FileChooser.show-type-column" = { hidden = true }
+"FileChooser.sort-column" = { hidden = true }
+"FileChooser.sort-order" = { hidden = true }
+"FileChooser.sidebar-width" = { hidden = true }
+"FileChooser.date-format" = { hidden = true }
+"FileChooser.type-format" = { hidden = true }
+
+["gsettings.org.gtk.Settings.FileChooser".app]
+hidden = true
+["gsettings.org.appmenu.gtk-module".app]
+hidden = true
+["gsettings.org.gnome.desktop.calendar".app]
+hidden = true
+["gsettings.org.gnome.desktop.datetime".app]
+hidden = true
+["gsettings.org.gnome.desktop.default-applications.office.calendar".app]
+hidden = true
+["gsettings.org.gnome.desktop.default-applications.office.tasks".app]
+hidden = true
+["gsettings.org.gnome.desktop.default-applications.terminal".app]
+hidden = true
+["gsettings.org.gnome.desktop.media-handling".app]
+hidden = true
+["gsettings.org.gnome.desktop.sound".app]
+hidden = true
+["gsettings.org.gnome.desktop.thumbnail-cache".app]
+hidden = true
+["gsettings.org.gnome.desktop.thumbnailers".app]
+hidden = true
+["gsettings.org.gnome.system.locale".app]
+hidden = true
+["gsettings.org.gnome.system.location".app]
+hidden = true
+["gsettings.org.gnome.system.proxy".app]
+hidden = true
+["gsettings.org.gnome.system.proxy.ftp".app]
+hidden = true
+["gsettings.org.gnome.system.proxy.http".app]
+hidden = true
+["gsettings.org.gnome.system.proxy.https".app]
+hidden = true
+["gsettings.org.gnome.system.proxy.socks".app]
+hidden = true
+
+["gsettings.org.gnome.desktop.privacy"]
+app = { name = "Privacidad en GTK", topic = "security", page = "Privacidad" }
+["gsettings.org.gnome.desktop.privacy".settings]
+"privacy.remember-recent-files" = { t = "Recordar archivos recientes en GTK" }
+"privacy.recent-files-max-age" = { t = "Días que se recuerdan", d = "-1 los recuerda siempre.", unit = "días", min = -1, depends = "privacy.remember-recent-files" }
+"privacy.hide-identity" = { hidden = true }
+"privacy.show-full-name-in-top-bar" = { hidden = true }
+"privacy.remove-old-trash-files" = { hidden = true }
+"privacy.remove-old-temp-files" = { hidden = true }
+"privacy.old-files-age" = { hidden = true }
+"privacy.remember-app-usage" = { hidden = true }
+"privacy.send-software-usage-stats" = { hidden = true }
+"privacy.report-technical-problems" = { hidden = true }
+"privacy.disable-microphone" = { t = "Bloquear el micrófono a las aplicaciones aisladas", d = "Solo afecta a programas Flatpak que usan el portal.", advanced = true }
+"privacy.disable-camera" = { t = "Bloquear la cámara a las aplicaciones aisladas", d = "Solo afecta a programas Flatpak que usan el portal.", advanced = true }
+"privacy.disable-sound-output" = { hidden = true }
+"privacy.usb-protection" = { hidden = true }
+"privacy.usb-protection-level" = { hidden = true }
+"privacy.privacy-screen" = { hidden = true }
+
+["gsettings.io.missioncenter.MissionCenter"]
+app = { name = "Mission Center", topic = "discovered" }
+["gsettings.org.virt-manager.virt-manager"]
+app = { name = "Gestor de máquinas virtuales", topic = "discovered" }

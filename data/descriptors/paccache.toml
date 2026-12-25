@@ -1,0 +1,31 @@
+[app]
+id = "paccache"
+name = "Limpieza de paquetes"
+category = "commands"
+icon = "run-build-clean"
+topic = "system"
+page = "Almacenamiento"
+requires = { files = ["/usr/lib/systemd/system/paccache.timer"] }
+
+[[source]]
+id = "cmd"
+format = "command"
+
+[[setting]]
+id = "clean"
+title = "Borrar paquetes descargados antiguos"
+description = "Cada semana deja las tres últimas versiones."
+type = "bool"
+read = ["sh", "-c", "systemctl is-enabled paccache.timer 2>/dev/null || true"]
+write = ["systemctl", "--now", "{value}", "paccache.timer"]
+on = "enabled|enable"
+off = "disabled|disable"
+auth = true
+section = "Limpieza automática"
+
+[[setting]]
+id = "cache"
+title = "Espacio que ocupan"
+type = "info"
+section = "Limpieza automática"
+read = ["sh", "-c", "du -sh /var/cache/pacman/pkg 2>/dev/null | cut -f1"]

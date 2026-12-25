@@ -1,0 +1,28 @@
+[package]
+name = "dial"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "All your Linux settings in one place."
+
+[dependencies]
+dial-core = { path = "../dial-core" }
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+libc = "0.2"
+clap = { version = "4", features = ["derive"] }
+slint = { version = "1.19", default-features = false, features = [
+    "std",
+    "compat-1-2",
+    "backend-winit",
+    "renderer-femtovg",
+    "accessibility",
+] }
+
+[build-dependencies]
+slint-build = "1.19"
+
+[features]
+# Reload ui/*.slint while the app runs: cargo run --features live-preview
+live-preview = ["slint/live-preview"]

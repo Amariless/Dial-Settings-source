@@ -1,0 +1,30 @@
+[app]
+id = "flatpak"
+name = "Flatpak"
+category = "commands"
+icon = "flatpak-discover"
+topic = "system"
+page = "Paquetes"
+requires = { commands = ["flatpak"] }
+
+[[source]]
+id = "cmd"
+format = "command"
+
+[[setting]]
+id = "apps"
+title = "Aplicaciones instaladas"
+type = "info"
+section = "Flatpak"
+read = ["sh", "-c", "flatpak list --app --columns=application | wc -l"]
+
+[[setting]]
+id = "languages"
+title = "Idiomas que se descargan"
+description = "Códigos separados por punto y coma. Vacío usa los del sistema."
+type = "string"
+section = "Flatpak"
+read = ["sh", "-c", "flatpak config --user --get languages 2>/dev/null | sed \"s/^\\*.*//\""]
+write = ["flatpak", "config", "--user", "--set", "languages", "{value}"]
+default = ""
+advanced = true

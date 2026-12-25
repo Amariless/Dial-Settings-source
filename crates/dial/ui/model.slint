@@ -1,0 +1,115 @@
+// What Rust hands to the window, and what the window can ask for.
+
+export struct Topic {
+    id: string,
+    title: string,
+    icon: image,
+    // Line icons take the color of the text; app icons keep their own.
+    tinted: bool,
+    // Set on the first topic of each group.
+    group: string,
+}
+
+export struct Page {
+    title: string,
+    count: string,
+}
+
+export struct Row {
+    // heading | bool | number | select | segments | text | color | font | path | info | action
+    // | more (shows the advanced ones)
+    kind: string,
+    title: string,
+    description: string,
+    // Where it lives; only filled in search results.
+    context: string,
+    // "Al reiniciar sesión", "Pide contraseña"…
+    notes: string,
+    text: string,
+    checked: bool,
+    number: float,
+    ranged: bool,
+    min: float,
+    max: float,
+    step: float,
+    unit: string,
+    options: [string],
+    index: int,
+    swatch: color,
+    modified: bool,
+    locked: bool,
+    // Asks for the password when changed.
+    auth: bool,
+    // The setting it depends on is off.
+    disabled: bool,
+    loading: bool,
+    error: string,
+    depth: int,
+    children: int,
+    expanded: bool,
+    // Position inside its block, for rounded corners and separators.
+    first: bool,
+    last: bool,
+    related: string,
+    hidden: bool,
+    // Just jumped to from search or a link.
+    marked: bool,
+}
+
+export struct Choice {
+    label: string,
+    detail: string,
+    index: int,
+    current: bool,
+}
+
+export struct Draft {
+    title: string,
+    description: string,
+    section: string,
+    topic: string,
+    page: string,
+    hidden: bool,
+    advanced: bool,
+    place: string,
+    original: string,
+}
+
+export global Actions {
+    callback topic(int);
+    callback page(int);
+    callback search(string);
+    callback set-bool(int, bool);
+    callback set-number(int, float);
+    callback set-text(int, string);
+    callback set-index(int, int);
+    callback reset(int);
+    callback run(int);
+    callback expand(int);
+    callback go-to(int);
+    callback go-related(int);
+    callback browse(int);
+    callback open-picker(int);
+    callback filter-choices(string);
+    callback choose(int);
+    callback close-picker();
+    callback pick-topic();
+    callback open-color(int);
+    callback pick-color(color);
+    callback confirm(bool);
+    callback undo();
+    callback rescan();
+    callback toggle-advanced();
+    callback toggle-editing();
+    callback edit(int);
+    callback hide(int);
+    callback move(int, int);
+    callback save-draft(Draft);
+    callback restore-draft();
+    callback open-add();
+    callback copy-guide();
+    callback check-descriptor(string) -> string;
+    callback add-descriptor(string) -> string;
+    callback open-folder();
+    pure callback hsv(float, float, float) -> color;
+}

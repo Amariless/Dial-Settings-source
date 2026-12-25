@@ -1,0 +1,53 @@
+[app]
+id = "bluetooth"
+name = "Bluetooth"
+category = "commands"
+icon = "preferences-system-bluetooth"
+topic = "network"
+page = "Bluetooth"
+requires = { commands = ["bluetoothctl"], probe = [["sh", "-c", "bluetoothctl show | grep -q Controller"]] }
+
+[[source]]
+id = "cmd"
+format = "command"
+
+[[setting]]
+id = "powered"
+title = "Bluetooth"
+type = "bool"
+read = ["bluetoothctl", "show"]
+pattern = "Powered: (\\w+)"
+write = ["bluetoothctl", "power", "{value}"]
+on = "yes|on"
+off = "no|off"
+
+[[setting]]
+id = "discoverable"
+title = "Visible para otros equipos"
+type = "bool"
+read = ["bluetoothctl", "show"]
+pattern = "Discoverable: (\\w+)"
+write = ["bluetoothctl", "discoverable", "{value}"]
+on = "yes|on"
+off = "no|off"
+depends = "powered"
+
+[[setting]]
+id = "pairable"
+title = "Aceptar nuevas vinculaciones"
+type = "bool"
+read = ["bluetoothctl", "show"]
+pattern = "Pairable: (\\w+)"
+write = ["bluetoothctl", "pairable", "{value}"]
+on = "yes|on"
+off = "no|off"
+depends = "powered"
+
+[[setting]]
+id = "alias"
+title = "Nombre de este equipo"
+description = "Como lo ven los demás dispositivos."
+type = "string"
+read = ["bluetoothctl", "show"]
+pattern = "Alias: (.+)"
+write = ["bluetoothctl", "system-alias", "{value}"]

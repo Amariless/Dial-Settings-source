@@ -1,0 +1,84 @@
+[app]
+id = "network"
+name = "Red"
+category = "commands"
+icon = "network-wired"
+topic = "network"
+page = "Red"
+requires = { commands = ["nmcli"], probe = [["nmcli", "-t", "general"]] }
+
+[[source]]
+id = "cmd"
+format = "command"
+
+[[setting]]
+id = "networking"
+title = "Conexiones de red"
+description = "Apagarlo te deja sin internet."
+type = "bool"
+read = ["nmcli", "networking"]
+write = ["nmcli", "networking", "{value}"]
+on = "enabled|on"
+off = "disabled|off"
+confirm = true
+
+[[setting]]
+id = "connection"
+title = "Conexión activa"
+type = "info"
+read = ["sh", "-c", "c=$(nmcli -t -f UUID,TYPE con show --active | grep -E \":(802-3-ethernet|802-11-wireless)$\" | head -1 | cut -d: -f1); [ -n \"$c\" ] || exit 1; nmcli -g connection.id con show \"$c\""]
+
+[[setting]]
+id = "address"
+title = "Dirección IP"
+type = "info"
+read = ["sh", "-c", "ip -brief -4 address show up scope global | awk '$1 !~ /^(br-|docker|virbr|veth)/ {print $3; exit}' | cut -d/ -f1"]
+
+[[setting]]
+id = "dns"
+title = "Servidores DNS"
+description = "Separados por comas. Vacío usa los del router. La conexión se reinicia al cambiarlos."
+type = "string"
+section = "Conexión activa"
+read = ["sh", "-c", "c=$(nmcli -t -f UUID,TYPE con show --active | grep -E \":(802-3-ethernet|802-11-wireless)$\" | head -1 | cut -d: -f1); [ -n \"$c\" ] || exit 1; nmcli -g ipv4.dns con show \"$c\""]
+write = ["sh", "-c", "c=$(nmcli -t -f UUID,TYPE con show --active | grep -E \":(802-3-ethernet|802-11-wireless)$\" | head -1 | cut -d: -f1); [ -n \"$c\" ] || exit 1; nmcli con mod \"$c\" ipv4.dns \"$1\" && nmcli con up \"$c\" >/dev/null", "_", "{value}"]
+default = ""
+confirm = true
+
+[[setting]]
+id = "dns_only"
+title = "Ignorar los DNS del router"
+type = "bool"
+section = "Conexión activa"
+read = ["sh", "-c", "c=$(nmcli -t -f UUID,TYPE con show --active | grep -E \":(802-3-ethernet|802-11-wireless)$\" | head -1 | cut -d: -f1); [ -n \"$c\" ] || exit 1; nmcli -g ipv4.ignore-auto-dns con show \"$c\""]
+write = ["sh", "-c", "c=$(nmcli -t -f UUID,TYPE con show --active | grep -E \":(802-3-ethernet|802-11-wireless)$\" | head -1 | cut -d: -f1); [ -n \"$c\" ] || exit 1; nmcli con mod \"$c\" ipv4.ignore-auto-dns \"$1\" && nmcli con up \"$c\" >/dev/null", "_", "{value}"]
+on = "yes"
+off = "no"
+default = false
+confirm = true
+
+[[setting]]
+id = "metered"
+title = "Tratarla como red con límite de datos"
+description = "Pausa las descargas grandes de los programas que lo respetan."
+type = "enum"
+section = "Conexión activa"
+read = ["sh", "-c", "c=$(nmcli -t -f UUID,TYPE con show --active | grep -E \":(802-3-ethernet|802-11-wireless)$\" | head -1 | cut -d: -f1); [ -n \"$c\" ] || exit 1; nmcli -g connection.metered con show \"$c\""]
+write = ["sh", "-c", "c=$(nmcli -t -f UUID,TYPE con show --active | grep -E \":(802-3-ethernet|802-11-wireless)$\" | head -1 | cut -d: -f1); [ -n \"$c\" ] || exit 1; nmcli con mod \"$c\" connection.metered \"$1\" && nmcli con up \"$c\" >/dev/null", "_", "{value}"]
+options = [
+  { value = "unknown", label = "Automático" },
+  { value = "yes", label = "Sí" },
+  { value = "no", label = "No" },
+]
+default = "unknown"
+
+[[setting]]
+id = "autoconnect"
+title = "Conectar automáticamente"
+type = "bool"
+section = "Conexión activa"
+read = ["sh", "-c", "c=$(nmcli -t -f UUID,TYPE con show --active | grep -E \":(802-3-ethernet|802-11-wireless)$\" | head -1 | cut -d: -f1); [ -n \"$c\" ] || exit 1; nmcli -g connection.autoconnect con show \"$c\""]
+write = ["sh", "-c", "c=$(nmcli -t -f UUID,TYPE con show --active | grep -E \":(802-3-ethernet|802-11-wireless)$\" | head -1 | cut -d: -f1); [ -n \"$c\" ] || exit 1; nmcli con mod \"$c\" connection.autoconnect \"$1\" && nmcli con up \"$c\" >/dev/null", "_", "{value}"]
+on = "yes"
+off = "no"
+default = true

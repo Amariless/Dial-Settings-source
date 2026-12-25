@@ -1,0 +1,163 @@
+["krohnkite".settings]
+"krohnkite.enabled" = { t = "Activar Krohnkite", d = "Organiza las ventanas en mosaico automáticamente.", p = "General" }
+tileLayoutEnabled = { t = "Mosaico", p = "Distribuciones" }
+tileLayoutOrder = { t = "Posición en la lista", p = "Distribuciones", depends = "tileLayoutEnabled", advanced = true }
+tileLayoutCapacity = { t = "Máximo de ventanas", p = "Distribuciones", depends = "tileLayoutEnabled" }
+monocleLayoutEnabled = { t = "Monóculo", p = "Distribuciones" }
+monocleLayoutOrder = { t = "Posición en la lista", p = "Distribuciones", depends = "monocleLayoutEnabled", advanced = true }
+threeColumnLayoutEnabled = { t = "Tres columnas", p = "Distribuciones" }
+threeColumnLayoutOrder = { t = "Posición en la lista", p = "Distribuciones", depends = "threeColumnLayoutEnabled", advanced = true }
+threeColumnLayoutCapacity = { t = "Máximo de ventanas", p = "Distribuciones", depends = "threeColumnLayoutEnabled" }
+spiralLayoutEnabled = { t = "Espiral", p = "Distribuciones" }
+spiralLayoutOrder = { t = "Posición en la lista", p = "Distribuciones", depends = "spiralLayoutEnabled", advanced = true }
+spiralLayoutCapacity = { t = "Máximo de ventanas", p = "Distribuciones", depends = "spiralLayoutEnabled" }
+quarterLayoutEnabled = { t = "Cuartos", p = "Distribuciones" }
+quarterLayoutOrder = { t = "Posición en la lista", p = "Distribuciones", depends = "quarterLayoutEnabled", advanced = true }
+stackedLayoutEnabled = { t = "Apilada", p = "Distribuciones" }
+stackedLayoutOrder = { t = "Posición en la lista", p = "Distribuciones", depends = "stackedLayoutEnabled", advanced = true }
+stackedLayoutCapacity = { t = "Máximo de ventanas", p = "Distribuciones", depends = "stackedLayoutEnabled" }
+columnsLayoutEnabled = { t = "Columnas", p = "Distribuciones" }
+columnsLayoutOrder = { t = "Posición en la lista", p = "Distribuciones", depends = "columnsLayoutEnabled", advanced = true }
+columnsLayoutCapacity = { t = "Máximo de ventanas", p = "Distribuciones", depends = "columnsLayoutEnabled" }
+spreadLayoutEnabled = { t = "Abanico", p = "Distribuciones" }
+spreadLayoutOrder = { t = "Posición en la lista", p = "Distribuciones", depends = "spreadLayoutEnabled", advanced = true }
+spreadLayoutCapacity = { t = "Máximo de ventanas", p = "Distribuciones", depends = "spreadLayoutEnabled" }
+floatingLayoutEnabled = { t = "Flotante", p = "Distribuciones" }
+floatingLayoutOrder = { t = "Posición en la lista", p = "Distribuciones", depends = "floatingLayoutEnabled", advanced = true }
+stairLayoutEnabled = { t = "Escalera", p = "Distribuciones" }
+stairLayoutOrder = { t = "Posición en la lista", p = "Distribuciones", depends = "stairLayoutEnabled", advanced = true }
+stairLayoutCapacity = { t = "Máximo de ventanas", p = "Distribuciones", depends = "stairLayoutEnabled" }
+binaryTreeLayoutEnabled = { t = "Árbol binario", p = "Distribuciones" }
+binaryTreeLayoutOrder = { t = "Posición en la lista", p = "Distribuciones", depends = "binaryTreeLayoutEnabled", advanced = true }
+binaryTreeLayoutCapacity = { t = "Máximo de ventanas", p = "Distribuciones", depends = "binaryTreeLayoutEnabled" }
+cascadeLayoutEnabled = { t = "Cascada", p = "Distribuciones" }
+cascadeLayoutOrder = { t = "Posición en la lista", p = "Distribuciones", depends = "cascadeLayoutEnabled", advanced = true }
+cascadeLayoutCapacity = { t = "Máximo de ventanas", p = "Distribuciones", depends = "cascadeLayoutEnabled" }
+tileLayoutInitialRotationAngle = { t = "Giro inicial", p = "Distribuciones", depends = "tileLayoutEnabled" }
+columnsLayoutInitialRotationAngle = { t = "Giro inicial", p = "Distribuciones", depends = "columnsLayoutEnabled" }
+monocleMaximize = { t = "Maximizar siempre", p = "Distribuciones", depends = "monocleLayoutEnabled" }
+monocleMinimizeRest = { t = "Minimizar las demás", p = "Distribuciones", depends = "monocleLayoutEnabled" }
+quarterLayoutReset = { t = "Reordenar al cerrar una ventana", p = "Distribuciones", depends = "quarterLayoutEnabled" }
+spreadLayoutSpace = { t = "Espacio entre ventanas", p = "Distribuciones", depends = "spreadLayoutEnabled", unit = "%" }
+stairReverse = { t = "Invertir la escalera", p = "Distribuciones", depends = "stairLayoutEnabled" }
+columnsBalanced = { p = "Distribuciones", depends = "columnsLayoutEnabled", advanced = true }
+columnsLayerConf = { p = "Distribuciones", depends = "columnsLayoutEnabled", advanced = true }
+columnsApplyConfOnNewColumns = { p = "Distribuciones", depends = "columnsLayoutEnabled", advanced = true }
+columnsLimitColumns = { p = "Distribuciones", depends = "columnsLayoutEnabled", advanced = true }
+screenGapLeft = { t = "Izquierda", p = "Espacios y tamaño", s = "Separación", unit = "px" }
+screenGapRight = { t = "Derecha", p = "Espacios y tamaño", s = "Separación", unit = "px" }
+screenGapTop = { t = "Arriba", p = "Espacios y tamaño", s = "Separación", unit = "px" }
+screenGapBottom = { t = "Abajo", p = "Espacios y tamaño", s = "Separación", unit = "px" }
+screenGapBetween = { t = "Entre ventanas", p = "Espacios y tamaño", s = "Separación", unit = "px" }
+gapsOverrideConfig = { t = "Separación distinta por monitor", p = "Espacios y tamaño", s = "Separación", advanced = true }
+limitTileWidth = { t = "Limitar el ancho", p = "Espacios y tamaño", s = "Tamaño" }
+limitTileWidthRatio = { t = "Ancho máximo respecto al alto", p = "Espacios y tamaño", s = "Tamaño", depends = "limitTileWidth", unit = "×" }
+soleWindowWidth = { t = "Ancho", p = "Espacios y tamaño", s = "Cuando hay una sola ventana", unit = "%" }
+soleWindowHeight = { t = "Alto", p = "Espacios y tamaño", s = "Cuando hay una sola ventana", unit = "%" }
+soleWindowNoBorders = { t = "Sin bordes", p = "Espacios y tamaño", s = "Cuando hay una sola ventana" }
+soleWindowNoGaps = { t = "Sin separación", p = "Espacios y tamaño", s = "Cuando hay una sola ventana" }
+soleWindowOutputOverride = { t = "Tamaño distinto por monitor", p = "Espacios y tamaño", s = "Cuando hay una sola ventana", advanced = true }
+noTileBorder = { t = "Quitar el marco a las ventanas en mosaico", p = "Espacios y tamaño", s = "Tamaño" }
+srfExceededToScreen = { t = "Pasar lo que no cabe a otro monitor", p = "Pantallas llenas" }
+srfExceededToVDesktop = { t = "Pasar lo que no cabe a otro escritorio", p = "Pantallas llenas" }
+srfToScreenOrderLeft = { t = "Prioridad: izquierda", p = "Pantallas llenas", depends = "srfExceededToScreen", advanced = true }
+srfToScreenOrderTop = { t = "Prioridad: arriba", p = "Pantallas llenas", depends = "srfExceededToScreen", advanced = true }
+srfToScreenOrderRight = { t = "Prioridad: derecha", p = "Pantallas llenas", depends = "srfExceededToScreen", advanced = true }
+srfToScreenOrderBottom = { t = "Prioridad: abajo", p = "Pantallas llenas", depends = "srfExceededToScreen", advanced = true }
+srfToVDesktopOrderLeft = { t = "Prioridad: izquierda", p = "Pantallas llenas", depends = "srfExceededToVDesktop", advanced = true }
+srfToVDesktopOrderTop = { t = "Prioridad: arriba", p = "Pantallas llenas", depends = "srfExceededToVDesktop", advanced = true }
+srfToVDesktopOrderRight = { t = "Prioridad: derecha", p = "Pantallas llenas", depends = "srfExceededToVDesktop", advanced = true }
+srfToVDesktopOrderBottom = { t = "Prioridad: abajo", p = "Pantallas llenas", depends = "srfExceededToVDesktop", advanced = true }
+srfOvercapacityEviction = { t = "Qué ventana sale", p = "Pantallas llenas", labels = { 0 = "La última con foco", 1 = "La más antigua" } }
+srfOvercapacityMode = { t = "Qué se hace con ella", p = "Pantallas llenas", labels = { 0 = "Dejarla flotando", 1 = "Minimizarla" } }
+srfAllowShortcutMoveToFullSurface = { p = "Pantallas llenas", advanced = true }
+srfDefineCfg = { p = "Pantallas llenas", advanced = true }
+srfDefaultConfig = { p = "Pantallas llenas", advanced = true }
+focusNormal = { t = "Qué ventanas alcanzan las teclas de foco", p = "Foco y atajos", advanced = true }
+focusMeta = { t = "Qué ventanas alcanzan las teclas Meta", p = "Foco y atajos", advanced = true }
+focusMoveScreensNormal = { t = "Pasar a otros monitores", p = "Foco y atajos", advanced = false }
+focusMoveVDesktopsNormal = { t = "Pasar a otros escritorios", p = "Foco y atajos", advanced = false }
+focusMoveScreensMeta = { t = "Pasar a otros monitores con Meta", p = "Foco y atajos", advanced = false }
+focusMoveVDesktopsMeta = { t = "Pasar a otros escritorios con Meta", p = "Foco y atajos", advanced = false }
+movePointerOnFocus = { t = "Llevar el puntero a la ventana activa", p = "Foco y atajos", advanced = false }
+movePointerOnFocusShortcutsOnly = { t = "Solo cuando el foco cambia con un atajo", p = "Foco y atajos", advanced = false }
+movePointerOnResize = { t = "Llevar el puntero al cambiar el tamaño", p = "Foco y atajos", advanced = false }
+shortcutSequenceTime = { t = "Tiempo máximo entre teclas de una secuencia", p = "Foco y atajos", advanced = false }
+shortcutConf = { t = "Atajos propios", p = "Foco y atajos", advanced = true }
+altRegisterTimeout = { t = "Duración del modo de atajos alternativo", p = "Foco y atajos", advanced = true }
+altRegisterIsToggle = { t = "Ese modo se enciende y se apaga", p = "Foco y atajos", advanced = true }
+altRegisterIsPushedTwice = { t = "Pulsar dos veces para cambiarlo", p = "Foco y atajos", advanced = true }
+ignoreClass = { t = "Ignorar programas", p = "Excepciones" }
+ignoreTitle = { t = "Ignorar por título", p = "Excepciones" }
+ignoreRole = { t = "Ignorar por función", p = "Excepciones" }
+ignoreActivity = { t = "Ignorar actividades", p = "Excepciones" }
+ignoreScreen = { t = "Ignorar monitores", p = "Excepciones" }
+ignoreVDesktop = { t = "Ignorar escritorios", p = "Excepciones" }
+tileNothing = { t = "No poner nada en mosaico por defecto", p = "Excepciones" }
+tilingClass = { t = "Programas que sí van en mosaico", p = "Excepciones" }
+matchResourceName = { t = "Comparar también el nombre del ejecutable", p = "Excepciones" }
+screenDefaultLayout = { t = "Distribución inicial de cada monitor", p = "Excepciones" }
+floatDefaultSizeEnable = { t = "Fijar el tamaño inicial", p = "Ventanas flotantes" }
+floatDefaultWidth = { t = "Ancho inicial", p = "Ventanas flotantes", unit = "%" }
+floatDefaultHeight = { t = "Alto inicial", p = "Ventanas flotantes", unit = "%" }
+floatRandomEnable = { t = "Variar la posición inicial", p = "Ventanas flotantes" }
+floatRandomWidth = { t = "Variación horizontal", p = "Ventanas flotantes", unit = "%" }
+floatRandomHeight = { t = "Variación vertical", p = "Ventanas flotantes", unit = "%" }
+floatSizeStepWidth = { t = "Paso al cambiar el ancho", p = "Ventanas flotantes", unit = "%" }
+floatSizeStepHeight = { t = "Paso al cambiar el alto", p = "Ventanas flotantes", unit = "%" }
+floatAsDefault = { t = "Todas las ventanas nuevas flotan", p = "Ventanas flotantes" }
+floatUtility = { t = "Los diálogos flotan", p = "Ventanas flotantes" }
+floatConfig = { t = "Tamaño distinto por monitor", p = "Ventanas flotantes" }
+floatSkipPagerWindows = { t = "Flotar las que no salen en el paginador", p = "Ventanas flotantes" }
+unfitGreater = { t = "Flotar si su tamaño mínimo no cabe", p = "Ventanas flotantes" }
+unfitLess = { t = "Flotar si su tamaño máximo se queda corto", p = "Ventanas flotantes" }
+adjustLayout = { t = "Ajustar el mosaico con el ratón", p = "Comportamiento" }
+adjustLayoutLive = { t = "Ajustar mientras se arrastra", p = "Comportamiento" }
+newWindowPosition = { t = "Posición de las ventanas nuevas", p = "Comportamiento" }
+layoutPerActivity = { t = "Distribución propia en cada actividad", p = "Comportamiento" }
+layoutPerDesktop = { t = "Distribución propia en cada escritorio", p = "Comportamiento" }
+keepTilingOnDrag = { t = "Mantener en mosaico al arrastrar", p = "Comportamiento" }
+hideNewWindowsUntilTiled = { t = "Ocultar las nuevas hasta colocarlas", p = "Comportamiento" }
+preventMinimize = { t = "Impedir minimizar", p = "Comportamiento" }
+preventProtrusion = { t = "Impedir que salgan de la pantalla", p = "Comportamiento" }
+notificationDuration = { t = "Duración de los avisos", p = "Comportamiento" }
+optVKeyboardSupport = { t = "Compatibilidad con teclado virtual", p = "Comportamiento" }
+tiledWindowsLayer = { t = "Capa de las ventanas en mosaico", p = "Comportamiento" }
+floatedWindowsLayer = { t = "Capa de las ventanas flotantes", p = "Comportamiento" }
+dockOrderLeft = { t = "Orden: izquierda", p = "Acoplar a los bordes", advanced = true }
+dockLeftDragZone = { t = "Zona para soltar: izquierda", p = "Acoplar a los bordes", unit = "px" }
+dockOrderTop = { t = "Orden: arriba", p = "Acoplar a los bordes", advanced = true }
+dockTopDragZone = { t = "Zona para soltar: arriba", p = "Acoplar a los bordes", unit = "px" }
+dockOrderRight = { t = "Orden: derecha", p = "Acoplar a los bordes", advanced = true }
+dockRightDragZone = { t = "Zona para soltar: derecha", p = "Acoplar a los bordes", unit = "px" }
+dockOrderBottom = { t = "Orden: abajo", p = "Acoplar a los bordes", advanced = true }
+dockBottomDragZone = { t = "Zona para soltar: abajo", p = "Acoplar a los bordes", unit = "px" }
+dragPreview = { t = "Mostrar dónde quedará", p = "Acoplar a los bordes" }
+dockFrameColor = { t = "Relleno del recuadro", p = "Acoplar a los bordes" }
+dockBorderColor = { t = "Borde del recuadro", p = "Acoplar a los bordes" }
+dockHHeight = { t = "Alto en horizontal", p = "Acoplar a los bordes" }
+dockHWide = { t = "Ancho en horizontal", p = "Acoplar a los bordes" }
+dockVHeight = { t = "Alto en vertical", p = "Acoplar a los bordes" }
+dockVWide = { t = "Ancho en vertical", p = "Acoplar a los bordes" }
+dockHGap = { t = "Separación en horizontal", p = "Acoplar a los bordes" }
+dockVGap = { t = "Separación en vertical", p = "Acoplar a los bordes" }
+dockHEdgeGap = { p = "Acoplar a los bordes", advanced = true }
+dockHAlignment = { p = "Acoplar a los bordes", advanced = true }
+dockHEdgeAlignment = { p = "Acoplar a los bordes", advanced = true }
+dockVEdgeGap = { p = "Acoplar a los bordes", advanced = true }
+dockVEdgeAlignment = { p = "Acoplar a los bordes", advanced = true }
+dockVAlignment = { p = "Acoplar a los bordes", advanced = true }
+dockSurfacesConfig = { p = "Acoplar a los bordes", advanced = true }
+dockWindowClassConfig = { p = "Acoplar a los bordes", advanced = true }
+logging = { p = "Diagnóstico", advanced = true }
+logNewWindows = { p = "Diagnóstico", advanced = true }
+logFilteredWindows = { p = "Diagnóstico", advanced = true }
+logUnmanagedWindows = { p = "Diagnóstico", advanced = true }
+logWorkspaceSignals = { p = "Diagnóstico", advanced = true }
+logWorkspaceSignalsSubmodules = { p = "Diagnóstico", advanced = true }
+logWindowSignals = { p = "Diagnóstico", advanced = true }
+logWindowSignalsSubmodules = { p = "Diagnóstico", advanced = true }
+logOther = { p = "Diagnóstico", advanced = true }
+logOtherSubmodules = { p = "Diagnóstico", advanced = true }
+logFilter = { p = "Diagnóstico", advanced = true }
+logFilterStr = { p = "Diagnóstico", advanced = true }

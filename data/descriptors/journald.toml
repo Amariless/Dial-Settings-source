@@ -1,0 +1,39 @@
+[app]
+id = "journald"
+name = "Registro del sistema"
+category = "commands"
+icon = "text-x-log"
+topic = "system"
+page = "Almacenamiento"
+requires = { commands = ["journalctl", "pkexec"] }
+
+[[source]]
+id = "file"
+format = "ini"
+path = "/etc/systemd/journald.conf.d/99-dial.conf"
+root = true
+fallback = ["/etc/systemd/journald.conf"]
+
+[[source]]
+id = "cmd"
+format = "command"
+
+[[setting]]
+id = "size"
+title = "Espacio que ocupa el registro"
+type = "info"
+section = "Registro del sistema"
+source = "cmd"
+read = ["sh", "-c", "journalctl --disk-usage 2>/dev/null | grep -oE \"[0-9.]+[KMGT]\" | head -1"]
+
+[[setting]]
+id = "SystemMaxUse"
+title = "Espacio máximo"
+description = "Por ejemplo 500M o 2G. Vacío usa hasta el 10 % del disco."
+type = "string"
+section = "Registro del sistema"
+source = "file"
+group = "Journal"
+key = "SystemMaxUse"
+default = ""
+takes_effect = "reboot"

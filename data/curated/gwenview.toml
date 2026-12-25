@@ -1,0 +1,74 @@
+["kde.gwenviewconfig".settings]
+"General.BackgroundColorMode" = { t = "Fondo", advanced = false, labels = { "DocumentView::Auto" = "Automático", "DocumentView::Light" = "Claro", "DocumentView::Neutral" = "Neutro", "DocumentView::Dark" = "Oscuro" } }
+"ImageView.MouseWheelBehavior" = { t = "Rueda del ratón", advanced = false, labels = { "MouseWheelBehavior::Scroll" = "Desplazar", "MouseWheelBehavior::Browse" = "Pasar de imagen", "MouseWheelBehavior::Zoom" = "Ampliar" } }
+"ImageView.ZoomMode" = { t = "Ampliación al cambiar de imagen", advanced = false, labels = { "ZoomMode::Autofit" = "Ajustar cada imagen", "ZoomMode::KeepSame" = "Mantener la ampliación", "ZoomMode::Individual" = "Recordar la de cada imagen" } }
+"ImageView.EnlargeSmallerImages" = { t = "Agrandar las imágenes pequeñas", advanced = false }
+"ImageView.ApplyExifOrientation" = { t = "Girar según los datos de la foto", advanced = false }
+"ImageView.AnimationMethod" = { t = "Animación entre imágenes", labels = { "DocumentView::NoAnimation" = "Ninguna", "DocumentView::SoftwareAnimation" = "Por software", "DocumentView::GLAnimation" = "OpenGL" } }
+"ImageView.AlphaBackgroundMode" = { t = "Detrás de las zonas transparentes", labels = { "AbstractImageView::AlphaBackgroundNone" = "El fondo", "AbstractImageView::AlphaBackgroundCheckBoard" = "Cuadrícula", "AbstractImageView::AlphaBackgroundSolid" = "Un color" } }
+"ImageView.AlphaBackgroundColor" = { t = "Color detrás de las zonas transparentes" }
+"ImageView.EnableColorManagement" = { t = "Gestión de color" }
+"ImageView.RenderingIntent" = { t = "Conversión de color", depends = "ImageView.EnableColorManagement", labels = { "RenderingIntent::Perceptual" = "Perceptual", "RenderingIntent::Relative" = "Colorimétrica relativa" } }
+"ImageView.NavigationEndNotification" = { t = "Avisar al llegar al final", labels = { "NavigationEndNotification::NeverWarn" = "Nunca", "NavigationEndNotification::WarnOnSlideshow" = "En las presentaciones", "NavigationEndNotification::AlwaysWarn" = "Siempre" } }
+"General.JPEGQuality" = { t = "Calidad al guardar en JPEG", min = 1, max = 100, unit = "%", advanced = false }
+"General.HistoryEnabled" = { t = "Recordar carpetas y archivos recientes", advanced = false }
+"General.BirdEyeViewEnabled" = { t = "Mapa de la imagen al ampliar" }
+"General.PercentageOfMemoryUsageWarning" = { t = "Avisar si la imagen usa más de esta parte de la memoria", min = 0.1, max = 1, step = 0.05 }
+"General.ShowHiddenFiles" = { t = "Mostrar archivos ocultos" }
+"General.FullScreenBackground" = { t = "Fondo a pantalla completa", labels = { "FullScreenBackground::Image" = "Una textura", "FullScreenBackground::Black" = "Negro" } }
+"FullScreen.ShowFullScreenThumbnails" = { t = "Miniaturas a pantalla completa" }
+"General.ThumbnailBarOrientation" = { t = "Barra de miniaturas", s = "Miniaturas", labels = { "Horizontal" = "Horizontal", "Vertical" = "Vertical" } }
+"General.ThumbnailBarRowCount" = { t = "Filas de la barra", s = "Miniaturas", min = 1, max = 10 }
+"General.ThumbnailActions" = { t = "Botones sobre las miniaturas", s = "Miniaturas", labels = { "ThumbnailActions::AllButtons" = "Todos", "ThumbnailActions::ShowSelectionButtonOnly" = "Solo el de selección", "ThumbnailActions::None" = "Ninguno" } }
+"ThumbnailView.ThumbnailSize" = { t = "Tamaño", s = "Miniaturas", min = 48, max = 512, step = 8, unit = "px" }
+"ThumbnailView.LowResourceUsageMode" = { t = "Ahorrar recursos en carpetas grandes", s = "Miniaturas" }
+"ThumbnailView.Sorting" = { t = "Ordenar por", s = "Miniaturas", labels = { "Sorting::Name" = "Nombre", "Sorting::Size" = "Tamaño", "Sorting::Date" = "Fecha", "Sorting::Type" = "Tipo", "Sorting::Rating" = "Valoración" } }
+"ThumbnailView.SortDescending" = { t = "Orden inverso", s = "Miniaturas" }
+"ThumbnailView.ListVideos" = { t = "Mostrar videos", s = "Miniaturas" }
+"ThumbnailView.AutoplayVideos" = { t = "Reproducir los videos al abrirlos", s = "Miniaturas" }
+"ThumbnailView.WrapAfterLast" = { t = "Volver a la primera tras la última", s = "Miniaturas" }
+"slide show.random" = { t = "Orden al azar", s = "Presentación" }
+"slide show.fullscreen" = { t = "A pantalla completa", s = "Presentación" }
+"slide show.loop" = { t = "Repetir", s = "Presentación" }
+"slide show.stop at end" = { t = "Parar en la última de la carpeta", s = "Presentación" }
+"slide show.interval" = { t = "Tiempo por imagen", s = "Presentación", unit = "s", min = 0.5, max = 600, step = 0.5 }
+"SideBar.PreferredMetaInfoKeyList" = { hidden = true }
+"SideBar.IsVisible ViewMode" = { hidden = true }
+"SideBar.IsVisible ViewMode FullScreen" = { hidden = true }
+"SideBar.IsVisible Spotlight Mode" = { hidden = true }
+"SideBar.SideBarSplitterSizes" = { hidden = true }
+"SideBar.InformationSplitterSizes" = { hidden = true }
+"General.BlackListedExtensions" = { hidden = true }
+"General.ThumbnailBarIsVisible" = { hidden = true }
+"General.LastTargetDir" = { hidden = true }
+"General.UrlNavigatorIsEditable" = { hidden = true }
+"General.UrlNavigatorShowFullPath" = { hidden = true }
+"General.DefaultExportPluginText" = { hidden = true }
+"General.SideBarPage" = { hidden = true }
+"General.LastUsedVersion" = { hidden = true }
+"FullScreen.FullScreenPreferredMetaInfoKeyList" = { hidden = true }
+"FullScreen.FullScreenColorScheme" = { hidden = true }
+"FullScreen.FullScreenBarHeight" = { hidden = true }
+"FullScreen.FullScreenModeActive" = { hidden = true }
+"ImageView.ThumbnailSplitterSizes" = { hidden = true }
+"ImageView.SpotlightMode" = { hidden = true }
+"ThumbnailView.ThumbnailAspectRatio" = { hidden = true }
+"ThumbnailView.ThumbnailDetails" = { hidden = true }
+"RedEyeReduction.RedEyeReductionDiameter" = { hidden = true }
+"Crop.CropAdvancedSettingsEnabled" = { hidden = true }
+"Crop.CropPreserveAspectRatio" = { hidden = true }
+"Crop.CropRatioIndex" = { hidden = true }
+"Crop.CropRatioWidth" = { hidden = true }
+"Crop.CropRatioHeight" = { hidden = true }
+"Crop.CropShowGridlinesEnabled" = { hidden = true }
+"StatusBar.IsVisible BrowseMode" = { hidden = true }
+"StatusBar.IsVisible ViewMode" = { hidden = true }
+"StatusBar.IsVisible ViewMode FullScreen" = { hidden = true }
+"StatusBar.IsVisible Spotlight Mode" = { hidden = true }
+"Print.PrintPosition" = { hidden = true }
+"Print.PrintScaleMode" = { hidden = true }
+"Print.PrintEnlargeSmallerImages" = { hidden = true }
+"Print.PrintWidth" = { hidden = true }
+"Print.PrintHeight" = { hidden = true }
+"Print.PrintUnit" = { hidden = true }
+"Print.PrintKeepRatio" = { hidden = true }

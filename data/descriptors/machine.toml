@@ -1,0 +1,76 @@
+[app]
+id = "machine"
+name = "Equipo"
+category = "commands"
+icon = "computer"
+topic = "system"
+page = "Equipo"
+requires = { commands = ["hostnamectl"] }
+
+[[source]]
+id = "cmd"
+format = "command"
+
+[[setting]]
+id = "os"
+title = "Sistema"
+type = "info"
+read = ["sh", "-c", ". /etc/os-release; echo \"$PRETTY_NAME\""]
+
+[[setting]]
+id = "kernel"
+title = "Núcleo"
+type = "info"
+read = ["uname", "-r"]
+
+[[setting]]
+id = "cpu"
+title = "Procesador"
+type = "info"
+read = ["sh", "-c", "sed -n \"s/^model name.*: //p\" /proc/cpuinfo | head -1"]
+
+[[setting]]
+id = "gpu"
+title = "Gráfica"
+type = "info"
+read = ["sh", "-c", "lspci | sed -nE \"s/.*(VGA compatible|3D|Display) controller: //p\" | sed -E \"s/ \\(rev .*//\" | paste -sd \", \""]
+
+[[setting]]
+id = "memory"
+title = "Memoria"
+type = "info"
+read = ["sh", "-c", "awk '/MemTotal/ {printf \"%.0f GiB\", $2/1048576}' /proc/meminfo"]
+
+[[setting]]
+id = "hostname"
+title = "Nombre del equipo"
+description = "Como aparece en la red."
+type = "string"
+section = "Identidad"
+read = ["hostnamectl", "hostname"]
+write = ["hostnamectl", "set-hostname", "{value}"]
+auth = true
+
+[[setting]]
+id = "shell"
+title = "Intérprete de la terminal"
+type = "enum"
+section = "Identidad"
+read = ["sh", "-c", "getent passwd \"$(id -un)\" | cut -d: -f7"]
+write = ["sh", "-c", "exec pkexec chsh -s \"$1\" \"$(id -un)\"", "_", "{value}"]
+options_from = "shells"
+auth = true
+takes_effect = "session"
+
+[[setting]]
+id = "linger"
+title = "Mantener tus servicios con la sesión cerrada"
+type = "bool"
+section = "Identidad"
+read = ["sh", "-c", "loginctl show-user \"$(id -un)\" -p Linger --value"]
+write = ["sh", "-c", "[ \"$1\" = yes ] && exec loginctl enable-linger || exec loginctl disable-linger", "_", "{value}"]
+on = "yes"
+off = "no"
+default = false
+auth = true
+advanced = true

@@ -1,0 +1,26 @@
+[app]
+id = "power"
+name = "Perfil de energía"
+category = "commands"
+icon = "battery"
+topic = "power"
+page = "Rendimiento"
+requires = { commands = ["powerprofilesctl"], probe = [["powerprofilesctl", "get"]] }
+
+[[source]]
+id = "cmd"
+format = "command"
+
+[[setting]]
+id = "profile"
+title = "Perfil de energía"
+description = "Rendimiento sube la frecuencia del procesador; ahorro la baja."
+type = "enum"
+read = ["powerprofilesctl", "get"]
+write = ["powerprofilesctl", "set", "{value}"]
+default = "balanced"
+options = [
+  { value = "performance", label = "Rendimiento" },
+  { value = "balanced", label = "Equilibrado" },
+  { value = "power-saver", label = "Ahorro" },
+]

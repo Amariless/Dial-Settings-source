@@ -1,0 +1,37 @@
+name = "Esmalte"
+description = "Panel claro de laboratorio: verde pálido, tinta oscura y controles grandes."
+
+[colors]
+bg = "#dbe6de"
+panel = "#c6d6cb"
+surface = "#eef4ef"
+raised = "#d3e0d7"
+line = "#a9beb0"
+text = "#10302a"
+dim = "#46625a"
+accent = "#0b6a55"
+on-accent = "#f2f8f4"
+danger = "#a8321f"
+
+[type]
+font = "Archivo"
+size = 14
+title-weight = 700
+
+[shape]
+radius = 5
+control-radius = 4
+line-width = 1
+
+[space]
+density = 1.12
+measure = 820
+sidebar = 250
+
+[layout]
+nav = "sidebar"
+rows = "cards"
+toggle = "switch"
+
+[motion]
+ms = 110

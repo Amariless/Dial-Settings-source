@@ -1,0 +1,66 @@
+[app]
+id = "logind"
+name = "Sesiones del sistema"
+category = "commands"
+icon = "system-shutdown"
+topic = "power"
+page = "Suspensión y pantalla"
+requires = { commands = ["loginctl", "pkexec"] }
+
+[[source]]
+id = "file"
+format = "ini"
+path = "/etc/systemd/logind.conf.d/99-dial.conf"
+root = true
+fallback = ["/etc/systemd/logind.conf"]
+
+[[setting]]
+id = "HandlePowerKey"
+title = "Botón de encendido sin sesión abierta"
+type = "enum"
+group = "Login"
+key = "HandlePowerKey"
+options = [
+  { value = "ignore", label = "Nada" },
+  { value = "poweroff", label = "Apagar" },
+  { value = "reboot", label = "Reiniciar" },
+  { value = "suspend", label = "Suspender" },
+  { value = "hibernate", label = "Hibernar" },
+  { value = "lock", label = "Bloquear" },
+]
+default = "poweroff"
+section = "Fuera de Plasma"
+takes_effect = "reboot"
+advanced = true
+
+[[setting]]
+id = "HandleLidSwitch"
+title = "Cerrar la tapa sin sesión abierta"
+type = "enum"
+group = "Login"
+key = "HandleLidSwitch"
+options = [
+  { value = "ignore", label = "Nada" },
+  { value = "poweroff", label = "Apagar" },
+  { value = "reboot", label = "Reiniciar" },
+  { value = "suspend", label = "Suspender" },
+  { value = "hibernate", label = "Hibernar" },
+  { value = "lock", label = "Bloquear" },
+]
+default = "suspend"
+section = "Fuera de Plasma"
+takes_effect = "reboot"
+advanced = true
+
+[[setting]]
+id = "KillUserProcesses"
+title = "Cerrar todos tus programas al salir"
+type = "bool"
+group = "Login"
+key = "KillUserProcesses"
+on = "yes"
+off = "no"
+default = false
+section = "Fuera de Plasma"
+takes_effect = "reboot"
+advanced = true

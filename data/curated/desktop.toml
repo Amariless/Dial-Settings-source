@@ -1,0 +1,67 @@
+["kde.notification".settings]
+"Notifications.PopupPosition" = { t = "Dónde aparecen", advanced = false, labels = { CloseToWidget = "Junto al icono del panel", TopLeft = "Arriba a la izquierda", TopCenter = "Arriba al centro", TopRight = "Arriba a la derecha", BottomLeft = "Abajo a la izquierda", BottomCenter = "Abajo al centro", BottomRight = "Abajo a la derecha" } }
+"Notifications.PopupTimeout" = { t = "Tiempo en pantalla", factor = 0.001, unit = "s", min = 1, max = 120, advanced = false, type = "float", step = 0.5 }
+"Notifications.ShowPopupTimeout" = { t = "Mostrar el tiempo que queda", advanced = false }
+"Notifications.LowPriorityPopups" = { t = "Mostrar avisos de poca importancia", advanced = false }
+"Notifications.LowPriorityHistory" = { t = "Guardar en el historial los de poca importancia", advanced = false }
+"Notifications.CriticalInDndMode" = { p = "No molestar", t = "Dejar pasar los avisos críticos", advanced = false }
+
+["kde.notifications_donotdisturb".settings]
+"DoNotDisturb.WhenScreensMirrored" = { t = "Al duplicar la pantalla", s = "Activar automáticamente", advanced = false }
+"DoNotDisturb.WhenScreenSharing" = { t = "Al compartir la pantalla", s = "Activar automáticamente", advanced = false }
+"DoNotDisturb.WhenFullscreen" = { t = "Con un programa a pantalla completa", s = "Activar automáticamente", advanced = false }
+"DoNotDisturb.NotificationSoundsMuted" = { t = "Silenciar los sonidos de los avisos", advanced = false }
+
+["kde.notifications_job".settings]
+"Jobs.InNotifications" = { t = "Mostrar el progreso de copias y descargas", s = "Tareas largas", advanced = false }
+"Jobs.PermanentPopups" = { t = "Dejarlo visible hasta que termine", s = "Tareas largas", depends = "Jobs.InNotifications", advanced = false }
+
+["kde.notifications_badge".settings]
+"Badges.InTaskManager" = { t = "Contador sobre el icono de la aplicación", s = "Barra de tareas", advanced = false }
+
+["kde.launchfeedback".settings]
+"FeedbackStyle.BusyCursor" = { t = "Icono junto al puntero", s = "Al abrir un programa", advanced = false }
+"BusyCursorSettings.Bouncing" = { t = "Icono que rebota", s = "Al abrir un programa", depends = "FeedbackStyle.BusyCursor", advanced = false }
+"BusyCursorSettings.Blinking" = { t = "Icono que parpadea", s = "Al abrir un programa", depends = "FeedbackStyle.BusyCursor", advanced = false }
+"BusyCursorSettings.Timeout" = { t = "Tiempo máximo del puntero", s = "Al abrir un programa", unit = "s", min = 1, max = 60 }
+"FeedbackStyle.TaskbarButton" = { t = "Animación en la barra de tareas", s = "Al abrir un programa", advanced = false }
+"TaskbarButtonSettings.Timeout" = { t = "Tiempo máximo en la barra", s = "Al abrir un programa", unit = "s", min = 1, max = 60 }
+
+["kde.workspaceoptions_plasma".settings]
+"OSD.Enabled" = { t = "Indicadores de volumen, brillo y similares", s = "Indicadores en pantalla", related = ["caelestia/osd.enabled"] }
+"OSD.kbdLayoutChangedEnabled" = { t = "Avisar al cambiar la distribución del teclado", s = "Indicadores en pantalla", depends = "OSD.Enabled" }
+"PlasmaToolTips.Delay" = { t = "Espera antes de mostrar ayudas emergentes", d = "-1 las desactiva.", unit = "s", min = -1, max = 5, step = 0.1 }
+
+["kde.krunnersettingsbase".settings]
+"General.FreeFloating" = { t = "Mostrar en el centro de la pantalla", d = "Si no, aparece pegado arriba.", advanced = false }
+"General.historyBehavior" = { t = "Uso del historial", labels = { Disabled = "No guardarlo", CompletionSuggestion = "Sugerir lo ya escrito", ImmediateCompletion = "Completar al escribir" } }
+"General.RetainPriorSearch" = { t = "Recordar la última búsqueda" }
+
+["kde.klipper".settings]
+"General.Version" = { hidden = true }
+"General.KeepClipboardContents" = { t = "Conservar el historial al cerrar sesión", advanced = false }
+"General.NoEmptyClipboard" = { t = "No dejar vacío el portapapeles", d = "Recupera lo último copiado si el programa de origen se cierra." }
+"General.Synchronize" = { hidden = true }
+"General.SyncClipboards" = { t = "Copiar lo que se selecciona", d = "La selección y el portapapeles pasan a ser lo mismo." }
+"General.SaveSelection" = { t = "Guardar las selecciones en el historial" }
+"General.SaveImages" = { t = "Guardar imágenes en el historial" }
+"General.URLGrabberEnabled" = { t = "Ofrecer acciones al copiar", s = "Acciones" }
+"General.TimeoutForActionPopups" = { t = "Tiempo del menú de acciones", s = "Acciones", unit = "s", min = 1, max = 60 }
+"General.MaxClipItems" = { t = "Elementos en el historial", min = 1, max = 2048, order = -5 }
+"General.ActionListChanged" = { hidden = true }
+"General.ActionsInfoMessageShown" = { hidden = true }
+"Actions.StripWhiteSpace" = { t = "Quitar espacios sobrantes al ejecutar acciones", s = "Acciones" }
+"Actions.ReplayActionInHistory" = { t = "Ofrecer acciones al elegir del historial", s = "Acciones" }
+"Actions.EnableMagicMimeActions" = { t = "Sugerir programas para enlaces y archivos", s = "Acciones" }
+
+["kde.baloo".settings]
+"Basic Settings.Indexing-Enabled" = { t = "Indexar los archivos", d = "Permite buscar por nombre y contenido en KRunner y Dolphin, a cambio de algo de disco y procesador.", advanced = false, write = ["sh", "-c", "[ \"$1\" = true ] && exec balooctl6 enable || exec balooctl6 disable", "_", "{value}"] }
+"General.only basic indexing" = { t = "Indexar solo los nombres", d = "No lee el contenido de los archivos.", depends = "Basic Settings.Indexing-Enabled", advanced = false }
+"General.index hidden folders" = { t = "Incluir archivos ocultos", depends = "Basic Settings.Indexing-Enabled", advanced = false }
+"General.folders" = { t = "Carpetas indexadas", depends = "Basic Settings.Indexing-Enabled", type = "list", advanced = false }
+"General.exclude folders" = { t = "Carpetas excluidas", depends = "Basic Settings.Indexing-Enabled", type = "list", advanced = false }
+"General.exclude filters" = { t = "Nombres excluidos", type = "list" }
+"General.exclude mimetypes" = { t = "Tipos de archivo excluidos", type = "list" }
+"General.dbVersion" = { hidden = true }
+"General.disable initial update" = { hidden = true }
+"General.exclude filters version" = { hidden = true }

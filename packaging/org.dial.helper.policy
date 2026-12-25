@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <action id="org.dial.helper">
+    <description>Change a system setting</description>
+    <description xml:lang="es">Cambiar un ajuste del sistema</description>
+    <message>Dial needs permission to change a system setting</message>
+    <message xml:lang="es">Dial necesita permiso para cambiar un ajuste del sistema</message>
+    <icon_name>preferences-system</icon_name>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/dial/dial-helper</annotate>
+  </action>
+</policyconfig>

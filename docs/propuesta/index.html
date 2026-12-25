@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Dial: propuesta visual y de organización</title>
+<meta name="claude:search" content="Propuesta de diseño para Dial, una aplicación de ajustes para KDE Plasma. Compara cuatro temas con capturas reales de la aplicación, enseña qué partes se pueden mezclar y muestra cómo quedan repartidos los ajustes por apartados. Sirve para elegir la dirección visual y aprobar la organización.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10211f);--ink:light-dark(#10302a,#e6efe9);--soft:light-dark(#4a655e,#a9bfb7);--deep:light-dark(#12403a,#0a1817);--rule:light-dark(#cddad3,#2c4440);--hit:light-dark(#c8432a,#ff8a6b);--bar:light-dark(#2f7f70,#67b5a6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1180px;margin:auto;padding:0 20px}
+header{background:var(--deep);color:#eef5f1;padding:36px 0 44px}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px;letter-spacing:-.02em;text-wrap:balance}
+header p{max-width:62ch;margin:0 0 24px;color:#c3d8d0}
+h2{font-size:clamp(25px,3.4vw,34px);line-height:1.12;margin:0 0 10px;letter-spacing:-.015em;text-wrap:balance}
+h3{font-size:18px;margin:0 0 4px}
+section{padding:60px 0 8px}section p{max-width:68ch;margin:0 0 16px}.soft{color:var(--soft)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+button{font:500 16px Archivo,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid #5d8a80;background:transparent;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#e6efe9;color:#10302a;border-color:#e6efe9}
+button:focus-visible{outline:3px solid #ff8a6b;outline-offset:2px}
+img{display:block;width:100%;height:auto;border-radius:8px}
+#shot{aspect-ratio:1120/788}
+.what{display:flex;justify-content:space-between;gap:12px 32px;flex-wrap:wrap;margin-top:16px}
+.what p{margin:0;flex:1 1 420px}
+.four{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:26px 32px;margin-top:24px}
+.four p{margin:0}
+.pick{color:var(--hit);font-weight:700}
+.mix{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:18px 32px;border-top:1px solid var(--rule);padding-top:18px;margin-top:20px}
+.mix p{margin:0}
+.group{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 24px;border-top:1px solid var(--rule);padding:16px 0}
+.group h3 span{display:block;font-weight:400;font-size:15px;color:var(--soft)}
+.row{display:grid;grid-template-columns:210px 42px minmax(0,1fr);gap:12px;align-items:center;padding:3px 0}
+.row b{font-weight:400}.row span{text-align:right;font-variant-numeric:tabular-nums;color:var(--soft)}
+.row i{display:block;height:12px;border-radius:2px;background:var(--bar)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px;margin:22px 0}
+figure{margin:0}figcaption{color:var(--soft);margin-top:8px;font-size:15px}
+.blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 32px;margin-top:22px}.blocks p{margin:0}
+footer{padding:44px 0 64px}
+@media(max-width:640px){.group{grid-template-columns:1fr}.row{grid-template-columns:minmax(0,1fr) 40px 30%}section{padding-top:44px}}
+</style></head><body>
+<header><div class="in">
+<h1>Dial ya funciona. Falta elegir su cara</h1>
+<p>Son cuatro temas reales, no bocetos: las capturas salen de la aplicación abierta con una copia de tus ajustes. Cambias de uno a otro desde la propia app.</p>
+<div class="tabs" id="themes" role="group" aria-label="Tema"></div>
+<img id="shot" src="e-sistema.webp" alt="">
+<div class="what"><p id="about"></p><div class="tabs" id="pages" role="group" aria-label="Página"></div></div>
+</div></header>
+<main class="in">
+<section>
+<h2>Mi recomendación: Sistema de base</h2>
+<p>Con 22 apartados, ver los nombres ahorra más tiempo que ver solo iconos. «Sistema» los muestra siempre y toma los colores de Plasma, así que cambia con tu fondo igual que el resto del escritorio.</p>
+<div class="four">
+<div><h3>Sistema <span class="pick">Recomendado</span></h3><p>Barra lateral con nombres, tarjetas y pestañas. Es el que menos hay que aprender. A cambio, es el menos llamativo.</p></div>
+<div><h3>Esmalte</h3><p>Panel claro con letra grande y controles amplios. Se lee muy bien de día. No sigue los colores del sistema.</p></div>
+<div><h3>Índice</h3><p>Tres columnas y líneas finas. Enseña cerca de un tercio más de ajustes por pantalla. Pide más atención a la vista.</p></div>
+<div><h3>Caelestia</h3><p>Colores y formas de tu shell, con los apartados en un riel de iconos. Es el más integrado con tu barra. Hay que aprenderse los iconos o pasar el puntero por encima.</p></div>
+</div>
+</section>
+<section>
+<h2>Las piezas se mezclan</h2>
+<p>Un tema es un archivo de texto corto. Además, en la página «Dial» puedes cambiar estas partes por separado, por ejemplo los colores de Caelestia con la barra lateral de Sistema.</p>
+<div class="mix">
+<div><h3>Navegación</h3><p>Barra lateral, tres columnas o riel</p></div>
+<div><h3>Filas</h3><p>Tarjetas, líneas o bloques sueltos</p></div>
+<div><h3>Interruptores</h3><p>Deslizantes o casillas</p></div>
+<div><h3>Espaciado</h3><p>Compacto, normal o amplio</p></div>
+<div><h3>Color de acento</h3><p>El del tema o uno tuyo</p></div>
+<div><h3>Tamaño del texto</h3><p>De 80 % a 160 %</p></div>
+</div>
+</section>
+<section>
+<h2>1.681 ajustes, ordenados por lo que hacen</h2>
+<p>El programa que guarda cada ajuste no decide dónde aparece. Otros 4.100, de archivos que nadie ha descrito todavía, se suman al final, en «Archivos detectados».</p>
+<div id="map"></div>
+<p class="soft">Cuenta de tu equipo el 13 de diciembre de 2026, con los avanzados incluidos. La app los esconde hasta que los pides.</p>
+</section>
+<section>
+<h2>Lo parecido se enlaza y lo repetido desaparece</h2>
+<p>Si dos programas describen la misma clave del mismo archivo, queda una sola. Si son cosas distintas que se parecen, como la letra de Plasma y la de GTK, cada una muestra un enlace a la otra.</p>
+<div class="two">
+<figure><img src="s-esmalte.webp" alt="Resultados de la búsqueda «pantalla», cada uno con su apartado y su control" loading="lazy" width="1120" height="788"><figcaption>El buscador dice dónde vive cada resultado y deja cambiarlo ahí mismo.</figcaption></figure>
+<figure><img src="o-indice.webp" alt="Modo Ordenar, con botones para subir, bajar, ocultar y editar cada ajuste" loading="lazy" width="1120" height="788"><figcaption>«Ordenar» permite mover, ocultar, renombrar y cambiar de página cualquier ajuste.</figcaption></figure>
+</div>
+</section>
+<section>
+<h2>Un cambio que propongo: Caelestia en seis bloques</h2>
+<p>Hoy conserva las páginas de su propio panel, que son más de cuarenta. Agruparlas así evitaría buscar en una lista tan larga. No lo he aplicado: es decisión tuya.</p>
+<figure><img src="c-caelestia.webp" alt="Página Dock de Caelestia con la lista de páginas actual" loading="lazy" width="1120" height="788" style="max-width:860px"><figcaption>Así se ve ahora: la lista de páginas sigue mucho más abajo.</figcaption></figure>
+<div class="blocks">
+<div><h3>Aspecto</h3><p>Tema, colores, fondo, reloj, escalas</p></div>
+<div><h3>Barra y dock</h3><p>Panel, barra de tareas, dock, espacios, iconos de estado, bandeja</p></div>
+<div><h3>Lanzador y paneles</h3><p>Lanzador, menú, escritorio, barra lateral, utilidades, ajustes rápidos</p></div>
+<div><h3>Avisos</h3><p>OSD, notificaciones, eventos emergentes, sonidos</p></div>
+<div><h3>Ventanas y sesión</h3><p>Vista general, selector, mosaico, bloqueo, bienvenida, modo de juego</p></div>
+<div><h3>Servicios</h3><p>Multimedia, rendimiento, capturas, Quick Share, asistente, GitHub, Discord</p></div>
+</div>
+</section>
+</main>
+<footer class="in"><h2>Qué necesito de ti</h2><p>Dime qué tema quieres de partida, qué piezas cambiarías y si agrupo Caelestia. Todo se puede cambiar después sin tocar el código.</p></footer>
+<script>{
+const T={sistema:['Sistema','Barra lateral, tarjetas y los colores de Plasma. Aquí se ven los que tienes ahora.'],esmalte:['Esmalte','Verde pálido y tinta oscura, con letra y controles grandes.'],indice:['Índice','Tres columnas, líneas finas, casillas y sin animaciones.'],caelestia:['Caelestia','Riel de iconos, bloques redondos y los colores de tu shell.']};
+const P={e:'Efectos',w:'Ventanas'};let t='sistema',p='e';
+const $=i=>document.getElementById(i);
+function draw(){$('shot').src=`${p}-${t}.webp`;$('shot').alt=`Dial con el tema ${T[t][0]} en la página ${P[p]}`;$('about').textContent=T[t][1];
+for(const b of document.querySelectorAll('#themes button'))b.setAttribute('aria-pressed',b.dataset.v===t);
+for(const b of document.querySelectorAll('#pages button'))b.setAttribute('aria-pressed',b.dataset.v===p)}
+$('themes').innerHTML=Object.entries(T).map(([k,v])=>`<button data-v="${k}">${v[0]}</button>`).join('');
+$('pages').innerHTML=Object.entries(P).map(([k,v])=>`<button data-v="${k}">${v}</button>`).join('');
+$('themes').onclick=e=>{const b=e.target.closest('button');if(b){t=b.dataset.v;draw()}};
+$('pages').onclick=e=>{const b=e.target.closest('button');if(b){p=b.dataset.v;draw()}};
+draw();
+const G=[['Escritorio',[['Apariencia',99],['Efectos',122],['Ventanas',88],['Escritorios y actividades',10],['Notificaciones',22],['Búsqueda y portapapeles',21]]],['Equipo',[['Pantallas',23],['Ratón y teclado',48],['Sonido',19],['Red y Bluetooth',23],['Energía',32]]],['Sistema',[['Aplicaciones',173],['Inicio y servicios',150],['Seguridad y privacidad',26],['Idioma y hora',13],['Accesibilidad',36],['Sistema',44]]],['Proyectos',[['Caelestia',393],['Krohnkite',162]]],['Más',[['Módulos de KDE',73],['Archivos detectados',94],['Dial',10]]]];
+$('map').innerHTML=G.map(([g,r])=>`<div class="group"><h3>${g}<span>${r.reduce((a,x)=>a+x[1],0)} ajustes</span></h3><div>${r.map(([n,c])=>`<div class="row"><b>${n}</b><span>${c}</span><i style="width:${c/393*100}%"></i></div>`).join('')}</div></div>`).join('');
+}</script></body></html>

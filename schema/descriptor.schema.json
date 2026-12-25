@@ -1,0 +1,571 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Descriptor",
+  "type": "object",
+  "properties": {
+    "app": {
+      "$ref": "#/$defs/AppInfo"
+    },
+    "source": {
+      "description": "Places the settings are read from and written to.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Source"
+      }
+    },
+    "setting": {
+      "description": "The settings, in display order.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Setting"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "app"
+  ],
+  "$defs": {
+    "AppInfo": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Unique, stable id, e.g. \"caelestia\". Used for overlays and the CLI.",
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "category": {
+          "$ref": "#/$defs/Category",
+          "default": "custom"
+        },
+        "icon": {
+          "description": "Icon name from the icon theme.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "topic": {
+          "description": "Default topic (see nav.toml) for the settings. Projects and custom\napps without one get a sidebar entry of their own.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "page": {
+          "description": "Default page for settings that don't name one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "requires": {
+          "description": "The app is only shown when everything listed here exists.",
+          "$ref": "#/$defs/Requires"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "Category": {
+      "oneOf": [
+        {
+          "description": "Desktop settings (KDE Plasma and friends).",
+          "type": "string",
+          "const": "system"
+        },
+        {
+          "description": "Settings that are normally changed with a command.",
+          "type": "string",
+          "const": "commands"
+        },
+        {
+          "description": "Third-party projects detected on this machine, e.g. Caelestia.",
+          "type": "string",
+          "const": "projects"
+        },
+        {
+          "description": "Config files found by scanning, with no known description.",
+          "type": "string",
+          "const": "discovered"
+        },
+        {
+          "description": "Entries the user wrote by hand or with an LLM.",
+          "type": "string",
+          "const": "custom"
+        }
+      ]
+    },
+    "Requires": {
+      "type": "object",
+      "properties": {
+        "files": {
+          "description": "Paths that must exist. `~` and `$VARS` are expanded.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "commands": {
+          "description": "Programs that must be in PATH.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "probe": {
+          "description": "Commands that must exit with status 0: proves that the hardware or\nservice is there, not just the program.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "Source": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Id that settings use in their `source` field.",
+          "type": "string"
+        },
+        "format": {
+          "$ref": "#/$defs/Format"
+        },
+        "path": {
+          "description": "File path for file formats. `~` and `$VARS` are expanded.\nFor dbus: the object path.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fallback": {
+          "description": "Files read, in order, for keys missing from `path` (system-wide\ndefaults). kconfig sources add the XDG config dirs by themselves.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "apply": {
+          "description": "Commands run after a successful write, each as an argv array.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "root": {
+          "description": "The file belongs to root: writes go through the polkit helper.",
+          "type": "boolean"
+        },
+        "interface": {
+          "description": "dbus only: \"service interface\", e.g. \"org.kde.KWin org.kde.KWin.InputDevice\".",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "format"
+      ]
+    },
+    "Format": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "toml"
+          ]
+        },
+        {
+          "description": "JSON or JSONC; comments and layout are kept.",
+          "type": "string",
+          "const": "json"
+        },
+        {
+          "description": "Existing scalar values can be edited; layout is kept.",
+          "type": "string",
+          "const": "yaml"
+        },
+        {
+          "description": "Generic INI. `group` is the section.",
+          "type": "string",
+          "const": "ini"
+        },
+        {
+          "description": "`key value` or `key = value` lines without sections (kitty, mpv, ...).",
+          "type": "string",
+          "const": "keyvalue"
+        },
+        {
+          "description": "KDE-style INI, written with kwriteconfig6 so running apps are told.",
+          "type": "string",
+          "const": "kconfig"
+        },
+        {
+          "description": "GSettings: `group` is the schema, `key` the key.",
+          "type": "string",
+          "const": "gsettings"
+        },
+        {
+          "description": "D-Bus properties on the session bus: `key` is the property.",
+          "type": "string",
+          "const": "dbus"
+        },
+        {
+          "description": "No file: each setting has its own `read` and `write` commands.",
+          "type": "string",
+          "const": "command"
+        }
+      ]
+    },
+    "Setting": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Unique within the descriptor, e.g. \"bar.persistent\".",
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "topic": {
+          "description": "Overrides the app's topic.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "page": {
+          "description": "Page inside the topic.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "section": {
+          "description": "Heading inside the page.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "order": {
+          "description": "Lower goes first within the page; unset counts as 0.",
+          "type": "integer",
+          "format": "int32"
+        },
+        "keywords": {
+          "description": "Extra search words.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "advanced": {
+          "description": "Hidden until the user asks for advanced settings.",
+          "type": "boolean"
+        },
+        "type": {
+          "$ref": "#/$defs/Kind"
+        },
+        "source": {
+          "description": "Source id. May be omitted when the descriptor has a single source.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "key": {
+          "description": "json/toml/yaml: dotted path; write \"\\\\.\" for a dot inside a name.\nOther formats: the key or property name.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "group": {
+          "description": "kconfig/ini: group (nested groups as an array). gsettings: schema.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GroupPath"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "read": {
+          "description": "command: argv whose trimmed stdout is the current value.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "write": {
+          "description": "command: argv that sets the value; \"{value}\" is replaced.\naction: the command to launch.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "pattern": {
+          "description": "command: regex applied to the output; capture group 1 is the value.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "on": {
+          "description": "Text that means true when it isn't \"true\", e.g. \"enabled\".\nTwo words separated by \"|\" give the read and the write form.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "off": {
+          "description": "Text that means false, same rules as `on`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "factor": {
+          "description": "The stored number is multiplied by this to show it (0.001: ms as s).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "default": {
+          "description": "Value the program uses when the key is absent."
+        },
+        "min": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "max": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "step": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "unit": {
+          "description": "Shown after numbers, e.g. \"px\" or \"%\".",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "options": {
+          "description": "enum: the allowed values.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EnumOption"
+          }
+        },
+        "options_from": {
+          "description": "enum: options found on this machine. Either a built-in list name\n(see `dial options`) or an argv printing \"value<TAB>label\" lines.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OptionsFrom"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "depends": {
+          "description": "Id of a bool setting in the same app; this one is dimmed while it's off.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "related": {
+          "description": "\"app/setting\" ids of similar settings elsewhere, shown as links.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "takes_effect": {
+          "$ref": "#/$defs/TakesEffect"
+        },
+        "confirm": {
+          "description": "Could leave the screen or input unusable: reverted automatically\nunless the user confirms within a few seconds.",
+          "type": "boolean"
+        },
+        "auth": {
+          "description": "The command asks for authorization by itself (polkit).",
+          "type": "boolean"
+        },
+        "apply": {
+          "description": "Runs after this setting is written, besides the source's `apply`.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "type"
+      ]
+    },
+    "Kind": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "bool",
+            "int",
+            "float",
+            "string",
+            "enum",
+            "path"
+          ]
+        },
+        {
+          "description": "\"#rrggbb\", \"#rrggbbaa\" or KDE's \"r,g,b\".",
+          "type": "string",
+          "const": "color"
+        },
+        {
+          "description": "List of strings. Text formats store it comma-separated.",
+          "type": "string",
+          "const": "list"
+        },
+        {
+          "description": "KDE/Qt font description.",
+          "type": "string",
+          "const": "font"
+        },
+        {
+          "description": "Read-only text.",
+          "type": "string",
+          "const": "info"
+        },
+        {
+          "description": "A button that runs `write`.",
+          "type": "string",
+          "const": "action"
+        },
+        {
+          "description": "Any JSON value, edited as text.",
+          "type": "string",
+          "const": "raw"
+        }
+      ]
+    },
+    "GroupPath": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "EnumOption": {
+      "type": "object",
+      "properties": {
+        "value": true,
+        "label": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "label"
+      ]
+    },
+    "OptionsFrom": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "TakesEffect": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "now",
+            "reboot"
+          ]
+        },
+        {
+          "description": "After restarting the app it belongs to.",
+          "type": "string",
+          "const": "app"
+        },
+        {
+          "description": "After logging in again.",
+          "type": "string",
+          "const": "session"
+        }
+      ]
+    }
+  }
+}

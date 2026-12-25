@@ -1,0 +1,141 @@
+// Building blocks: icon, text, buttons, list, scrollbar, focus ring.
+
+import { Theme, Icons } from "../theme.slint";
+
+export component Icon inherits Image {
+    in property <color> tint: Theme.dim;
+    in property <length> side: round(Theme.size * 1.3 / 1px) * 1px;
+    width: self.side;
+    height: self.side;
+    colorize: self.tint;
+    image-fit: contain;
+}
+
+export component Label inherits Text {
+    color: Theme.text;
+    font-size: Theme.size;
+    vertical-alignment: center;
+}
+
+export component FocusRing inherits Rectangle {
+    in property <bool> shown;
+    in property <length> radius: Theme.control-radius;
+    if shown: Rectangle {
+        x: -3px;
+        y: -3px;
+        width: root.width + 6px;
+        height: root.height + 6px;
+        border-radius: root.radius + 3px;
+        border-width: 2px;
+        border-color: Theme.accent;
+    }
+}
+
+export component Button inherits Rectangle {
+    in property <string> label;
+    // What an icon-only button does, for screen readers.
+    in property <string> hint;
+    in property <image> icon;
+    in property <bool> primary;
+    in property <bool> quiet;
+    in property <bool> on;
+    in property <bool> enabled: true;
+    callback clicked;
+
+    property <color> ink: primary ? Theme.on-accent : on ? Theme.accent : quiet ? Theme.dim : Theme.text;
+
+    height: Theme.control;
+    min-width: label == "" ? Theme.control : 64px;
+    border-radius: Theme.control-radius;
+    opacity: enabled ? 1 : 0.45;
+    background: primary ? Theme.accent : on ? Theme.selected : quiet ? transparent : Theme.raised;
+
+    accessible-role: button;
+    accessible-label: label != "" ? label : hint;
+    accessible-enabled: enabled;
+    accessible-action-default => { root.clicked(); }
+
+    Rectangle {
+        border-radius: parent.border-radius;
+        background: touch.pressed ? Theme.pressed : touch.has-hover ? Theme.hover : transparent;
+        animate background { duration: Theme.motion; }
+    }
+    HorizontalLayout {
+        padding-left: label == "" ? 0px : 12px;
+        padding-right: self.padding-left;
+        spacing: 7px;
+        alignment: center;
+        if icon.width > 0: Icon {
+            source: icon;
+            tint: ink;
+            y: (parent.height - self.height) / 2;
+        }
+        if label != "": Label {
+            text: label;
+            color: ink;
+            font-weight: primary ? 600 : 400;
+        }
+    }
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+    fs := FocusScope {
+        enabled: root.enabled;
+        focus-on-click: false;
+        key-pressed(e) => {
+            if (e.text == " " || e.text == Key.Return) {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+        FocusRing { shown: fs.has-focus; }
+    }
+}
+
+// Same contract as the standard ListView (only visible rows exist), with a
+// scrollbar that follows the theme.
+export component ListView {
+    out property <length> visible-width <=> flick.width;
+    out property <length> visible-height <=> flick.height;
+    in-out property <length> content-width <=> flick.content-width;
+    in-out property <length> content-height <=> flick.content-height;
+    in-out property <length> content-y <=> flick.content-y;
+    in-out property <length> content-x <=> flick.content-x;
+    horizontal-stretch: 1;
+    vertical-stretch: 1;
+    min-height: 40px;
+
+    flick := Flickable {
+        width: 100%;
+        height: 100%;
+        @children
+    }
+
+    property <length> track: root.height - 8px;
+    property <length> thumb: max(36px, track * (root.height / max(1px, flick.content-height)));
+    property <length> travel: flick.content-height - root.height;
+    bar := Rectangle {
+        visible: travel > 1px;
+        x: root.width - 10px;
+        y: 4px + (track - thumb) * clamp(-flick.content-y / max(1px, travel), 0, 1);
+        width: drag.has-hover || drag.pressed ? 8px : 5px;
+        height: thumb;
+        border-radius: self.width / 2;
+        background: Theme.text.with-alpha(drag.pressed ? 0.45 : drag.has-hover ? 0.35 : 0.2);
+        animate width, background { duration: Theme.motion; }
+        drag := TouchArea {
+            property <length> from;
+            pointer-event(e) => {
+                if (e.kind == PointerEventKind.down) {
+                    self.from = flick.content-y;
+                }
+            }
+            moved => {
+                flick.content-y = clamp(flick.content-y - (self.mouse-y - self.pressed-y) * (travel / max(1px, track - thumb)), -travel, 0px);
+            }
+        }
+    }
+}

@@ -1,0 +1,44 @@
+[app]
+id = "datetime"
+name = "Fecha y hora"
+category = "commands"
+icon = "preferences-system-time"
+topic = "region"
+page = "Fecha y hora"
+requires = { commands = ["timedatectl"] }
+
+[[source]]
+id = "cmd"
+format = "command"
+
+[[setting]]
+id = "ntp"
+title = "Ajustar la hora por internet"
+type = "bool"
+read = ["timedatectl", "show", "-p", "NTP", "--value"]
+write = ["timedatectl", "set-ntp", "{value}"]
+on = "yes|true"
+off = "no|false"
+auth = true
+
+[[setting]]
+id = "timezone"
+title = "Zona horaria"
+type = "enum"
+read = ["timedatectl", "show", "-p", "Timezone", "--value"]
+write = ["timedatectl", "set-timezone", "{value}"]
+options_from = "timezones"
+auth = true
+
+[[setting]]
+id = "rtc_local"
+title = "Reloj del equipo en hora local"
+description = "Útil si compartes el equipo con Windows y la hora se descuadra."
+type = "bool"
+read = ["timedatectl", "show", "-p", "LocalRTC", "--value"]
+write = ["timedatectl", "set-local-rtc", "{value}"]
+on = "yes|1"
+off = "no|0"
+default = false
+auth = true
+advanced = true

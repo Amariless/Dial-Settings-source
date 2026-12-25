@@ -1,0 +1,123 @@
+["kde.kwin".settings]
+"Windows.FocusPolicy" = { t = "Cómo se elige la ventana activa", advanced = false, order = -50, labels = { ClickToFocus = "Haciendo clic", FocusFollowsMouse = "Pasando el ratón", FocusUnderMouse = "La que está bajo el ratón", FocusStrictlyUnderMouse = "Solo la que está bajo el ratón" } }
+"Windows.DelayFocusInterval" = { t = "Espera antes de activar", d = "Solo cuando el foco sigue al ratón.", unit = "ms", min = 0, max = 3000, step = 50, order = -49, advanced = false }
+"Windows.NextFocusPrefersMouse" = { t = "Al cerrar una ventana, activar la que está bajo el ratón", order = -48 }
+"Windows.AutoRaise" = { t = "Traer al frente la ventana activa", order = -47, advanced = false }
+"Windows.AutoRaiseInterval" = { t = "Espera antes de traerla", unit = "ms", min = 0, max = 3000, step = 50, order = -46, depends = "Windows.AutoRaise", advanced = false }
+"Windows.ClickRaise" = { t = "Traer al frente al hacer clic", order = -45, advanced = false }
+"Windows.SeparateScreenFocus" = { t = "Foco independiente en cada monitor", order = -44, advanced = false }
+"Windows.FocusStealingPreventionLevel" = { t = "Evitar que otras ventanas roben el foco", order = -43, advanced = false, labels = { 0 = "Nunca", 1 = "Un poco", 2 = "Normal", 3 = "Mucho", 4 = "Siempre" } }
+"Windows.ActivationDesktopPolicy" = { t = "Al activar una ventana de otro escritorio", order = -42, advanced = false, labels = { SwitchToOtherDesktop = "Ir a ese escritorio", BringToCurrentDesktop = "Traer la ventana aquí", DoNothing = "No hacer nada" } }
+
+"Windows.Placement" = { p = "Colocación", t = "Dónde aparecen las ventanas nuevas", default = "Centered", advanced = false, labels = { Centered = "En el centro", Smart = "Donde haya hueco", ZeroCornered = "En la esquina superior izquierda", UnderMouse = "Bajo el ratón", Maximizing = "Maximizadas", OnMainWindow = "Sobre su ventana principal", Random = "Al azar", NoPlacement = "Donde diga el programa" } }
+"Windows.BorderSnapZone" = { p = "Colocación", s = "Imán al mover", t = "Con el borde de la pantalla", unit = "px", min = 0, max = 100, advanced = false }
+"Windows.WindowSnapZone" = { p = "Colocación", s = "Imán al mover", t = "Con otras ventanas", unit = "px", min = 0, max = 100, advanced = false }
+"Windows.CenterSnapZone" = { p = "Colocación", s = "Imán al mover", t = "Con el centro de la pantalla", unit = "px", min = 0, max = 100, advanced = false }
+"Windows.SnapOnlyWhenOverlapping" = { p = "Colocación", s = "Imán al mover", t = "Solo cuando se superponen" }
+"Windows.BorderlessMaximizedWindows" = { p = "Colocación", t = "Quitar el marco a las maximizadas" }
+"Windows.InteractiveWindowMoveEnabled" = { p = "Colocación", t = "Permitir mover ventanas arrastrándolas" }
+"Windows.PictureInPictureHomeCorner" = { p = "Colocación", s = "Video flotante", t = "Esquina", labels = { TopLeftCorner = "Arriba a la izquierda", TopRightCorner = "Arriba a la derecha", BottomLeftCorner = "Abajo a la izquierda", BottomRightCorner = "Abajo a la derecha" }, advanced = false }
+"Windows.PictureInPictureMargin" = { p = "Colocación", s = "Video flotante", t = "Distancia al borde", unit = "px", min = 0, max = 200, advanced = false }
+"Windows.CondensedTitle" = { hidden = true }
+"Windows.InactiveTabsSkipTaskbar" = { hidden = true }
+"Windows.AutogroupSimilarWindows" = { hidden = true }
+"Windows.AutogroupInForeground" = { hidden = true }
+"Windows.KillPingTimeout" = { t = "Espera antes de ofrecer cerrar un programa colgado", unit = "ms", min = 1000, max = 60000, step = 500 }
+"Windows.OverlayVirtualKeyboardOnWindows" = { topic = "input", p = "Teclado en pantalla", t = "Teclado en pantalla encima de las ventanas" }
+"Windows.RollOverDesktops" = { topic = "desktops", p = "Escritorios virtuales", t = "Volver al primero después del último", advanced = false }
+"Windows.PerOutputVirtualDesktops" = { topic = "desktops", p = "Escritorios virtuales", t = "Cambiar de escritorio por separado en cada monitor", advanced = false }
+
+"Windows.TitlebarDoubleClickCommand" = { p = "Barra de título", t = "Doble clic", advanced = false, labels = { Maximize = "Maximizar", "Maximize (vertical only)" = "Maximizar en vertical", "Maximize (horizontal only)" = "Maximizar en horizontal", Minimize = "Minimizar", Lower = "Enviar atrás", Close = "Cerrar", OnAllDesktops = "En todos los escritorios", Nothing = "Nada" } }
+"MouseBindings.CommandTitlebarWheel" = { p = "Barra de título", t = "Rueda del ratón", advanced = false, labels = { "Raise/Lower" = "Traer al frente o enviar atrás", "Maximize/Restore" = "Maximizar o restaurar", "Above/Below" = "Mantener encima o debajo", "Previous/Next Desktop" = "Cambiar de escritorio", "Change Opacity" = "Cambiar la opacidad", Nothing = "Nada" } }
+"MouseBindings.CommandActiveTitlebar1" = { p = "Barra de título", s = "En la ventana activa", t = "Clic izquierdo", advanced = false, labels = { Raise = "Traer al frente", Lower = "Enviar atrás", "Toggle raise and lower" = "Alternar frente y atrás", Minimize = "Minimizar", Close = "Cerrar", "Operations menu" = "Menú de la ventana", Nothing = "Nada" } }
+"MouseBindings.CommandActiveTitlebar2" = { p = "Barra de título", s = "En la ventana activa", t = "Clic central", advanced = false, labels = { Raise = "Traer al frente", Lower = "Enviar atrás", "Toggle raise and lower" = "Alternar frente y atrás", Minimize = "Minimizar", Close = "Cerrar", "Operations menu" = "Menú de la ventana", Nothing = "Nada" } }
+"MouseBindings.CommandActiveTitlebar3" = { p = "Barra de título", s = "En la ventana activa", t = "Clic derecho", advanced = false, labels = { Raise = "Traer al frente", Lower = "Enviar atrás", "Toggle raise and lower" = "Alternar frente y atrás", Minimize = "Minimizar", Close = "Cerrar", "Operations menu" = "Menú de la ventana", Nothing = "Nada" } }
+"MouseBindings.CommandInactiveTitlebar1" = { p = "Barra de título", s = "En ventanas inactivas", t = "Clic izquierdo", labels = { "Activate and raise" = "Activar y traer al frente", "Activate and lower" = "Activar y enviar atrás", Activate = "Activar", Raise = "Traer al frente", Lower = "Enviar atrás", "Toggle raise and lower" = "Alternar frente y atrás", Minimize = "Minimizar", Close = "Cerrar", "Operations menu" = "Menú de la ventana", Nothing = "Nada" } }
+"MouseBindings.CommandInactiveTitlebar2" = { p = "Barra de título", s = "En ventanas inactivas", t = "Clic central", labels = { "Activate and raise" = "Activar y traer al frente", "Activate and lower" = "Activar y enviar atrás", Activate = "Activar", Raise = "Traer al frente", Lower = "Enviar atrás", "Toggle raise and lower" = "Alternar frente y atrás", Minimize = "Minimizar", Close = "Cerrar", "Operations menu" = "Menú de la ventana", Nothing = "Nada" } }
+"MouseBindings.CommandInactiveTitlebar3" = { p = "Barra de título", s = "En ventanas inactivas", t = "Clic derecho", labels = { "Activate and raise" = "Activar y traer al frente", "Activate and lower" = "Activar y enviar atrás", Activate = "Activar", Raise = "Traer al frente", Lower = "Enviar atrás", "Toggle raise and lower" = "Alternar frente y atrás", Minimize = "Minimizar", Close = "Cerrar", "Operations menu" = "Menú de la ventana", Nothing = "Nada" } }
+"Windows.MaximizeButtonLeftClickCommand" = { p = "Barra de título", s = "Botón de maximizar", t = "Clic izquierdo", labels = { Maximize = "Maximizar", "Maximize (vertical only)" = "Solo en vertical", "Maximize (horizontal only)" = "Solo en horizontal" } }
+"Windows.MaximizeButtonMiddleClickCommand" = { p = "Barra de título", s = "Botón de maximizar", t = "Clic central", labels = { Maximize = "Maximizar", "Maximize (vertical only)" = "Solo en vertical", "Maximize (horizontal only)" = "Solo en horizontal" } }
+"Windows.MaximizeButtonRightClickCommand" = { p = "Barra de título", s = "Botón de maximizar", t = "Clic derecho", labels = { Maximize = "Maximizar", "Maximize (vertical only)" = "Solo en vertical", "Maximize (horizontal only)" = "Solo en horizontal" } }
+"MouseBindings.DoubleClickBorderToMaximize" = { p = "Barra de título", t = "Doble clic en el borde para maximizar" }
+
+"MouseBindings.CommandAllKey" = { p = "Acciones del ratón", s = "Con la tecla especial", t = "Tecla especial", d = "Se mantiene pulsada para mover o cambiar el tamaño desde cualquier punto de la ventana.", advanced = false, labels = { Meta = "Meta", Alt = "Alt" } }
+"MouseBindings.CommandAll1" = { p = "Acciones del ratón", s = "Con la tecla especial", t = "Clic izquierdo", advanced = false, labels = { "Activate, raise and move" = "Activar, traer al frente y mover", Move = "Mover", Resize = "Cambiar el tamaño", "Activate, raise and resize" = "Activar y cambiar el tamaño", "Toggle raise and lower" = "Alternar frente y atrás", Raise = "Traer al frente", Lower = "Enviar atrás", Minimize = "Minimizar", "Decrease opacity" = "Más transparente", "Increase opacity" = "Menos transparente", Close = "Cerrar", "Operations menu" = "Menú de la ventana", Nothing = "Nada" } }
+"MouseBindings.CommandAll2" = { p = "Acciones del ratón", s = "Con la tecla especial", t = "Clic central", advanced = false, labels = { "Activate, raise and move" = "Activar, traer al frente y mover", Move = "Mover", Resize = "Cambiar el tamaño", "Activate, raise and resize" = "Activar y cambiar el tamaño", "Toggle raise and lower" = "Alternar frente y atrás", Raise = "Traer al frente", Lower = "Enviar atrás", Minimize = "Minimizar", "Decrease opacity" = "Más transparente", "Increase opacity" = "Menos transparente", Close = "Cerrar", "Operations menu" = "Menú de la ventana", Nothing = "Nada" } }
+"MouseBindings.CommandAll3" = { p = "Acciones del ratón", s = "Con la tecla especial", t = "Clic derecho", advanced = false, labels = { "Activate, raise and move" = "Activar, traer al frente y mover", Move = "Mover", Resize = "Cambiar el tamaño", "Activate, raise and resize" = "Activar y cambiar el tamaño", "Toggle raise and lower" = "Alternar frente y atrás", Raise = "Traer al frente", Lower = "Enviar atrás", Minimize = "Minimizar", "Decrease opacity" = "Más transparente", "Increase opacity" = "Menos transparente", Close = "Cerrar", "Operations menu" = "Menú de la ventana", Nothing = "Nada" } }
+"MouseBindings.CommandAllWheel" = { p = "Acciones del ratón", s = "Con la tecla especial", t = "Rueda", advanced = false, labels = { "Raise/Lower" = "Traer al frente o enviar atrás", "Maximize/Restore" = "Maximizar o restaurar", "Above/Below" = "Mantener encima o debajo", "Previous/Next Desktop" = "Cambiar de escritorio", "Change Opacity" = "Cambiar la opacidad", Nothing = "Nada" } }
+"MouseBindings.CommandWindow1" = { p = "Acciones del ratón", s = "Dentro de ventanas inactivas", t = "Clic izquierdo", labels = { "Activate, pass click and raise on release" = "Activar y traer al frente al soltar", "Activate, raise and pass click" = "Activar, traer al frente y hacer clic", "Activate and pass click" = "Activar y hacer clic", Activate = "Solo activar", "Activate and raise" = "Activar y traer al frente" } }
+"MouseBindings.CommandWindow2" = { p = "Acciones del ratón", s = "Dentro de ventanas inactivas", t = "Clic central", labels = { "Activate, pass click and raise on release" = "Activar y traer al frente al soltar", "Activate, raise and pass click" = "Activar, traer al frente y hacer clic", "Activate and pass click" = "Activar y hacer clic", Activate = "Solo activar", "Activate and raise" = "Activar y traer al frente" } }
+"MouseBindings.CommandWindow3" = { p = "Acciones del ratón", s = "Dentro de ventanas inactivas", t = "Clic derecho", labels = { "Activate, pass click and raise on release" = "Activar y traer al frente al soltar", "Activate, raise and pass click" = "Activar, traer al frente y hacer clic", "Activate and pass click" = "Activar y hacer clic", Activate = "Solo activar", "Activate and raise" = "Activar y traer al frente" } }
+"MouseBindings.CommandWindowWheel" = { p = "Acciones del ratón", s = "Dentro de ventanas inactivas", t = "Rueda", labels = { Scroll = "Desplazar", "Activate and scroll" = "Activar y desplazar", "Activate, raise and scroll" = "Activar, traer al frente y desplazar" } }
+
+"ElectricBorders.TopLeft" = { p = "Bordes de la pantalla", s = "Al llevar el ratón a…", t = "Esquina superior izquierda", advanced = false, labels = { None = "Nada", ShowDesktop = "Mostrar el escritorio", LockScreen = "Bloquear la pantalla", KRunner = "Abrir KRunner", ActivityManager = "Actividades", ApplicationLauncher = "Lanzador de aplicaciones" } }
+"ElectricBorders.Top" = { p = "Bordes de la pantalla", s = "Al llevar el ratón a…", t = "Arriba", advanced = false, labels = { None = "Nada", ShowDesktop = "Mostrar el escritorio", LockScreen = "Bloquear la pantalla", KRunner = "Abrir KRunner", ActivityManager = "Actividades", ApplicationLauncher = "Lanzador de aplicaciones" } }
+"ElectricBorders.TopRight" = { p = "Bordes de la pantalla", s = "Al llevar el ratón a…", t = "Esquina superior derecha", advanced = false, labels = { None = "Nada", ShowDesktop = "Mostrar el escritorio", LockScreen = "Bloquear la pantalla", KRunner = "Abrir KRunner", ActivityManager = "Actividades", ApplicationLauncher = "Lanzador de aplicaciones" } }
+"ElectricBorders.Right" = { p = "Bordes de la pantalla", s = "Al llevar el ratón a…", t = "Derecha", advanced = false, labels = { None = "Nada", ShowDesktop = "Mostrar el escritorio", LockScreen = "Bloquear la pantalla", KRunner = "Abrir KRunner", ActivityManager = "Actividades", ApplicationLauncher = "Lanzador de aplicaciones" } }
+"ElectricBorders.BottomRight" = { p = "Bordes de la pantalla", s = "Al llevar el ratón a…", t = "Esquina inferior derecha", advanced = false, labels = { None = "Nada", ShowDesktop = "Mostrar el escritorio", LockScreen = "Bloquear la pantalla", KRunner = "Abrir KRunner", ActivityManager = "Actividades", ApplicationLauncher = "Lanzador de aplicaciones" } }
+"ElectricBorders.Bottom" = { p = "Bordes de la pantalla", s = "Al llevar el ratón a…", t = "Abajo", advanced = false, labels = { None = "Nada", ShowDesktop = "Mostrar el escritorio", LockScreen = "Bloquear la pantalla", KRunner = "Abrir KRunner", ActivityManager = "Actividades", ApplicationLauncher = "Lanzador de aplicaciones" } }
+"ElectricBorders.BottomLeft" = { p = "Bordes de la pantalla", s = "Al llevar el ratón a…", t = "Esquina inferior izquierda", advanced = false, labels = { None = "Nada", ShowDesktop = "Mostrar el escritorio", LockScreen = "Bloquear la pantalla", KRunner = "Abrir KRunner", ActivityManager = "Actividades", ApplicationLauncher = "Lanzador de aplicaciones" } }
+"ElectricBorders.Left" = { p = "Bordes de la pantalla", s = "Al llevar el ratón a…", t = "Izquierda", advanced = false, labels = { None = "Nada", ShowDesktop = "Mostrar el escritorio", LockScreen = "Bloquear la pantalla", KRunner = "Abrir KRunner", ActivityManager = "Actividades", ApplicationLauncher = "Lanzador de aplicaciones" } }
+"Windows.ElectricBorders" = { p = "Bordes de la pantalla", s = "Comportamiento", t = "Cambiar de escritorio en el borde", advanced = false, labels = { 0 = "No", 1 = "Solo al mover ventanas", 2 = "Siempre" } }
+"Windows.ElectricBorderMaximize" = { p = "Bordes de la pantalla", s = "Comportamiento", t = "Maximizar al arrastrar arriba", advanced = false }
+"Windows.ElectricBorderTiling" = { p = "Bordes de la pantalla", s = "Comportamiento", t = "Media pantalla al arrastrar a un lado", advanced = false }
+"Windows.ElectricBorderCornerRatio" = { p = "Bordes de la pantalla", s = "Comportamiento", t = "Zona que ocupa cada cuarto de pantalla", min = 0, max = 0.5, step = 0.05 }
+"Windows.ElectricBorderDelay" = { p = "Bordes de la pantalla", s = "Comportamiento", t = "Espera antes de activar", unit = "ms", min = 0, max = 1000, step = 25, advanced = false }
+"Windows.ElectricBorderCooldown" = { p = "Bordes de la pantalla", s = "Comportamiento", t = "Espera antes de volver a activar", unit = "ms", min = 0, max = 2000, step = 50 }
+"Windows.ElectricBorderPushbackPixels" = { p = "Bordes de la pantalla", s = "Comportamiento", t = "Rebote del puntero", unit = "px", min = 0, max = 50 }
+"Windows.ElectricBorderAllScreenCorner" = { p = "Bordes de la pantalla", s = "Comportamiento", t = "Esquinas activas en cada monitor" }
+"ScreenEdges.RemainActiveOnFullscreen" = { p = "Bordes de la pantalla", s = "Comportamiento", t = "Seguir activos con un programa a pantalla completa", advanced = false }
+"ScreenEdges.TouchTarget" = { p = "Bordes de la pantalla", s = "Comportamiento", t = "Ancho de la zona táctil", unit = "px", min = 1, max = 50 }
+"EdgeBarrier.EdgeBarrier" = { p = "Bordes de la pantalla", s = "Entre monitores", t = "Resistencia al pasar de un monitor a otro", unit = "px", min = 0, max = 1000, step = 10, advanced = false }
+"EdgeBarrier.CornerBarrier" = { p = "Bordes de la pantalla", s = "Entre monitores", t = "Impedir el paso por las esquinas", advanced = false }
+
+"TabBox.ShowTabBox" = { p = "Cambio con Alt+Tab", t = "Mostrar la lista de ventanas", advanced = false, order = 600 }
+"TabBox.LayoutName" = { p = "Cambio con Alt+Tab", t = "Aspecto de la lista", options_from = "window-switchers", depends = "TabBox.ShowTabBox", advanced = false, order = 601 }
+"TabBox.HighlightWindows" = { p = "Cambio con Alt+Tab", t = "Destacar la ventana elegida", advanced = false, order = 602 }
+"TabBox.DelayTime" = { p = "Cambio con Alt+Tab", t = "Espera antes de mostrar la lista", unit = "ms", min = 0, max = 1000, step = 10, order = 603 }
+"TabBox.SwitchingMode" = { p = "Cambio con Alt+Tab", t = "Orden de las ventanas", advanced = false, labels = { 0 = "Última usada", 1 = "Orden de apilado" }, order = 604 }
+"TabBox.ShowOutline" = { hidden = true }
+"TabBox.DesktopMode" = { p = "Cambio con Alt+Tab", s = "Qué ventanas incluir", t = "Escritorios", advanced = false, labels = { 0 = "De todos", 1 = "Del actual", 2 = "De los demás" } }
+"TabBox.ActivitiesMode" = { p = "Cambio con Alt+Tab", s = "Qué ventanas incluir", t = "Actividades", labels = { 0 = "De todas", 1 = "De la actual", 2 = "De las demás" } }
+"TabBox.ApplicationsMode" = { p = "Cambio con Alt+Tab", s = "Qué ventanas incluir", t = "Aplicaciones", advanced = false, labels = { 0 = "Todas las ventanas", 1 = "Una por aplicación", 2 = "Solo la aplicación actual" } }
+"TabBox.MinimizedMode" = { p = "Cambio con Alt+Tab", s = "Qué ventanas incluir", t = "Minimizadas", advanced = false, labels = { 0 = "Incluirlas", 1 = "Excluirlas", 2 = "Solo minimizadas" } }
+"TabBox.ShowDesktopMode" = { p = "Cambio con Alt+Tab", s = "Qué ventanas incluir", t = "Añadir «Mostrar el escritorio»", type = "bool", on = "1", off = "0", default = false, advanced = false }
+"TabBox.MultiScreenMode" = { p = "Cambio con Alt+Tab", s = "Qué ventanas incluir", t = "Monitores", advanced = false, labels = { 0 = "Todos", 1 = "El actual", 2 = "Los demás" } }
+
+"Compositing.Backend" = { hidden = true }
+"Compositing.Enabled" = { hidden = true }
+"Compositing.LastFailureTimestamp" = { hidden = true }
+"Compositing.AllowTearing" = { topic = "display", p = "Composición", t = "Permitir desgarro en juegos a pantalla completa", d = "Reduce la latencia a cambio de que la imagen pueda cortarse.", advanced = false }
+"KDE.AnimationDurationFactor" = { hidden = true }
+"Wayland.InputMethod" = { topic = "input", p = "Teclado en pantalla", t = "Teclado en pantalla", d = "Archivo .desktop del teclado que se usa.", advanced = true }
+"Wayland.DoubleTapWakeup" = { topic = "input", p = "Clics y arrastre", t = "Encender la pantalla con dos toques", d = "Solo en pantallas táctiles." }
+"Wayland.EnablePrimarySelection" = { topic = "input", p = "Clics y arrastre", t = "Pegar lo seleccionado con el clic central", advanced = false }
+"Xwayland.XwaylandCrashPolicy" = { p = "Aplicaciones X11", t = "Si Xwayland se cae", labels = { Stop = "Dejarlo cerrado", Restart = "Reiniciarlo" } }
+"Xwayland.XwaylandMaxCrashCount" = { p = "Aplicaciones X11", t = "Reinicios permitidos", min = 0, max = 20 }
+"Xwayland.XwaylandEavesdrops" = { p = "Aplicaciones X11", t = "Qué teclas pueden leer sin tener el foco", d = "Los atajos globales de programas X11 necesitan al menos las combinaciones. Más permisos significan menos privacidad.", advanced = false, labels = { None = "Ninguna", Modifiers = "Solo modificadores", Combinations = "Combinaciones con modificadores", All = "Todas" } }
+"Xwayland.XwaylandEavesdropsMouse" = { p = "Aplicaciones X11", t = "También los botones del ratón", advanced = false }
+"Xwayland.XwaylandEisNoPrompt" = { p = "Aplicaciones X11", t = "Dejarlas controlar el ratón y el teclado sin preguntar", d = "Cualquier programa X11 podría manejar el equipo.", advanced = true }
+"Xwayland.XwaylandEisNoPromptApps" = { p = "Aplicaciones X11", t = "Aplicaciones que no preguntan", d = "Pueden controlar el ratón y el teclado sin pedir permiso.", type = "list" }
+
+["kwin.scripts".settings]
+"alt-f4-desktop.enabled" = { t = "Alt+F4 en el escritorio", d = "Con el escritorio vacío, Alt+F4 abre la pantalla de apagado." }
+"ultrawidewindows.enabled" = { t = "Ventanas para monitor ultrapanorámico" }
+"videowall.enabled" = { t = "Video en varios monitores" }
+"videowall.ApplyTo" = { t = "Aplicar solo a la lista" }
+"videowall.Whitelist" = { t = "Programas permitidos", type = "list" }
+"videowall.Ignore" = { t = "Excluir programas" }
+"videowall.Blacklist" = { t = "Programas excluidos", type = "list" }
+
+["kde.virtualdesktops".settings]
+"Windows.RollOverDesktops" = { hidden = true }
+"Windows.PerOutputVirtualDesktops" = { hidden = true }
+"Plugins.desktopchangeosdEnabled" = { t = "Mostrar el nombre al cambiar de escritorio", s = "Aviso al cambiar" }
+"Script-desktopchangeosd.PopupHideDelay" = { t = "Tiempo en pantalla", s = "Aviso al cambiar", unit = "ms", min = 100, max = 5000, step = 100, depends = "Plugins.desktopchangeosdEnabled" }
+"Script-desktopchangeosd.TextOnly" = { t = "Mostrar solo el nombre, sin el mapa", s = "Aviso al cambiar", depends = "Plugins.desktopchangeosdEnabled" }
+
+["kde.kactivitymanagerd_plugins".settings]
+"Plugin-org.kde.ActivityManager.Resources.Scoring.keep-history-for" = { t = "Meses que se guarda el historial", d = "0 lo guarda siempre.", unit = "meses", min = 0, max = 60 }
+"Plugin-org.kde.ActivityManager.Resources.Scoring.what-to-remember" = { t = "Qué se recuerda", d = "Alimenta los documentos recientes y las aplicaciones más usadas.", labels = { 0 = "Todo", 1 = "Solo ciertas aplicaciones", 2 = "Nada" }, type = "int" }
+"Plugin-org.kde.ActivityManager.Resources.Scoring.blocked-by-default" = { t = "No recordar aplicaciones nuevas" }
+"Plugin-org.kde.ActivityManager.Resources.Scoring.allowed-applications" = { t = "Aplicaciones que se recuerdan" }
+"Plugin-org.kde.ActivityManager.Resources.Scoring.blocked-applications" = { t = "Aplicaciones que no se recuerdan" }

@@ -1,0 +1,80 @@
+[app]
+id = "pacman"
+name = "Pacman"
+category = "commands"
+icon = "package-x-generic"
+topic = "system"
+page = "Paquetes"
+requires = { commands = ["pacman", "pkexec"], files = ["/etc/pacman.conf"] }
+
+[[source]]
+id = "file"
+format = "ini"
+path = "/etc/pacman.conf"
+root = true
+
+[[setting]]
+id = "ParallelDownloads"
+title = "Descargas a la vez"
+type = "int"
+group = "options"
+key = "ParallelDownloads"
+min = 1
+max = 50
+default = 1
+
+[[setting]]
+id = "Color"
+title = "Salida con colores"
+type = "bool"
+group = "options"
+key = "Color"
+on = ""
+default = false
+
+[[setting]]
+id = "ILoveCandy"
+title = "Barra de progreso de Pac-Man"
+type = "bool"
+group = "options"
+key = "ILoveCandy"
+on = ""
+default = false
+
+[[setting]]
+id = "VerbosePkgLists"
+title = "Mostrar versiones y tamaños al actualizar"
+type = "bool"
+group = "options"
+key = "VerbosePkgLists"
+on = ""
+default = false
+
+[[setting]]
+id = "CheckSpace"
+title = "Comprobar el espacio antes de instalar"
+type = "bool"
+group = "options"
+key = "CheckSpace"
+on = ""
+default = false
+
+[[setting]]
+id = "DisableDownloadTimeout"
+title = "No cancelar descargas lentas"
+type = "bool"
+group = "options"
+key = "DisableDownloadTimeout"
+on = ""
+default = false
+advanced = true
+
+[[setting]]
+id = "IgnorePkg"
+title = "No actualizar estos paquetes"
+description = "Separados por espacios. Dejar paquetes atrás puede romper otros."
+type = "string"
+group = "options"
+key = "IgnorePkg"
+default = ""
+advanced = true
