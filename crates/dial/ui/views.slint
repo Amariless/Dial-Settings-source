@@ -1,0 +1,612 @@
+// Visual editors. Each one shows a setting (or a few that belong together)
+// the way it looks on the desktop. Rust decides what every gesture means.
+
+import { Theme, Icons } from "theme.slint";
+import { Row, Tile, Cell, Actions } from "model.slint";
+import { Icon, Label, FocusRing, Button } from "widgets/base.slint";
+import { Field } from "widgets/controls.slint";
+
+// ---- galleries ----
+
+component Mock inherits Rectangle {
+    in property <Tile> tile;
+    background: tile.window;
+    border-radius: Theme.radius;
+    clip: true;
+    Rectangle {
+        y: 0;
+        height: 20%;
+        background: tile.header;
+        Rectangle { x: parent.width - 14px; width: 7px; height: 7px; border-radius: 3.5px; background: tile.ink; opacity: 0.7; }
+        Rectangle { x: 10px; width: 34%; height: 4px; border-radius: 2px; background: tile.ink; opacity: 0.85; }
+    }
+    Rectangle {
+        x: 0; y: parent.height * 0.2;
+        width: 30%;
+        height: 80%;
+        for i in 3: Rectangle { x: 10px; y: 9px + i * 12px; width: parent.width - 20px; height: 4px; border-radius: 2px; background: tile.ink; opacity: 0.55; }
+    }
+    Rectangle {
+        x: parent.width * 0.3; y: parent.height * 0.2;
+        width: 70%;
+        height: 80%;
+        background: tile.view;
+        for i in 3: Rectangle {
+            property <bool> chosen: i == 1;
+            x: 6px; y: 5px + i * 14px;
+            width: parent.width - 12px;
+            height: 12px;
+            border-radius: 3px;
+            background: chosen ? tile.accent : transparent;
+            Rectangle { x: 6px; width: chosen ? 62% : i == 0 ? 78% : 48%; height: 4px; border-radius: 2px; background: chosen ? tile.view : tile.ink; opacity: 0.85; }
+        }
+    }
+}
+
+component Picture inherits Rectangle {
+    in property <Tile> tile;
+    in property <bool> enabled: true;
+    in property <length> art;
+    callback chosen;
+
+    accessible-role: radio-button;
+    accessible-label: tile.label;
+    accessible-checked: tile.current;
+    accessible-action-default => { root.chosen(); }
+
+    frame := Rectangle {
+        x: 0; y: 0;
+        height: art;
+        border-radius: Theme.control-radius + 2px;
+        background: Theme.text.with-alpha(0.05);
+        clip: true;
+        if tile.look == "scheme": Mock { tile: tile; }
+        if tile.look != "scheme" && tile.ready: Image {
+            width: tile.look == "strip" ? parent.width - 20px : parent.width;
+            height: tile.look == "strip" ? parent.height - 16px : parent.height;
+            source: tile.picture;
+            image-fit: tile.look == "strip" ? contain : cover;
+        }
+    }
+    // Over the picture, so a clear one keeps its edge.
+    Rectangle {
+        x: 0; y: 0;
+        height: art;
+        border-radius: frame.border-radius;
+        border-width: tile.current ? 2px : t.has-hover ? 2px : Theme.line-width;
+        border-color: tile.current ? Theme.accent : t.has-hover ? Theme.dim : Theme.line;
+        if tile.current: Rectangle {
+            x: parent.width - self.width - 6px;
+            y: 6px;
+            width: Theme.size * 1.5;
+            height: self.width;
+            border-radius: self.width / 2;
+            background: Theme.accent;
+            Icon { source: Icons.check; tint: Theme.on-accent; side: parent.width - 5px; }
+        }
+    }
+    Text {
+        x: 2px;
+        y: art + 5px;
+        width: parent.width - 4px;
+        text: tile.label;
+        color: tile.current ? Theme.text : Theme.dim;
+        font-size: Theme.small;
+        font-weight: tile.current ? 600 : 400;
+        overflow: elide;
+    }
+    t := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { root.chosen(); }
+    }
+    fs := FocusScope {
+        height: art;
+        y: 0;
+        enabled: root.enabled;
+        focus-on-click: false;
+        key-pressed(e) => {
+            if (e.text == " " || e.text == Key.Return) {
+                root.chosen();
+                return accept;
+            }
+            reject
+        }
+        FocusRing { shown: fs.has-focus; radius: frame.border-radius; }
+    }
+}
+
+export component Gallery inherits VerticalLayout {
+    in property <Row> data;
+    in property <int> index;
+    in property <length> room;
+    property <length> gap: 12px;
+    property <int> columns: max(2, floor((room + gap) / (Theme.size * 11.5 + gap)));
+    property <length> cell: (room - gap * (columns - 1)) / columns;
+    property <length> art: round(cell * 0.58 / 1px) * 1px;
+    property <length> line: art + Theme.small * 1.5 + 18px;
+    // Rust hands more than fit in two lines; only whole lines are shown.
+    property <int> lines: data.expanded ? ceil(data.tiles.length / columns) : min(2, ceil(data.tiles.length / columns));
+    spacing: 6px;
+
+    Rectangle {
+        height: line * lines - 8px;
+        for tile[i] in data.tiles: Picture {
+            visible: i < lines * columns;
+            x: mod(i, columns) * (cell + gap);
+            y: floor(i / columns) * line;
+            width: cell;
+            height: line - 8px;
+            art: root.art;
+            tile: tile;
+            chosen => { Actions.act(root.index, "pick", tile.index, 0); }
+        }
+    }
+    HorizontalLayout {
+        alignment: start;
+        spacing: 6px;
+        if data.more > 0 || data.tiles.length > lines * columns: Button {
+            quiet: true;
+            icon: Icons.down;
+            label: @tr("Ver los {}", data.tiles.length + data.more);
+            clicked => { Actions.act(root.index, "more", 0, 0); }
+        }
+        if data.expanded: Button {
+            quiet: true;
+            icon: Icons.up;
+            label: @tr("Ver menos");
+            clicked => { Actions.act(root.index, "less", 0, 0); }
+        }
+        if data.kind == "path": Button {
+            quiet: true;
+            icon: Icons.folder;
+            label: @tr("Elegir archivo");
+            clicked => { Actions.browse(root.index); }
+        }
+    }
+}
+
+export component Swatches inherits HorizontalLayout {
+    in property <Row> data;
+    in property <int> index;
+    alignment: start;
+    spacing: 8px;
+    for c in data.cells: Rectangle {
+        width: Theme.control;
+        height: Theme.control;
+        accessible-role: radio-button;
+        accessible-label: c.label;
+        accessible-checked: c.on;
+        accessible-action-default => { Actions.act(root.index, "pick", c.index, 0); }
+        Rectangle {
+            width: parent.width - 6px;
+            height: self.width;
+            border-radius: self.width / 2;
+            background: c.tint;
+            border-width: c.kind == "own" ? 1.5px : 0px;
+            border-color: Theme.dim;
+            if c.kind == "own": Icon { source: Icons.edit; tint: c.on ? Theme.on-accent : Theme.dim; side: parent.width * 0.55; }
+        }
+        Rectangle {
+            border-radius: self.width / 2;
+            border-width: c.on ? 2px : 0px;
+            border-color: Theme.text;
+        }
+        t := TouchArea {
+            mouse-cursor: pointer;
+            clicked => { Actions.act(root.index, "pick", c.index, 0); }
+        }
+        fs := FocusScope {
+            focus-on-click: false;
+            key-pressed(e) => {
+                if (e.text == " " || e.text == Key.Return) {
+                    Actions.act(root.index, "pick", c.index, 0);
+                    return accept;
+                }
+                reject
+            }
+            FocusRing { shown: fs.has-focus; radius: Theme.control / 2; }
+        }
+    }
+}
+
+// ---- title bar ----
+
+export global Buttons {
+    pure public function icon(k: string) -> image {
+        return k == "X" ? Icons.close : k == "A" ? Icons.maximize : k == "I" ? Icons.minus
+            : k == "S" ? Icons.pin : k == "F" ? Icons.above : k == "B" ? Icons.below
+            : k == "H" ? Icons.help : k == "M" ? Icons.appmenu : k == "N" ? Icons.hamburger
+            : k == "E" ? Icons.eye-off : k == "L" ? Icons.shade : Icons.spacer;
+    }
+}
+
+export component TitlebarEditor inherits VerticalLayout {
+    in property <Row> data;
+    in property <int> index;
+    // Cells: detail is "l", "r" or "t" (not in use); x is the place in its group.
+    property <int> held: -1;
+    property <length> hx;
+    property <length> hy;
+    property <length> slot: Theme.control * 1.12;
+    property <int> lefts: data.wide;
+    property <int> rights: data.tall;
+    spacing: 10px;
+
+    function zone(x: length, y: length) -> int {
+        if (y > bar.height + 14px || y < -20px) {
+            return 200;
+        }
+        if (x < window.width / 2) {
+            return clamp(round((x - 6px) / slot - 0.5), 0, lefts);
+        }
+        return 100 + clamp(rights - round((window.width - 6px - x) / slot - 0.5), 0, rights);
+    }
+
+    window := Rectangle {
+        height: bar.height + 54px;
+        border-radius: Theme.radius;
+        border-width: Theme.line-width;
+        border-color: Theme.line;
+        background: Theme.bg;
+        bar := Rectangle {
+            x: 0; y: 0;
+            height: slot + 8px;
+            border-top-left-radius: Theme.radius;
+            border-top-right-radius: Theme.radius;
+            background: held >= 0 ? Theme.selected : Theme.raised;
+            animate background { duration: Theme.motion; }
+            Label {
+                x: data.index == 0 ? lefts * slot + 14px : data.index == 2 ? parent.width - rights * slot - self.width - 14px : (parent.width - self.width) / 2;
+                text: @tr("Título de la ventana");
+                font-weight: 600;
+            }
+        }
+        Text {
+            y: bar.height + (parent.height - bar.height - self.height) / 2;
+            text: held >= 0 ? @tr("Suéltalo aquí para quitarlo") : @tr("Arrastra los botones para ordenarlos. Un clic quita el botón.");
+            color: Theme.dim;
+            font-size: Theme.small;
+        }
+        for c[i] in data.cells: b := Rectangle {
+            property <length> home: c.detail == "l" ? 6px + c.x * slot : window.width - 6px - (rights - c.x) * slot;
+            visible: c.detail != "t";
+            x: held == i ? hx - self.width / 2 : home;
+            y: held == i ? hy - self.height / 2 : 4px;
+            z: held == i ? 2 : 1;
+            width: slot;
+            height: slot;
+            border-radius: Theme.control-radius;
+            background: held == i ? Theme.accent : t.has-hover ? Theme.pressed : transparent;
+            animate x { duration: held == i ? 0ms : Theme.motion; easing: ease-out; }
+            accessible-role: button;
+            accessible-label: c.label;
+            Icon { source: Buttons.icon(c.kind); tint: held == i ? Theme.on-accent : Theme.text; side: slot * 0.55; }
+            t := TouchArea {
+                enabled: c.detail != "t";
+                mouse-cursor: held == i ? grabbing : grab;
+                property <bool> moving;
+                moved => {
+                    if (abs(self.mouse-x - self.pressed-x) + abs(self.mouse-y - self.pressed-y) > 5px || self.moving) {
+                        self.moving = true;
+                        hx = b.x + self.mouse-x;
+                        hy = b.y + self.mouse-y;
+                        held = i;
+                    }
+                }
+                pointer-event(e) => {
+                    if (e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel) {
+                        if (self.moving) {
+                            held = -1;
+                            Actions.act(root.index, "move", i, zone(hx, hy));
+                        } else if (e.kind == PointerEventKind.up && e.button == PointerEventButton.left) {
+                            Actions.act(root.index, "move", i, 200);
+                        }
+                        self.moving = false;
+                    }
+                }
+            }
+            fs := FocusScope {
+                enabled: c.detail != "t";
+                focus-on-click: false;
+                key-pressed(e) => {
+                    if (e.text == Key.LeftArrow) { Actions.act(root.index, "nudge", i, -1); return accept; }
+                    if (e.text == Key.RightArrow) { Actions.act(root.index, "nudge", i, 1); return accept; }
+                    if (e.text == Key.Delete || e.text == Key.Backspace) { Actions.act(root.index, "move", i, 200); return accept; }
+                    reject
+                }
+                FocusRing { shown: fs.has-focus; }
+            }
+        }
+    }
+    property <length> chip: Theme.size * 14.5;
+    property <int> across: max(1, floor((window.width + 8px) / (chip + 8px)));
+    property <int> spare: data.cells.length - lefts - rights;
+    if spare > 0: Rectangle {
+        height: ceil(spare / across) * (Theme.control + 8px) - 8px;
+        for c[i] in data.cells: Rectangle {
+            property <int> n: i - lefts - rights;
+            visible: c.detail == "t";
+            x: mod(max(0, n), across) * (chip + 8px);
+            y: floor(max(0, n) / across) * (Theme.control + 8px);
+            width: chip;
+            height: Theme.control;
+            Button {
+                width: 100%;
+                height: 100%;
+                enabled: c.detail == "t";
+                icon: Buttons.icon(c.kind);
+                label: c.label;
+                clicked => { Actions.act(root.index, "add", i, 0); }
+            }
+        }
+    }
+}
+
+// ---- screen edges ----
+
+export component EdgesMap inherits VerticalLayout {
+    in property <Row> data;
+    in property <int> index;
+    alignment: start;
+    screen := Rectangle {
+        height: min(self.width * 0.46, 300px);
+        border-radius: Theme.radius;
+        border-width: 2px;
+        border-color: Theme.dim;
+        background: Theme.bg;
+        Text { text: @tr("Elige qué pasa al llevar el puntero a cada borde"); color: Theme.dim; font-size: Theme.small; width: 34%; wrap: word-wrap; horizontal-alignment: center; }
+        // x, y: -1, 0 or 1 from the middle.
+        for c[i] in data.cells: Rectangle {
+            property <length> w: min(screen.width * 0.31, label.preferred-width + 22px);
+            width: w;
+            height: Theme.control;
+            x: c.x < 0 ? 6px : c.x > 0 ? screen.width - self.width - 6px : (screen.width - self.width) / 2;
+            y: c.y < 0 ? 6px : c.y > 0 ? screen.height - self.height - 6px : (screen.height - self.height) / 2;
+            Rectangle {
+                border-radius: Theme.control-radius;
+                background: c.on ? Theme.accent : t.has-hover ? Theme.pressed : Theme.raised;
+            }
+            label := Label {
+                x: 11px;
+                width: parent.width - 22px;
+                text: c.on ? c.detail : "+";
+                color: c.on ? Theme.on-accent : Theme.dim;
+                font-size: Theme.small;
+                horizontal-alignment: center;
+                overflow: elide;
+            }
+            accessible-role: button;
+            accessible-label: c.label + ": " + c.detail;
+            accessible-action-default => { Actions.act(root.index, "open", i, 0); }
+            t := TouchArea { mouse-cursor: pointer; clicked => { Actions.act(root.index, "open", i, 0); } }
+            fs := FocusScope {
+                focus-on-click: false;
+                key-pressed(e) => {
+                    if (e.text == " " || e.text == Key.Return) { Actions.act(root.index, "open", i, 0); return accept; }
+                    reject
+                }
+                FocusRing { shown: fs.has-focus; }
+            }
+        }
+    }
+}
+
+// ---- screens ----
+
+export component ScreensMap inherits VerticalLayout {
+    in property <Row> data;
+    in property <int> index;
+    property <int> held: -1;
+    property <length> hx;
+    property <length> hy;
+    property <int> chosen: 0;
+    property <length> unit: min((area.width - 40px) / max(1, data.wide), (area.height - 40px) / max(1, data.tall));
+    spacing: 10px;
+
+    area := Rectangle {
+        height: min(300px, max(170px, self.width * 0.36));
+        border-radius: Theme.radius;
+        background: Theme.text.with-alpha(0.05);
+        clip: true;
+        property <length> left: (self.width - data.wide * unit) / 2;
+        property <length> top: (self.height - data.tall * unit) / 2;
+        for c[i] in data.cells: s := Rectangle {
+            visible: c.w > 0;
+            x: held == i ? hx : area.left + c.x * unit;
+            y: held == i ? hy : area.top + c.y * unit;
+            z: held == i ? 2 : 1;
+            width: max(30px, c.w * unit - 3px);
+            height: max(24px, c.h * unit - 3px);
+            border-radius: min(Theme.radius, 8px);
+            background: held == i ? Theme.accent : chosen == i ? Theme.selected : Theme.raised;
+            border-width: chosen == i ? 2px : 1px;
+            border-color: chosen == i ? Theme.accent : Theme.dim;
+            accessible-role: button;
+            accessible-label: c.label + " " + c.detail;
+            VerticalLayout {
+                alignment: center;
+                spacing: 2px;
+                HorizontalLayout {
+                    alignment: center;
+                    spacing: 5px;
+                    if c.kind == "main": Icon { source: Icons.star; tint: held == i ? Theme.on-accent : Theme.accent; }
+                    Label { text: c.label; font-weight: 600; color: held == i ? Theme.on-accent : Theme.text; }
+                }
+                if s.height > 60px: Text { text: c.detail; font-size: Theme.small; color: held == i ? Theme.on-accent : Theme.dim; horizontal-alignment: center; overflow: elide; }
+            }
+            TouchArea {
+                mouse-cursor: self.pressed ? grabbing : grab;
+                property <bool> moving;
+                moved => {
+                    if (abs(self.mouse-x - self.pressed-x) + abs(self.mouse-y - self.pressed-y) > 4px || self.moving) {
+                        self.moving = true;
+                        hx = s.x + self.mouse-x - self.pressed-x;
+                        hy = s.y + self.mouse-y - self.pressed-y;
+                        held = i;
+                    }
+                }
+                pointer-event(e) => {
+                    if (e.kind == PointerEventKind.down) {
+                        chosen = i;
+                    } else if (e.kind == PointerEventKind.up && self.moving) {
+                        self.moving = false;
+                        held = -1;
+                        Actions.act(root.index, "place-x", i, (hx - area.left) / unit);
+                        Actions.act(root.index, "place-y", i, (hy - area.top) / unit);
+                    }
+                }
+            }
+            fs := FocusScope {
+                focus-on-click: false;
+                changed has-focus => { if (self.has-focus) { chosen = i; } }
+                key-pressed(e) => {
+                    if (e.text == Key.LeftArrow) { Actions.act(root.index, "side", i, 0); return accept; }
+                    if (e.text == Key.RightArrow) { Actions.act(root.index, "side", i, 1); return accept; }
+                    if (e.text == Key.UpArrow) { Actions.act(root.index, "side", i, 2); return accept; }
+                    if (e.text == Key.DownArrow) { Actions.act(root.index, "side", i, 3); return accept; }
+                    reject
+                }
+                FocusRing { shown: fs.has-focus; }
+            }
+        }
+    }
+    HorizontalLayout {
+        spacing: 8px;
+        alignment: start;
+        if chosen < data.cells.length && data.cells[chosen].on && data.cells[chosen].kind != "main" && data.cells.length > 1: Button {
+            icon: Icons.star;
+            label: @tr("Hacer {} la principal", data.cells[chosen].label);
+            clicked => { Actions.act(root.index, "main", chosen, 0); }
+        }
+        for c[i] in data.cells: Rectangle {
+            visible: i != 0 || !c.on || data.cells.length > 1;
+            width: data.cells.length > 1 && (!c.on || i == chosen) ? toggle.preferred-width : 0px;
+            clip: true;
+            toggle := Button {
+                width: self.preferred-width;
+                quiet: c.on;
+                icon: Icons.power;
+                label: c.on ? @tr("Apagar {}", c.label) : @tr("Encender {}", c.label);
+                clicked => { Actions.act(root.index, "power", i, 0); }
+            }
+        }
+    }
+    if data.pending: HorizontalLayout {
+        spacing: 8px;
+        alignment: start;
+        Button { primary: true; label: @tr("Aplicar"); clicked => { Actions.act(root.index, "apply", 0, 0); } }
+        Button { label: @tr("Descartar"); clicked => { Actions.act(root.index, "discard", 0, 0); } }
+        VerticalLayout {
+            alignment: center;
+            Text { text: @tr("Si no lo confirmas, vuelve solo a como estaba."); color: Theme.dim; font-size: Theme.small; }
+        }
+    }
+}
+
+// ---- virtual desktops ----
+
+export component DesktopsEditor inherits VerticalLayout {
+    in property <Row> data;
+    in property <int> index;
+    // tall: how many lines they are spread over.
+    property <int> count: data.cells.length;
+    property <int> columns: max(1, ceil(count / max(1, data.tall)));
+    property <length> gap: 10px;
+    property <length> cell: clamp((root.width - gap * (columns - 1)) / columns, 64px, 190px);
+    property <length> art: round(cell * 0.5 / 1px) * 1px;
+    property <length> line: art + Theme.control + 14px;
+    spacing: 10px;
+
+    Rectangle {
+        height: ceil(count / columns) * line - 8px;
+        for c[i] in data.cells: Rectangle {
+            x: mod(i, columns) * (cell + gap);
+            y: floor(i / columns) * line;
+            width: cell;
+            height: line - 8px;
+            Rectangle {
+                x: 0; y: 0;
+                height: art;
+                border-radius: Theme.control-radius;
+                background: Theme.raised;
+                border-width: Theme.line-width;
+                border-color: Theme.line;
+                Label { text: i + 1; font-size: Theme.large; color: Theme.dim; font-weight: Theme.title-weight; }
+                over := TouchArea { }
+                if count > 1: Button {
+                    x: parent.width - self.width - 3px;
+                    y: 3px;
+                    width: Theme.control * 0.85;
+                    height: self.width;
+                    quiet: true;
+                    icon: Icons.close;
+                    hint: @tr("Quitar {}", c.label);
+                    clicked => { Actions.act(root.index, "remove", i, 0); }
+                }
+            }
+            Field {
+                y: art + 6px;
+                width: 100%;
+                value: c.label;
+                label: @tr("Nombre del escritorio {}", i + 1);
+                align: center;
+                accepted(t) => { Actions.act-text(root.index, "rename", i, t); }
+            }
+        }
+    }
+    HorizontalLayout {
+        alignment: start;
+        spacing: 8px;
+        if count < 20: Button { icon: Icons.plus; label: @tr("Añadir escritorio"); clicked => { Actions.act(root.index, "add", 0, 0); } }
+        if count > 1: HorizontalLayout {
+            spacing: 4px;
+            VerticalLayout { alignment: center; Label { text: @tr("Filas"); color: Theme.dim; } }
+            Button { quiet: true; icon: Icons.minus; hint: @tr("Menos filas"); enabled: data.tall > 1; clicked => { Actions.act(root.index, "rows", data.tall - 1, 0); } }
+            VerticalLayout { alignment: center; Label { text: data.tall; } }
+            Button { quiet: true; icon: Icons.plus; hint: @tr("Más filas"); enabled: data.tall < count; clicked => { Actions.act(root.index, "rows", data.tall + 1, 0); } }
+        }
+    }
+}
+
+// ---- keyboard layouts ----
+
+export component LayoutsEditor inherits VerticalLayout {
+    in property <Row> data;
+    in property <int> index;
+    spacing: 6px;
+    for c[i] in data.cells: Rectangle {
+        height: Theme.control * 1.35;
+        border-radius: Theme.control-radius;
+        background: Theme.text.with-alpha(0.05);
+        HorizontalLayout {
+            padding-left: 10px;
+            padding-right: 4px;
+            spacing: 10px;
+            VerticalLayout {
+                alignment: center;
+                Rectangle {
+                    height: Theme.control * 0.85;
+                    width: max(self.height * 1.35, tag.preferred-width + 12px);
+                    border-radius: 4px;
+                    background: i == 0 ? Theme.accent : Theme.raised;
+                    tag := Label { text: c.kind; color: i == 0 ? Theme.on-accent : Theme.text; font-weight: 600; font-size: Theme.small; }
+                }
+            }
+            Label { text: c.label; horizontal-stretch: 1; overflow: elide; min-width: 0px; }
+            if i == 0 && data.cells.length > 1: Label { text: @tr("La primera al entrar"); color: Theme.dim; font-size: Theme.small; }
+            VerticalLayout {
+                alignment: center;
+                HorizontalLayout {
+                    if i > 0: Button { quiet: true; icon: Icons.up; hint: @tr("Subir {}", c.label); clicked => { Actions.act(root.index, "up", i, 0); } }
+                    Button { quiet: true; icon: Icons.close; hint: @tr("Quitar {}", c.label); clicked => { Actions.act(root.index, "remove", i, 0); } }
+                }
+            }
+        }
+    }
+    if data.cells.length == 0: Label { text: @tr("Ahora se usa la distribución del sistema."); color: Theme.dim; }
+    HorizontalLayout {
+        alignment: start;
+        if data.cells.length < 4: Button { icon: Icons.plus; label: @tr("Añadir distribución"); clicked => { Actions.act(root.index, "open", 0, 0); } }
+    }
+}

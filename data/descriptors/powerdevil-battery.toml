@@ -1,0 +1,281 @@
+[app]
+id = "powerdevil-battery"
+name = "Suspensión con batería"
+category = "system"
+icon = "preferences-system-power-management"
+topic = "power"
+page = "Con batería"
+# The battery of a mouse or a headset doesn't count.
+requires = { commands = ["libexec:org_kde_powerdevil"], probe = [["sh", "-c", 'for b in /sys/class/power_supply/*; do [ "$(cat "$b/type" 2>/dev/null)" = Battery ] && [ "$(cat "$b/scope" 2>/dev/null)" != Device ] && exit 0; done; exit 1']] }
+
+[[source]]
+id = "rc"
+format = "kconfig"
+path = "$XDG_CONFIG_HOME/powerdevilrc"
+apply = [["@dbus", "org.kde.Solid.PowerManagement", "/org/kde/Solid/PowerManagement", "org.kde.Solid.PowerManagement.refreshStatus"]]
+
+[[setting]]
+id = "battery.dim"
+title = "Atenuar la pantalla"
+type = "bool"
+group = ["Battery", "Display"]
+key = "DimDisplayWhenIdle"
+default = true
+page = "Con batería"
+section = "Pantalla"
+advanced = true
+proof = "libpowerdevilcore.so"
+
+[[setting]]
+id = "battery.dim_after"
+title = "Atenuar tras"
+type = "int"
+group = ["Battery", "Display"]
+key = "DimDisplayIdleTimeoutSec"
+default = 120
+unit = "min"
+factor = 0.016666666666666666
+min = 0.5
+max = 240
+step = 1
+depends = "battery.dim"
+page = "Con batería"
+section = "Pantalla"
+advanced = true
+proof = "libpowerdevilcore.so"
+
+[[setting]]
+id = "battery.off"
+title = "Apagar la pantalla"
+type = "bool"
+group = ["Battery", "Display"]
+key = "TurnOffDisplayWhenIdle"
+default = true
+page = "Con batería"
+section = "Pantalla"
+advanced = true
+proof = "libpowerdevilcore.so"
+
+[[setting]]
+id = "battery.off_after"
+title = "Apagarla tras"
+type = "int"
+group = ["Battery", "Display"]
+key = "TurnOffDisplayIdleTimeoutSec"
+default = 300
+unit = "min"
+factor = 0.016666666666666666
+min = 0.5
+max = 240
+step = 1
+depends = "battery.off"
+page = "Con batería"
+section = "Pantalla"
+advanced = true
+proof = "libpowerdevilcore.so"
+
+[[setting]]
+id = "battery.off_locked"
+title = "Apagarla con la sesión bloqueada tras"
+type = "int"
+group = ["Battery", "Display"]
+key = "TurnOffDisplayIdleTimeoutWhenLockedSec"
+default = 60
+unit = "min"
+factor = 0.016666666666666666
+min = 0.5
+max = 240
+step = 1
+advanced = true
+page = "Con batería"
+section = "Pantalla"
+proof = "libpowerdevilcore.so"
+
+[[setting]]
+id = "battery.sleep"
+title = "Al no usar el equipo"
+type = "enum"
+group = ["Battery", "SuspendAndShutdown"]
+key = "AutoSuspendAction"
+default = 1
+options = [
+  { value = 0, label = "Nada" },
+  { value = 1, label = "Suspender" },
+  { value = 2, label = "Hibernar" },
+  { value = 8, label = "Apagar" },
+]
+page = "Con batería"
+section = "Suspensión"
+advanced = true
+proof = "libpowerdevilcore.so"
+
+[[setting]]
+id = "battery.sleep_after"
+title = "Después de"
+type = "int"
+group = ["Battery", "SuspendAndShutdown"]
+key = "AutoSuspendIdleTimeoutSec"
+default = 600
+unit = "min"
+factor = 0.016666666666666666
+min = 0.5
+max = 240
+step = 1
+page = "Con batería"
+section = "Suspensión"
+advanced = true
+proof = "libpowerdevilcore.so"
+
+[[setting]]
+id = "battery.button"
+title = "Botón de encendido"
+type = "enum"
+group = ["Battery", "SuspendAndShutdown"]
+key = "PowerButtonAction"
+default = 16
+options = [
+  { value = 0, label = "Nada" },
+  { value = 1, label = "Suspender" },
+  { value = 2, label = "Hibernar" },
+  { value = 8, label = "Apagar" },
+  { value = 16, label = "Preguntar qué hacer" },
+  { value = 32, label = "Bloquear la pantalla" },
+  { value = 64, label = "Apagar la pantalla" },
+]
+page = "Con batería"
+section = "Botones"
+advanced = true
+proof = "libpowerdevilcore.so"
+
+[[setting]]
+id = "low.dim"
+title = "Atenuar la pantalla"
+type = "bool"
+group = ["LowBattery", "Display"]
+key = "DimDisplayWhenIdle"
+default = true
+page = "Con poca batería"
+section = "Pantalla"
+advanced = true
+proof = "libpowerdevilcore.so"
+
+[[setting]]
+id = "low.dim_after"
+title = "Atenuar tras"
+type = "int"
+group = ["LowBattery", "Display"]
+key = "DimDisplayIdleTimeoutSec"
+default = 60
+unit = "min"
+factor = 0.016666666666666666
+min = 0.5
+max = 240
+step = 1
+depends = "low.dim"
+page = "Con poca batería"
+section = "Pantalla"
+advanced = true
+proof = "libpowerdevilcore.so"
+
+[[setting]]
+id = "low.off"
+title = "Apagar la pantalla"
+type = "bool"
+group = ["LowBattery", "Display"]
+key = "TurnOffDisplayWhenIdle"
+default = true
+page = "Con poca batería"
+section = "Pantalla"
+advanced = true
+proof = "libpowerdevilcore.so"
+
+[[setting]]
+id = "low.off_after"
+title = "Apagarla tras"
+type = "int"
+group = ["LowBattery", "Display"]
+key = "TurnOffDisplayIdleTimeoutSec"
+default = 120
+unit = "min"
+factor = 0.016666666666666666
+min = 0.5
+max = 240
+step = 1
+depends = "low.off"
+page = "Con poca batería"
+section = "Pantalla"
+advanced = true
+proof = "libpowerdevilcore.so"
+
+[[setting]]
+id = "low.off_locked"
+title = "Apagarla con la sesión bloqueada tras"
+type = "int"
+group = ["LowBattery", "Display"]
+key = "TurnOffDisplayIdleTimeoutWhenLockedSec"
+default = 60
+unit = "min"
+factor = 0.016666666666666666
+min = 0.5
+max = 240
+step = 1
+advanced = true
+page = "Con poca batería"
+section = "Pantalla"
+proof = "libpowerdevilcore.so"
+
+[[setting]]
+id = "low.sleep"
+title = "Al no usar el equipo"
+type = "enum"
+group = ["LowBattery", "SuspendAndShutdown"]
+key = "AutoSuspendAction"
+default = 1
+options = [
+  { value = 0, label = "Nada" },
+  { value = 1, label = "Suspender" },
+  { value = 2, label = "Hibernar" },
+  { value = 8, label = "Apagar" },
+]
+page = "Con poca batería"
+section = "Suspensión"
+advanced = true
+proof = "libpowerdevilcore.so"
+
+[[setting]]
+id = "low.sleep_after"
+title = "Después de"
+type = "int"
+group = ["LowBattery", "SuspendAndShutdown"]
+key = "AutoSuspendIdleTimeoutSec"
+default = 300
+unit = "min"
+factor = 0.016666666666666666
+min = 0.5
+max = 240
+step = 1
+page = "Con poca batería"
+section = "Suspensión"
+advanced = true
+proof = "libpowerdevilcore.so"
+
+[[setting]]
+id = "low.button"
+title = "Botón de encendido"
+type = "enum"
+group = ["LowBattery", "SuspendAndShutdown"]
+key = "PowerButtonAction"
+default = 16
+options = [
+  { value = 0, label = "Nada" },
+  { value = 1, label = "Suspender" },
+  { value = 2, label = "Hibernar" },
+  { value = 8, label = "Apagar" },
+  { value = 16, label = "Preguntar qué hacer" },
+  { value = 32, label = "Bloquear la pantalla" },
+  { value = 64, label = "Apagar la pantalla" },
+]
+page = "Con poca batería"
+section = "Botones"
+advanced = true
+proof = "libpowerdevilcore.so"

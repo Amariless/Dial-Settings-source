@@ -29,6 +29,7 @@ pub const BUILTIN: &[(&str, &str)] = &[
     ("timezones", "Time zones"),
     ("locales", "Generated locales"),
     ("keyboard-layouts", "Keyboard layouts"),
+    ("xkb-layouts", "Keyboard layouts and their variants, as \"es(dvorak)\""),
     ("keyboard-models", "Keyboard models"),
     ("dial-themes", "Themes of this app"),
     ("audio-sinks", "Audio outputs"),
@@ -212,9 +213,9 @@ fn builtin(name: &str, arg: &str, out: &mut BTreeMap<String, String>) -> Result<
         }
         "widget-styles" => {
             add("Fusion".into(), "Fusion".into());
-            for p in fs::read_dir("/usr/lib/qt6/plugins/styles")
-                .into_iter()
-                .flatten()
+            let dirs = crate::fsutil::LIB_DIRS.iter();
+            for p in dirs
+                .flat_map(|d| fs::read_dir(PathBuf::from("/").join(d).join("qt6/plugins/styles")).into_iter().flatten())
                 .flatten()
             {
                 let n = p
@@ -237,6 +238,36 @@ fn builtin(name: &str, arg: &str, out: &mut BTreeMap<String, String>) -> Result<
                         add(n.into(), label);
                     }
                 }
+            }
+        }
+        "wallpapers" => {
+            for p in entries("wallpapers") {
+                // A package: the shell picks the size on its own.
+                if p.join("contents/images").is_dir() {
+                    add(p.to_string_lossy().into_owned(), package_name(&p).unwrap_or_else(|| stem(&p)));
+                } else if p.is_dir() {
+                    pictures(&p, &mut add);
+                }
+            }
+            pictures(&expand("~/.local/share/wallpapers"), &mut add);
+            pictures(&expand("$XDG_PICTURES_DIR"), &mut add);
+            const NAMES: [&str; 5] = ["wallpaper", "fondo", "background", "hintergr", "sfond"];
+            for p in fs::read_dir(expand("$XDG_PICTURES_DIR")).into_iter().flatten().flatten().map(|e| e.path()) {
+                let name = stem(&p).to_lowercase();
+                if NAMES.iter().any(|n| name.contains(n)) && p.is_dir() {
+                    pictures(&p, &mut add);
+                }
+            }
+        }
+        "window-frames" => {
+            let tool = argv(&["libexec:kwin-applywindowdecoration", "--list-themes"]);
+            for l in command::run(&tool, command::READ_TIMEOUT)?.lines() {
+                // " * Breeze (theme name: Breeze - current theme for this Plasma session)"
+                let Some((label, rest)) = l.trim_start().strip_prefix("* ").and_then(|l| l.rsplit_once(" (theme name: ")) else {
+                    continue;
+                };
+                let id = rest.split(" - ").next().unwrap_or(rest).trim_end_matches(')');
+                add(id.into(), label.into());
             }
         }
         "gtk-themes" => {
@@ -288,6 +319,24 @@ fn builtin(name: &str, arg: &str, out: &mut BTreeMap<String, String>) -> Result<
                 add(v.into(), format!("{} ({v})", l.trim()));
             }
         }
+        "xkb-layouts" => {
+            let text = fs::read_to_string("/usr/share/X11/xkb/rules/evdev.lst").map_err(|e| e.to_string())?;
+            let mut part = "";
+            for l in text.lines() {
+                if let Some(p) = l.strip_prefix("! ") {
+                    part = p.trim();
+                    continue;
+                }
+                let Some((id, label)) = l.trim().split_once(char::is_whitespace) else {
+                    continue;
+                };
+                match (part, label.trim().split_once(": ")) {
+                    ("layout", _) => add(id.into(), label.trim().into()),
+                    ("variant", Some((of, label))) => add(format!("{of}({id})"), label.into()),
+                    _ => {}
+                }
+            }
+        }
         "dial-themes" => {
             let own = crate::data::read_folder(&expand("$DIAL_CONFIG_DIR/themes"));
             for (path, text) in own.into_iter().chain(crate::data::folder("themes")) {
@@ -322,6 +371,22 @@ fn builtin(name: &str, arg: &str, out: &mut BTreeMap<String, String>) -> Result<
         other => return Err(format!("unknown option list '{other}'")),
     }
     Ok(())
+}
+
+fn argv(parts: &[&str]) -> Vec<String> {
+    parts.iter().map(|s| s.to_string()).collect()
+}
+
+/// Images right inside a folder; not further, home folders can be huge.
+fn pictures(dir: &std::path::Path, add: &mut impl FnMut(String, String)) {
+    const KINDS: [&str; 6] = ["png", "jpg", "jpeg", "webp", "avif", "jxl"];
+    for p in fs::read_dir(dir).into_iter().flatten().flatten().map(|e| e.path()).take(400) {
+        let ext = p.extension().map(|x| x.to_string_lossy().to_lowercase());
+        if ext.is_some_and(|x| KINDS.contains(&x.as_str())) {
+            let label = p.file_stem().unwrap_or_default().to_string_lossy().replace(['_', '-'], " ");
+            add(p.to_string_lossy().into_owned(), label);
+        }
+    }
 }
 
 fn lines(argv: &[&str]) -> Result<Vec<String>, String> {

@@ -27,6 +27,8 @@ pub enum Request {
     Read(Vec<Ref>),
     Options(Ref),
     Write(Ref, Option<Value>),
+    /// Several settings as one change; the first names it.
+    WriteAll(Vec<(Ref, Option<Value>)>),
     Undo,
     /// Keep (true) or revert (false) the change waiting for confirmation.
     Confirm(bool),
@@ -179,6 +181,11 @@ fn run(paths: Paths, rx: Receiver<Request>, tx: Sender<Request>, sink: Sink) {
                     start_scan(engine.paths.clone(), tx.clone());
                 }
                 report(&engine, &sink, target, res.map(|r| r.warnings), false);
+            }
+            Request::WriteAll(list) => {
+                let Some((target, _)) = list.first().cloned() else { continue };
+                let res = engine.write_all(list).map(|r| r.warnings);
+                report(&engine, &sink, target, res, false);
             }
             Request::Undo => {
                 if pending.take().is_some() {

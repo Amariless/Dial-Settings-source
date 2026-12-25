@@ -150,6 +150,11 @@ pub fn find_option<'a>(options: &'a [EnumOption], v: &Value) -> Option<&'a EnumO
         .iter()
         .find(|o| same(&o.value, v))
         .or_else(|| options.iter().find(|o| plain(&o.value) == plain(v)))
+        // KWin also writes the frame "Breeze" as "@breeze".
+        .or_else(|| {
+            let name = v.as_str()?.strip_prefix('@')?;
+            options.iter().find(|o| plain(&o.value).eq_ignore_ascii_case(name))
+        })
 }
 
 /// Checks and normalizes a value coming from the UI, the CLI or a script.
@@ -204,6 +209,11 @@ pub fn validate(s: &Setting, options: &[EnumOption], v: Value) -> Result<Value, 
             let t = plain(&v);
             serde_json::from_str::<Value>(&t).map_err(|e| e.to_string())?;
             Ok(t.into())
+        }
+        Kind::Keys => {
+            let t = plain(&v);
+            let codes = crate::keys::codes(&t).ok_or_else(|| tr!("«{}» no es un atajo de teclado", t))?;
+            Ok(crate::keys::names(&codes).into())
         }
         Kind::String | Kind::Path | Kind::Font => Ok(plain(&v).into()),
         Kind::Info | Kind::Action => Err(tr!("esta entrada no se puede cambiar")),

@@ -3,6 +3,7 @@
 use std::path::{Path, PathBuf};
 
 use clap::Subcommand;
+use dial_core::backend::{command, dbus};
 use dial_core::descriptor::OptionsFrom;
 use dial_core::engine::options_of;
 use dial_core::service::CONFIRM_SECONDS;
@@ -11,6 +12,26 @@ use dial_core::{Descriptor, Engine, Event, Kind, Paths, Reading, Ref, Request, S
 use serde_json::Value;
 
 type Res = Result<(), Box<dyn std::error::Error>>;
+
+pub const HOLD_SECONDS: u64 = 20;
+
+/// Stops KDE from acting on shortcuts while new keys are being pressed. If
+/// this program dies meanwhile, another process of ours lets them go.
+pub fn hold_shortcuts(on: bool) {
+    if on {
+        let Ok(me) = std::env::current_exe() else { return };
+        let argv = [me.to_string_lossy().into_owned(), "release-shortcuts".into()];
+        if command::launch_apart(&argv).is_err() {
+            return;
+        }
+    }
+    let _ = dbus::call(
+        "org.kde.kglobalaccel",
+        "/kglobalaccel",
+        "org.kde.KGlobalAccel.blockGlobalShortcuts",
+        &[format!("bool:{on}")],
+    );
+}
 
 #[derive(Subcommand)]
 pub enum Cmd {
@@ -62,6 +83,9 @@ pub enum Cmd {
     /// program was the only one left to do it.
     #[command(hide = true)]
     Guard,
+    /// Gives the global shortcuts back after a while (see `hold_shortcuts`).
+    #[command(hide = true)]
+    ReleaseShortcuts,
     /// Load everything like the window does and report the timings.
     Bench,
 }
@@ -272,6 +296,10 @@ pub fn run(cmd: Cmd) -> Res {
             };
             let all: Result<Vec<_>, String> = roots.iter().map(one).collect();
             print!("{}", guard::Known::table(&all?));
+        }
+        Cmd::ReleaseShortcuts => {
+            std::thread::sleep(std::time::Duration::from_secs(HOLD_SECONDS));
+            hold_shortcuts(false);
         }
         Cmd::Guard => {
             // A little later than the window, which reverts by itself.

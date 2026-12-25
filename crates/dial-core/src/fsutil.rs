@@ -61,13 +61,23 @@ fn var_or_default(name: &str, home: &str) -> String {
             "XDG_STATE_HOME" => format!("{home}/.local/state"),
             "XDG_CACHE_HOME" => format!("{home}/.cache"),
             "DIAL_CONFIG_DIR" => format!("{}/dial", var_or_default("XDG_CONFIG_HOME", home)),
+            "XDG_PICTURES_DIR" => pictures_dir(home),
             _ => String::new(),
         },
     }
 }
 
+/// Its name depends on the language the account was made in.
+fn pictures_dir(home: &str) -> String {
+    let file = Path::new(&var_or_default("XDG_CONFIG_HOME", home)).join("user-dirs.dirs");
+    let text = fs::read_to_string(file).unwrap_or_default();
+    let line = text.lines().find_map(|l| l.trim().strip_prefix("XDG_PICTURES_DIR="));
+    let dir = line.map(|l| l.trim_matches('"').replace("$HOME", home));
+    dir.unwrap_or_else(|| format!("{home}/Pictures"))
+}
+
 /// Where distributions put libraries: Arch, Fedora and openSUSE, Debian.
-const LIB_DIRS: [&str; 4] = [
+pub const LIB_DIRS: [&str; 4] = [
     "usr/lib",
     "usr/lib64",
     "usr/lib/x86_64-linux-gnu",

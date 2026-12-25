@@ -26,7 +26,7 @@
 
 ["kde.keyboard".settings]
 "Layout.Use" = { t = "Usar distribuciones propias", d = "Si está apagado se usa la del sistema.", advanced = false, order = -10 }
-"Layout.LayoutList" = { t = "Distribuciones", d = "Códigos separados por comas, por ejemplo latam,us.", depends = "Layout.Use", advanced = false }
+"Layout.LayoutList" = { t = "Distribuciones", d = "Para escribir en varios idiomas. La primera es la que se usa al empezar.", type = "list", options_from = "xkb-layouts", advanced = false, order = -9, view = "layouts", with = ["kde.keyboard/Layout.VariantList", "kde.keyboard/Layout.DisplayNames", "kde.keyboard/Layout.Use"] }
 "Layout.VariantList" = { t = "Variantes", d = "Una por distribución, en el mismo orden.", depends = "Layout.Use" }
 "Layout.DisplayNames" = { t = "Nombres cortos", depends = "Layout.Use" }
 "Layout.Model" = { t = "Modelo del teclado", options_from = "keyboard-models", depends = "Layout.Use" }

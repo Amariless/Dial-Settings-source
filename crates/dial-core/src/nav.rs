@@ -44,6 +44,14 @@ pub struct Group {
     pub title: String,
 }
 
+/// Pages that go together inside a topic.
+#[derive(Debug, Clone, Default, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Block {
+    pub title: String,
+    pub pages: Vec<String>,
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Topic {
@@ -58,6 +66,10 @@ pub struct Topic {
     /// Page order; pages not listed here follow in catalog order.
     #[serde(default, rename = "pages")]
     order: Vec<String>,
+    /// Groups of pages, for topics with too many: first the block, then the
+    /// page. One that no block names goes in the last.
+    #[serde(default)]
+    pub blocks: Vec<Block>,
     /// KDE's own module for each page; "" is for the pages not listed.
     #[serde(default)]
     pub modules: BTreeMap<String, String>,
@@ -193,6 +205,10 @@ impl Nav {
             x.title = t(&x.title);
             x.description = t(&x.description);
             x.order.iter_mut().for_each(|p| *p = t(p));
+            for b in &mut x.blocks {
+                b.title = t(&b.title);
+                b.pages.iter_mut().for_each(|p| *p = t(p));
+            }
             x.modules = x.modules.iter().map(|(p, m)| (t(p), m.clone())).collect();
         }
         let mut all: Vec<(&App, &Setting)> = apps
@@ -235,12 +251,37 @@ impl Nav {
         }
         nav.topics.retain(|t| !t.pages.is_empty());
         for t in &mut nav.topics {
-            let rank = |p: &Page| t.order.iter().position(|o| *o == p.title).unwrap_or(usize::MAX);
+            let order: Vec<&String> = t.blocks.iter().flat_map(|b| &b.pages).chain(&t.order).collect();
+            let rank = |p: &Page| order.iter().position(|o| **o == p.title).unwrap_or(usize::MAX);
             t.pages.sort_by_key(rank);
+            if let Some(last) = t.blocks.last() {
+                let loose = t.pages.iter().filter(|p| t.blocks.iter().all(|b| !b.pages.contains(&p.title)));
+                let loose: Vec<String> = loose.map(|p| p.title.clone()).collect();
+                let last = last.title.clone();
+                for b in &mut t.blocks {
+                    b.pages.retain(|p| t.pages.iter().any(|x| x.title == *p));
+                    if b.title == last {
+                        b.pages.extend(loose.iter().cloned());
+                    }
+                }
+                t.blocks.retain(|b| !b.pages.is_empty());
+            }
         }
         let rank = |g: &str| nav.groups.iter().position(|x| x.id == g).unwrap_or(usize::MAX);
         nav.topics.sort_by_key(|t| rank(&t.group));
         nav
+    }
+
+    /// The block of a page and where that block starts.
+    pub fn block(&self, topic: usize, page: usize) -> Option<(usize, usize)> {
+        let mut start = 0;
+        for (i, b) in self.topics.get(topic)?.blocks.iter().enumerate() {
+            if page < start + b.pages.len() {
+                return Some((i, start));
+            }
+            start += b.pages.len();
+        }
+        None
     }
 
     /// (topic index, page index) that shows a setting.

@@ -183,6 +183,30 @@ fn json_write_changes_only_one_line_and_undo_restores() {
 }
 
 #[test]
+fn settings_changed_together_are_undone_together() {
+    let env = json_env();
+    let mut e = env.engine();
+    let all = |icon: i64| {
+        vec![
+            (at("shell/persistent"), Some(json!(false))),
+            (at("shell/icon"), Some(json!(icon))),
+            (at("shell/new"), Some(json!("y"))),
+        ]
+    };
+    e.write_all(all(72)).unwrap();
+    assert_eq!(stored(&e, "shell/icon"), Some(json!(72)));
+    assert_eq!(stored(&e, "shell/new"), Some(json!("y")));
+    e.undo().unwrap();
+    assert_eq!(stored(&e, "shell/persistent"), Some(json!(true)));
+    assert_eq!(stored(&e, "shell/icon"), Some(json!(60)));
+    assert_eq!(stored(&e, "shell/new"), None);
+    assert!(e.undo().is_err());
+    // One of them can't be written: none stays.
+    assert!(e.write_all(all(9000)).is_err());
+    assert_eq!(stored(&e, "shell/persistent"), Some(json!(true)));
+}
+
+#[test]
 fn jsonc_keeps_comments_and_trailing_commas() {
     let env = Env::new();
     let text = "{\n  // size in px\n  \"size\": 10, /* ok */\n  \"list\": [1, 2,],\n}\n";

@@ -2,7 +2,8 @@
 
 import { Theme, Icons } from "theme.slint";
 import { Row, Actions } from "model.slint";
-import { Icon, Label, Button } from "widgets/base.slint";
+import { Icon, Label, Button, FocusRing } from "widgets/base.slint";
+import { Gallery, Swatches, TitlebarEditor, EdgesMap, ScreensMap, DesktopsEditor, LayoutsEditor } from "views.slint";
 import { Toggle, Field, SliderBar, Segments, SelectButton } from "widgets/controls.slint";
 
 component NumberControl inherits HorizontalLayout {
@@ -24,6 +25,9 @@ component NumberControl inherits HorizontalLayout {
         step: data.step;
         enabled: root.enabled;
         label: data.title;
+        // Color temperature: warm to neutral.
+        filled: data.unit != "K";
+        track: data.unit == "K" ? @linear-gradient(90deg, #ff8a3c 0%, #ffd6a8 45%, #f4f6ff 100%) : Theme.text.with-alpha(0.16);
         changed-to(v) => { root.set(v); }
         moving(v) => { field.set-text(root.shown(v)); }
     }
@@ -48,6 +52,57 @@ component NumberControl inherits HorizontalLayout {
             }
             reject
         }
+    }
+}
+
+// The keys of a shortcut, drawn as keys. A click asks for new ones.
+component KeysControl inherits Rectangle {
+    in property <Row> data;
+    in property <int> index;
+    in property <bool> enabled;
+    height: Theme.control;
+    width: max(150px, keys.preferred-width);
+    border-radius: Theme.control-radius;
+    background: t.pressed ? Theme.pressed : t.has-hover ? Theme.hover : transparent;
+    accessible-role: button;
+    accessible-label: data.title + ": " + data.text;
+    accessible-action-default => { Actions.capture(root.index); }
+    keys := HorizontalLayout {
+        alignment: end;
+        padding-left: 8px;
+        padding-right: 8px;
+        spacing: 4px;
+        if data.options.length == 0: Label { text: t.has-hover ? @tr("Añadir atajo") : "—"; color: Theme.dim; }
+        for k in data.options: VerticalLayout {
+            alignment: center;
+            if k == "": Label { text: @tr("o"); color: Theme.dim; font-size: Theme.small; }
+            if k != "": Rectangle {
+                height: Theme.control * 0.78;
+                width: max(self.height, name.preferred-width + 14px);
+                border-radius: 5px;
+                background: Theme.raised;
+                border-width: 1px;
+                border-color: Theme.line;
+                name := Label { text: k; font-size: Theme.small; }
+            }
+        }
+    }
+    t := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { Actions.capture(root.index); }
+    }
+    fs := FocusScope {
+        enabled: root.enabled;
+        focus-on-click: false;
+        key-pressed(e) => {
+            if (e.text == " " || e.text == Key.Return) {
+                Actions.capture(root.index);
+                return accept;
+            }
+            reject
+        }
+        FocusRing { shown: fs.has-focus; }
     }
 }
 
@@ -146,6 +201,11 @@ component Control inherits HorizontalLayout {
         max-width: 420px;
         horizontal-alignment: right;
         wrap: word-wrap;
+    }
+    if data.kind == "keys": KeysControl {
+        data: data;
+        index: root.index;
+        enabled: root.enabled;
     }
     if data.kind == "action": Button {
         label: data.text;
@@ -253,7 +313,7 @@ export component SettingRow inherits VerticalLayout {
                 background: Theme.line;
             }
 
-            HorizontalLayout {
+            VerticalLayout { HorizontalLayout {
                 padding-left: inset + data.depth * Theme.pad * 1.4;
                 padding-right: inset;
                 padding-top: Theme.pad * 0.72;
@@ -326,18 +386,25 @@ export component SettingRow inherits VerticalLayout {
                         font-size: Theme.small;
                         wrap: word-wrap;
                     }
+                    if data.sample != "": Text {
+                        text: @tr("El veloz murciélago hindú comía feliz cardillo y kiwi. 0123456789");
+                        color: Theme.text;
+                        font-family: data.sample;
+                        font-size: max(9px, data.number * 1.3333px);
+                        overflow: elide;
+                    }
                     if data.notes != "" || data.error != "" || data.locked || data.related != "": Notes {
                         data: data;
                         index: root.index;
                     }
-                    if stacked && !editing: HorizontalLayout {
+                    if stacked && !editing && data.view == "": HorizontalLayout {
                         alignment: start;
                         padding-top: 6px;
                         Control { data: data; index: root.index; alignment: start; }
                     }
                 }
 
-                if !stacked && !editing: VerticalLayout {
+                if !stacked && !editing && data.view == "": VerticalLayout {
                     alignment: center;
                     opacity: data.loading ? 0 : data.disabled ? 0.45 : 1;
                     Control { data: data; index: root.index; }
@@ -363,6 +430,20 @@ export component SettingRow inherits VerticalLayout {
                         }
                     }
                 }
+            }
+            if data.view != "" && !editing: VerticalLayout {
+                property <length> room: box.width - max(inset, 2px) * 2;
+                padding-left: inset;
+                padding-right: inset;
+                padding-bottom: Theme.pad;
+                if data.view == "gallery": Gallery { data: data; index: root.index; room: parent.room; }
+                if data.view == "swatches": Swatches { data: data; index: root.index; }
+                if data.view == "titlebar": TitlebarEditor { data: data; index: root.index; }
+                if data.view == "edges": EdgesMap { data: data; index: root.index; }
+                if data.view == "screens": ScreensMap { data: data; index: root.index; }
+                if data.view == "desktops": DesktopsEditor { data: data; index: root.index; }
+                if data.view == "layouts": LayoutsEditor { data: data; index: root.index; }
+            }
             }
         }
     }

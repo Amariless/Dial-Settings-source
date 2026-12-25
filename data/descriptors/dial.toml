@@ -19,6 +19,7 @@ title = "Tema"
 description = "Colores, letra, formas y disposición. Añade los tuyos en ~/.config/dial/themes."
 type = "enum"
 options_from = "dial-themes"
+view = "gallery"
 default = "sistema"
 
 [[setting]]

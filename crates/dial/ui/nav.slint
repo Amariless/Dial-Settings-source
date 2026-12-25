@@ -131,6 +131,7 @@ export component TopicList inherits ListView {
 export component PageList inherits ListView {
     in property <[Page]> pages;
     in property <int> current;
+    callback chosen(int);
     for page[i] in pages: VerticalLayout {
         width: root.visible-width;
         padding-left: 10px;
@@ -140,7 +141,7 @@ export component PageList inherits ListView {
             label: page.title;
             detail: page.count;
             selected: i == current;
-            clicked => { Actions.page(i); }
+            clicked => { root.chosen(i); }
         }
     }
 }
@@ -149,6 +150,7 @@ export component PageList inherits ListView {
 export component PageTabs inherits Flickable {
     in property <[Page]> pages;
     in property <int> current;
+    callback chosen(int);
     height: Theme.control * 1.25;
     content-width: tabs.preferred-width;
     tabs := HorizontalLayout {
@@ -174,12 +176,12 @@ export component PageTabs inherits Flickable {
                 border-radius: 1px;
                 background: on ? Theme.accent : transparent;
             }
-            t := TouchArea { clicked => { Actions.page(i); } mouse-cursor: pointer; }
+            t := TouchArea { clicked => { root.chosen(i); } mouse-cursor: pointer; }
             fs := FocusScope {
                 focus-on-click: false;
                 key-pressed(e) => {
                     if (e.text == " " || e.text == Key.Return) {
-                        Actions.page(i);
+                        root.chosen(i);
                         return accept;
                     }
                     reject

@@ -7,7 +7,7 @@ use std::sync::OnceLock;
 
 use serde_json::Value;
 
-use crate::backend::{command, dbus, gsettings, json, kconfig, lines, toml as tomlb, yaml};
+use crate::backend::{command, dbus, gsettings, json, kconfig, lines, toml as tomlb, yaml, screens};
 use crate::descriptor::{Descriptor, Format, Kind, Setting, Source};
 use crate::error::{Error, Result};
 use crate::fsutil::expand;
@@ -93,6 +93,15 @@ fn xdg_config_dirs() -> &'static [PathBuf] {
     })
 }
 
+/// The command behind a reading. The arrangement of the screens comes out of
+/// the same one as each screen's settings: once is enough.
+fn asked(read: &[String]) -> Vec<String> {
+    match read == ["@screens"] {
+        true => vec!["kscreen-doctor".into(), "-o".into()],
+        false => command::prepare(read, None),
+    }
+}
+
 impl Reader {
     /// Runs every command the settings need, in parallel.
     pub fn prefetch<'a>(&mut self, d: &Descriptor, settings: impl IntoIterator<Item = &'a Setting>) {
@@ -100,7 +109,7 @@ impl Reader {
         for s in settings {
             let is_cmd = s.kind != Kind::Action && d.source_for(s).is_some_and(|x| x.format == Format::Command);
             if let Some(read) = s.read.as_deref().filter(|_| is_cmd) {
-                let argv = command::prepare(read, None);
+                let argv = asked(read);
                 if !self.commands.contains_key(&argv) && !todo.contains(&argv) {
                     todo.push(argv);
                 }
@@ -126,7 +135,8 @@ impl Reader {
         let key = s.key.as_deref().unwrap_or_default();
         match src.format {
             Format::Command => {
-                let argv = command::prepare(s.read.as_deref().unwrap_or_default(), None);
+                let read = s.read.as_deref().unwrap_or_default();
+                let argv = asked(read);
                 let out = self
                     .commands
                     .entry(argv)
@@ -137,6 +147,7 @@ impl Reader {
                         msg,
                     })?;
                 let text = match &s.pattern {
+                    None if read == ["@screens"] => Some(screens::text(&screens::from_doctor(&out))),
                     None => Some(out),
                     Some(p) => regex_lite::Regex::new(p).ok().and_then(|re| {
                         re.captures(&out)

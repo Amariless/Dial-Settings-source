@@ -240,6 +240,14 @@ pub struct Setting {
     /// it brings them back too.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub bundle: Vec<String>,
+    /// Shows it with a visual editor instead of a plain control: gallery,
+    /// titlebar, edges, screens, desktops or layouts.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub view: Option<String>,
+    /// "app/setting" ids that the visual editor also handles, so they don't
+    /// take a row of their own.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub with: Vec<String>,
     /// Library whose code must mention `key`. For KDE parts that install no
     /// schema: without the proof the setting is shown but not editable.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -282,6 +290,8 @@ pub enum Kind {
     List,
     /// KDE/Qt font description.
     Font,
+    /// Keyboard shortcuts, as KDE writes them; a tab between several.
+    Keys,
     /// Read-only text.
     Info,
     /// A button that runs `write`.

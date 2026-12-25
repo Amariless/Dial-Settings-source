@@ -10,6 +10,7 @@ pub mod fsutil;
 pub mod guard;
 pub mod history;
 pub mod i18n;
+pub mod keys;
 pub mod lang;
 pub mod nav;
 pub mod options;

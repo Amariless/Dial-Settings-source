@@ -4,7 +4,7 @@ name = "Sesiones del sistema"
 category = "commands"
 icon = "system-shutdown"
 topic = "power"
-page = "Suspensión y pantalla"
+page = "Botones y tapa"
 requires = { commands = ["loginctl", "pkexec"] }
 
 [[source]]

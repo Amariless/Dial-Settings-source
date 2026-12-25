@@ -95,7 +95,7 @@ export component Picker inherits Rectangle {
                         padding-left: 10px;
                         padding-right: 14px;
                         spacing: 8px;
-                        Label { text: c.label; horizontal-stretch: 1; min-width: 0px; overflow: elide; }
+                        Label { text: c.label; font-family: c.family; horizontal-stretch: 1; min-width: 0px; overflow: elide; }
                         if c.detail != "": Label { text: c.detail; color: Theme.dim; font-size: Theme.small; overflow: elide; max-width: 180px; }
                         if c.current: Icon { source: Icons.check; tint: Theme.accent; y: (parent.height - self.height) / 2; }
                     }
@@ -103,6 +103,64 @@ export component Picker inherits Rectangle {
                 }
             }
             if choices.length == 0: Label { text: @tr("Ninguna opción coincide"); color: Theme.dim; }
+        }
+    }
+}
+
+// Waits for the keys of a shortcut.
+export component Capture inherits Rectangle {
+    in property <string> heading;
+    // What was pressed, and who has it already.
+    in property <[string]> keys;
+    in property <string> taken;
+    in property <bool> has-keys;
+    Shade { dismiss => { Actions.stop-capture(); } }
+    fs := FocusScope {
+        key-pressed(e) => {
+            Actions.pressed(e.text, e.modifiers.control, e.modifiers.alt, e.modifiers.shift, e.modifiers.meta);
+            accept
+        }
+    }
+    init => { fs.focus(); }
+    Panel {
+        width: min(460px, root.width - 40px);
+        height: body.preferred-height;
+        body := VerticalLayout {
+            padding: 18px;
+            spacing: 14px;
+            Label { text: heading; font-weight: Theme.title-weight; overflow: elide; }
+            Rectangle {
+                height: Theme.control * 2.2;
+                border-radius: Theme.control-radius;
+                background: Theme.text.with-alpha(0.06);
+                border-width: 2px;
+                border-color: taken != "" ? Theme.danger : Theme.accent;
+                if keys.length == 0: Label { text: @tr("Pulsa las teclas"); color: Theme.dim; }
+                HorizontalLayout {
+                    alignment: center;
+                    spacing: 6px;
+                    for k in keys: VerticalLayout {
+                        alignment: center;
+                        Rectangle {
+                            height: Theme.control * 1.1;
+                            width: max(self.height, name.preferred-width + 18px);
+                            border-radius: 6px;
+                            background: Theme.surface;
+                            border-width: 1px;
+                            border-color: Theme.line;
+                            name := Label { text: k; font-weight: 600; }
+                        }
+                    }
+                }
+            }
+            if taken != "": Text { text: taken; color: Theme.danger; wrap: word-wrap; font-size: Theme.size; }
+            HorizontalLayout {
+                spacing: 8px;
+                if has-keys && keys.length == 0: Button { quiet: true; label: @tr("Dejar sin atajo"); clicked => { Actions.act(-1, "clear-keys", 0, 0); } }
+                Rectangle { horizontal-stretch: 1; }
+                Button { label: @tr("Cancelar"); clicked => { Actions.stop-capture(); } }
+                if taken != "": Button { primary: true; label: @tr("Usarlo aquí"); clicked => { Actions.act(-1, "take-keys", 0, 0); } }
+            }
         }
     }
 }

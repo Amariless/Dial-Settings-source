@@ -13,6 +13,7 @@ use crate::backend::json;
 use crate::descriptor::*;
 use crate::fsutil::expand;
 use crate::i18n::{humanize, languages};
+use crate::lang::t;
 
 const CONFIG: &str = "$XDG_CONFIG_HOME/caelestia/shell.json";
 
@@ -28,7 +29,10 @@ pub fn generate() -> Vec<Descriptor> {
         return Vec::new();
     };
 
-    let tr = translations(&root);
+    let tr = translations(&root, &languages());
+    // The names of its pages are known in Spanish, like the rest of Dial's
+    // own texts: that is what puts them in order in any language.
+    let pages = translations(&root, &["es".into()]);
     let mut files = Vec::new();
     collect(&root.join("modules/nexus/pages"), &mut files);
     files.sort();
@@ -38,7 +42,7 @@ pub fn generate() -> Vec<Descriptor> {
             continue;
         };
         let page = f.file_stem().and_then(|s| s.to_str()).unwrap_or("");
-        for s in scan(&qml, page, &tr, &current) {
+        for s in scan(&qml, page, &tr, &pages, &current) {
             match setting.iter_mut().find(|o| o.key == s.key) {
                 // The same option on two pages: keep the one that says more.
                 Some(o) if o.description.is_none() && s.description.is_some() => *o = s,
@@ -55,7 +59,7 @@ pub fn generate() -> Vec<Descriptor> {
             setting.push(Setting {
                 id: key.clone(),
                 title: humanize(last),
-                page: Some("Sin describir".into()),
+                page: Some(t("Sin describir")),
                 section: parent,
                 advanced: true,
                 kind: super::discover::kind_of(last, v),
@@ -80,9 +84,7 @@ pub fn generate() -> Vec<Descriptor> {
             name: "Caelestia".into(),
             category: Category::Projects,
             icon: Some("preferences-desktop-plasma".into()),
-            description: Some(
-                "Barra, paneles, lanzador y aspecto del shell. Los cambios se aplican al momento.".into(),
-            ),
+            description: Some(t("El shell que dibuja la barra, el lanzador, el panel y los avisos.")),
             ..Default::default()
         },
         source: vec![Source {
@@ -190,8 +192,8 @@ fn cpp_defaults(root: &Path) -> HashMap<String, Value> {
 }
 
 /// Qt Linguist source files: `<source>` followed by `<translation>`.
-fn translations(root: &Path) -> HashMap<String, String> {
-    let Some(text) = languages()
+fn translations(root: &Path, languages: &[String]) -> HashMap<String, String> {
+    let Some(text) = languages
         .iter()
         .find_map(|l| std::fs::read_to_string(root.join(format!("translations/caelestia_{l}.ts"))).ok())
     else {
@@ -220,7 +222,13 @@ fn translations(root: &Path) -> HashMap<String, String> {
 }
 
 /// Control blocks of one page, in order.
-fn scan(qml: &str, page: &str, tr: &HashMap<String, String>, current: &Value) -> Vec<Setting> {
+fn scan(
+    qml: &str,
+    page: &str,
+    tr: &HashMap<String, String>,
+    pages: &HashMap<String, String>,
+    current: &Value,
+) -> Vec<Setting> {
     const ROWS: [&str; 6] = [
         "ToggleRow",
         "StepperRow",
@@ -245,15 +253,19 @@ fn scan(qml: &str, page: &str, tr: &HashMap<String, String>, current: &Value) ->
 
     let title = re(r#"(?m)^\s{0,8}title:\s*qsTr\("([^"]+)"\)"#)
         .captures(qml)
-        .map(|c| say(&c[1]));
+        .map(|c| c[1].to_string());
     let page_title = title.unwrap_or_else(|| {
-        let h = humanize(
+        humanize(
             page.trim_end_matches("Page")
                 .trim_end_matches("Panel")
                 .trim_start_matches("Bar"),
-        );
-        say(&h)
+        )
     });
+    let page_title = match pages.get(&page_title).map(|p| (p, t(p))) {
+        // Its own translation is better than none of ours.
+        Some((p, ours)) if ours != *p || crate::lang::current() == "es" => ours,
+        _ => say(&page_title),
+    };
     let mut section: Option<String> = None;
     let mut out: Vec<Setting> = Vec::new();
     let lines: Vec<&str> = qml.lines().collect();

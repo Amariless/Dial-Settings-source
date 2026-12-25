@@ -275,13 +275,7 @@ fn qt_font(t: &str) -> Option<(String, f32)> {
     Some((family, (points * 96.0 / 72.0).round()))
 }
 
-/// Applies the theme in use. On error the window keeps what it had.
-pub fn apply(win: &MainWindow, prefs: &Prefs) -> Result<(), String> {
-    let (t, res) = match load(&prefs.theme) {
-        Ok(t) => (t, Ok(())),
-        Err(e) if prefs.theme != BASE => (load(BASE)?, Err(e)),
-        Err(e) => return Err(e),
-    };
+fn palette(defs: BTreeMap<String, String>) -> Palette {
     let kde = ["/etc/xdg/kdeglobals", "$XDG_CONFIG_HOME/kdeglobals"]
         .iter()
         .map(|p| std::fs::read_to_string(expand(p)).unwrap_or_default())
@@ -297,11 +291,27 @@ pub fn apply(win: &MainWindow, prefs: &Prefs) -> Result<(), String> {
         .flatten()
         .filter_map(|(k, v)| Some((k.clone(), v.as_str()?.to_string())))
         .collect();
-    let mut p = Palette {
-        defs: t.colors,
+    Palette {
+        defs,
         kde: kconfig::parse(&kde),
         caelestia,
+    }
+}
+
+/// The colors of a theme, to show it before choosing it.
+pub fn sample(id: &str) -> Option<[Color; 5]> {
+    let p = palette(load(id).ok()?.colors);
+    Some(["bg", "surface", "text", "accent", "panel"].map(|c| slint_color(p.color(c))))
+}
+
+/// Applies the theme in use. On error the window keeps what it had.
+pub fn apply(win: &MainWindow, prefs: &Prefs) -> Result<(), String> {
+    let (t, res) = match load(&prefs.theme) {
+        Ok(t) => (t, Ok(())),
+        Err(e) if prefs.theme != BASE => (load(BASE)?, Err(e)),
+        Err(e) => return Err(e),
     };
+    let mut p = palette(t.colors);
     if parse(&prefs.accent).is_some() {
         p.defs.insert("accent".into(), prefs.accent.clone());
         p.defs.insert("on-accent".into(), "ink(accent)".into());

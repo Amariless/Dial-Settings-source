@@ -7,6 +7,7 @@ pub mod discover;
 mod gsettings;
 pub(crate) mod kcfg;
 mod kwin;
+mod live;
 pub mod modules;
 
 use std::path::Path;
@@ -58,6 +59,9 @@ const ALL: &[(&str, bool, Provider)] = &[
     ("caelestia", false, |_| caelestia::generate()),
     ("screens", false, |_| devices::screens()),
     ("input", false, |_| devices::input()),
+    ("shortcuts", false, |_| live::shortcuts()),
+    ("desktops", false, |_| live::desktops()),
+    ("wallpaper", false, |_| live::wallpaper()),
     ("autostart", false, |_| devices::autostart()),
     ("default-apps", false, |_| devices::default_apps()),
     ("services", false, |_| devices::services()),

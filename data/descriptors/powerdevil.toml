@@ -4,7 +4,7 @@ name = "Suspensión y pantalla"
 category = "system"
 icon = "preferences-system-power-management"
 topic = "power"
-page = "Suspensión y pantalla"
+page = "Conectado a la corriente"
 requires = { commands = ["libexec:org_kde_powerdevil"] }
 
 [[source]]
@@ -20,8 +20,8 @@ type = "bool"
 group = ["AC", "Display"]
 key = "DimDisplayWhenIdle"
 default = true
-page = "Suspensión y pantalla"
-section = "Conectado a la corriente"
+page = "Conectado a la corriente"
+section = "Pantalla"
 proof = "libpowerdevilcore.so"
 
 [[setting]]
@@ -31,13 +31,14 @@ type = "int"
 group = ["AC", "Display"]
 key = "DimDisplayIdleTimeoutSec"
 default = 300
-unit = "s"
-min = 10
-max = 7200
-step = 30
+unit = "min"
+factor = 0.016666666666666666
+min = 0.5
+max = 240
+step = 1
 depends = "ac.dim"
-page = "Suspensión y pantalla"
-section = "Conectado a la corriente"
+page = "Conectado a la corriente"
+section = "Pantalla"
 proof = "libpowerdevilcore.so"
 
 [[setting]]
@@ -47,8 +48,8 @@ type = "bool"
 group = ["AC", "Display"]
 key = "TurnOffDisplayWhenIdle"
 default = true
-page = "Suspensión y pantalla"
-section = "Conectado a la corriente"
+page = "Conectado a la corriente"
+section = "Pantalla"
 proof = "libpowerdevilcore.so"
 
 [[setting]]
@@ -58,13 +59,14 @@ type = "int"
 group = ["AC", "Display"]
 key = "TurnOffDisplayIdleTimeoutSec"
 default = 600
-unit = "s"
-min = 30
-max = 36000
-step = 30
+unit = "min"
+factor = 0.016666666666666666
+min = 0.5
+max = 240
+step = 1
 depends = "ac.off"
-page = "Suspensión y pantalla"
-section = "Conectado a la corriente"
+page = "Conectado a la corriente"
+section = "Pantalla"
 proof = "libpowerdevilcore.so"
 
 [[setting]]
@@ -74,13 +76,14 @@ type = "int"
 group = ["AC", "Display"]
 key = "TurnOffDisplayIdleTimeoutWhenLockedSec"
 default = 60
-unit = "s"
-min = 0
-max = 36000
-step = 10
+unit = "min"
+factor = 0.016666666666666666
+min = 0.5
+max = 240
+step = 1
 advanced = true
-page = "Suspensión y pantalla"
-section = "Conectado a la corriente"
+page = "Conectado a la corriente"
+section = "Pantalla"
 proof = "libpowerdevilcore.so"
 
 [[setting]]
@@ -96,8 +99,8 @@ options = [
   { value = 2, label = "Hibernar" },
   { value = 8, label = "Apagar" },
 ]
-page = "Suspensión y pantalla"
-section = "Conectado a la corriente"
+page = "Conectado a la corriente"
+section = "Suspensión"
 proof = "libpowerdevilcore.so"
 
 [[setting]]
@@ -107,12 +110,13 @@ type = "int"
 group = ["AC", "SuspendAndShutdown"]
 key = "AutoSuspendIdleTimeoutSec"
 default = 900
-unit = "s"
-min = 60
-max = 36000
-step = 60
-page = "Suspensión y pantalla"
-section = "Conectado a la corriente"
+unit = "min"
+factor = 0.016666666666666666
+min = 0.5
+max = 240
+step = 1
+page = "Conectado a la corriente"
+section = "Suspensión"
 proof = "libpowerdevilcore.so"
 
 [[setting]]
@@ -131,264 +135,6 @@ options = [
   { value = 32, label = "Bloquear la pantalla" },
   { value = 64, label = "Apagar la pantalla" },
 ]
-page = "Suspensión y pantalla"
-section = "Conectado a la corriente"
-proof = "libpowerdevilcore.so"
-
-[[setting]]
-id = "battery.dim"
-title = "Atenuar la pantalla"
-type = "bool"
-group = ["Battery", "Display"]
-key = "DimDisplayWhenIdle"
-default = true
-page = "Suspensión y pantalla"
-section = "Con batería"
-advanced = true
-proof = "libpowerdevilcore.so"
-
-[[setting]]
-id = "battery.dim_after"
-title = "Atenuar tras"
-type = "int"
-group = ["Battery", "Display"]
-key = "DimDisplayIdleTimeoutSec"
-default = 120
-unit = "s"
-min = 10
-max = 7200
-step = 30
-depends = "battery.dim"
-page = "Suspensión y pantalla"
-section = "Con batería"
-advanced = true
-proof = "libpowerdevilcore.so"
-
-[[setting]]
-id = "battery.off"
-title = "Apagar la pantalla"
-type = "bool"
-group = ["Battery", "Display"]
-key = "TurnOffDisplayWhenIdle"
-default = true
-page = "Suspensión y pantalla"
-section = "Con batería"
-advanced = true
-proof = "libpowerdevilcore.so"
-
-[[setting]]
-id = "battery.off_after"
-title = "Apagarla tras"
-type = "int"
-group = ["Battery", "Display"]
-key = "TurnOffDisplayIdleTimeoutSec"
-default = 300
-unit = "s"
-min = 30
-max = 36000
-step = 30
-depends = "battery.off"
-page = "Suspensión y pantalla"
-section = "Con batería"
-advanced = true
-proof = "libpowerdevilcore.so"
-
-[[setting]]
-id = "battery.off_locked"
-title = "Apagarla con la sesión bloqueada tras"
-type = "int"
-group = ["Battery", "Display"]
-key = "TurnOffDisplayIdleTimeoutWhenLockedSec"
-default = 60
-unit = "s"
-min = 0
-max = 36000
-step = 10
-advanced = true
-page = "Suspensión y pantalla"
-section = "Con batería"
-proof = "libpowerdevilcore.so"
-
-[[setting]]
-id = "battery.sleep"
-title = "Al no usar el equipo"
-type = "enum"
-group = ["Battery", "SuspendAndShutdown"]
-key = "AutoSuspendAction"
-default = 1
-options = [
-  { value = 0, label = "Nada" },
-  { value = 1, label = "Suspender" },
-  { value = 2, label = "Hibernar" },
-  { value = 8, label = "Apagar" },
-]
-page = "Suspensión y pantalla"
-section = "Con batería"
-advanced = true
-proof = "libpowerdevilcore.so"
-
-[[setting]]
-id = "battery.sleep_after"
-title = "Después de"
-type = "int"
-group = ["Battery", "SuspendAndShutdown"]
-key = "AutoSuspendIdleTimeoutSec"
-default = 600
-unit = "s"
-min = 60
-max = 36000
-step = 60
-page = "Suspensión y pantalla"
-section = "Con batería"
-advanced = true
-proof = "libpowerdevilcore.so"
-
-[[setting]]
-id = "battery.button"
-title = "Botón de encendido"
-type = "enum"
-group = ["Battery", "SuspendAndShutdown"]
-key = "PowerButtonAction"
-default = 16
-options = [
-  { value = 0, label = "Nada" },
-  { value = 1, label = "Suspender" },
-  { value = 2, label = "Hibernar" },
-  { value = 8, label = "Apagar" },
-  { value = 16, label = "Preguntar qué hacer" },
-  { value = 32, label = "Bloquear la pantalla" },
-  { value = 64, label = "Apagar la pantalla" },
-]
-page = "Suspensión y pantalla"
-section = "Con batería"
-advanced = true
-proof = "libpowerdevilcore.so"
-
-[[setting]]
-id = "low.dim"
-title = "Atenuar la pantalla"
-type = "bool"
-group = ["LowBattery", "Display"]
-key = "DimDisplayWhenIdle"
-default = true
-page = "Suspensión y pantalla"
-section = "Con poca batería"
-advanced = true
-proof = "libpowerdevilcore.so"
-
-[[setting]]
-id = "low.dim_after"
-title = "Atenuar tras"
-type = "int"
-group = ["LowBattery", "Display"]
-key = "DimDisplayIdleTimeoutSec"
-default = 60
-unit = "s"
-min = 10
-max = 7200
-step = 30
-depends = "low.dim"
-page = "Suspensión y pantalla"
-section = "Con poca batería"
-advanced = true
-proof = "libpowerdevilcore.so"
-
-[[setting]]
-id = "low.off"
-title = "Apagar la pantalla"
-type = "bool"
-group = ["LowBattery", "Display"]
-key = "TurnOffDisplayWhenIdle"
-default = true
-page = "Suspensión y pantalla"
-section = "Con poca batería"
-advanced = true
-proof = "libpowerdevilcore.so"
-
-[[setting]]
-id = "low.off_after"
-title = "Apagarla tras"
-type = "int"
-group = ["LowBattery", "Display"]
-key = "TurnOffDisplayIdleTimeoutSec"
-default = 120
-unit = "s"
-min = 30
-max = 36000
-step = 30
-depends = "low.off"
-page = "Suspensión y pantalla"
-section = "Con poca batería"
-advanced = true
-proof = "libpowerdevilcore.so"
-
-[[setting]]
-id = "low.off_locked"
-title = "Apagarla con la sesión bloqueada tras"
-type = "int"
-group = ["LowBattery", "Display"]
-key = "TurnOffDisplayIdleTimeoutWhenLockedSec"
-default = 60
-unit = "s"
-min = 0
-max = 36000
-step = 10
-advanced = true
-page = "Suspensión y pantalla"
-section = "Con poca batería"
-proof = "libpowerdevilcore.so"
-
-[[setting]]
-id = "low.sleep"
-title = "Al no usar el equipo"
-type = "enum"
-group = ["LowBattery", "SuspendAndShutdown"]
-key = "AutoSuspendAction"
-default = 1
-options = [
-  { value = 0, label = "Nada" },
-  { value = 1, label = "Suspender" },
-  { value = 2, label = "Hibernar" },
-  { value = 8, label = "Apagar" },
-]
-page = "Suspensión y pantalla"
-section = "Con poca batería"
-advanced = true
-proof = "libpowerdevilcore.so"
-
-[[setting]]
-id = "low.sleep_after"
-title = "Después de"
-type = "int"
-group = ["LowBattery", "SuspendAndShutdown"]
-key = "AutoSuspendIdleTimeoutSec"
-default = 300
-unit = "s"
-min = 60
-max = 36000
-step = 60
-page = "Suspensión y pantalla"
-section = "Con poca batería"
-advanced = true
-proof = "libpowerdevilcore.so"
-
-[[setting]]
-id = "low.button"
-title = "Botón de encendido"
-type = "enum"
-group = ["LowBattery", "SuspendAndShutdown"]
-key = "PowerButtonAction"
-default = 16
-options = [
-  { value = 0, label = "Nada" },
-  { value = 1, label = "Suspender" },
-  { value = 2, label = "Hibernar" },
-  { value = 8, label = "Apagar" },
-  { value = 16, label = "Preguntar qué hacer" },
-  { value = 32, label = "Bloquear la pantalla" },
-  { value = 64, label = "Apagar la pantalla" },
-]
-page = "Suspensión y pantalla"
-section = "Con poca batería"
-advanced = true
+page = "Conectado a la corriente"
+section = "Botones"
 proof = "libpowerdevilcore.so"

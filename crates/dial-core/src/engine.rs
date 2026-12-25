@@ -279,7 +279,7 @@ impl Snapshot {
 }
 
 /// Lowercase without Spanish/Latin accents.
-fn fold(s: &str) -> String {
+pub fn fold(s: &str) -> String {
     s.chars()
         .flat_map(char::to_lowercase)
         .map(|c| match c {
@@ -325,6 +325,8 @@ pub struct WriteReport {
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Mode {
     Write,
+    /// One more setting of a change that already has its entry.
+    Part,
     /// Goes back to the value before that entry.
     Undo(u128),
     /// The same for an unconfirmed change: no check may stop it.
@@ -334,7 +336,7 @@ enum Mode {
 impl Mode {
     fn undo_of(self) -> Option<u128> {
         match self {
-            Mode::Write => None,
+            Mode::Write | Mode::Part => None,
             Mode::Undo(id) | Mode::Revert(id) => Some(id),
         }
     }
@@ -366,6 +368,8 @@ pub struct Engine {
     snapshot: Arc<Snapshot>,
     pub history: History,
     pub paths: Paths,
+    /// What the next change must bring back with it when undone.
+    together: Vec<(Ref, Option<Value>)>,
 }
 
 impl Engine {
@@ -379,6 +383,7 @@ impl Engine {
         Engine {
             snapshot: Arc::default(),
             history: History::new(&paths.state_dir),
+            together: Vec::new(),
             paths,
         }
     }
@@ -465,6 +470,43 @@ impl Engine {
         self.write_inner(r, value, Mode::Write)
     }
 
+    /// Writes several settings as one change: undoing it brings back all of
+    /// them. If one fails, the ones already written go back.
+    pub fn write_all(&mut self, list: Vec<(Ref, Option<Value>)>) -> Result<WriteReport> {
+        let refs: Vec<Ref> = list.iter().map(|(r, _)| r.clone()).collect();
+        let before = self.snapshot.read(&refs);
+        let mut bundle = Vec::new();
+        let mut changes = Vec::new();
+        for ((r, v), now) in list.into_iter().zip(before) {
+            let old = now?.stored;
+            if old != v {
+                bundle.push((r.clone(), old));
+                changes.push((r, v));
+            }
+        }
+        self.together = bundle.clone();
+        let mut first = WriteReport::default();
+        for (i, (r, v)) in changes.into_iter().enumerate() {
+            let done = match first.entry.is_none() {
+                true => self.write_inner(&r, v, Mode::Write),
+                false => self.write_inner(&r, v, Mode::Part),
+            };
+            match done {
+                Ok(rep) if first.entry.is_none() => first = rep,
+                Ok(rep) => first.warnings.extend(rep.warnings),
+                Err(e) => {
+                    self.together.clear();
+                    for (r, old) in bundle.into_iter().take(i).rev() {
+                        let _ = self.write_inner(&r, old, Mode::Undo(first.entry.unwrap_or_default()));
+                    }
+                    return Err(e);
+                }
+            }
+        }
+        self.together.clear();
+        Ok(first)
+    }
+
     fn write_inner(&mut self, r: &Ref, value: Option<Value>, mode: Mode) -> Result<WriteReport> {
         let snap = self.snapshot();
         let (app, s) = snap.setting(r)?;
@@ -491,7 +533,7 @@ impl Engine {
         }
         let mut new = match value {
             // What was there before goes back as it was, even if it was odd.
-            Some(v) if mode != Mode::Write => Some(v),
+            Some(v) if mode.undo_of().is_some() => Some(v),
             Some(v) => Some(value::validate(s, &options_of(s), v).map_err(Error::Invalid)?),
             None => None,
         };
@@ -510,10 +552,10 @@ impl Engine {
             (None, None) => true,
             _ => false,
         };
-        if unchanged && mode == Mode::Write {
+        if unchanged && mode.undo_of().is_none() {
             return Ok(WriteReport::default());
         }
-        if mode == Mode::Write
+        if mode.undo_of().is_none()
             && src.format == Format::Kconfig
             && let (Some(b), Some(v)) = (base, &new)
             && !guard::fits(b, &value::plain(&value::encode(s, src.format, v)))
@@ -531,14 +573,17 @@ impl Engine {
             None => None,
         };
         // A theme changes many settings at once; undoing it needs them all.
-        let bundle: Vec<(Ref, Option<Value>)> = match mode {
-            Mode::Write => {
+        let mut bundle: Vec<(Ref, Option<Value>)> = match mode {
+            Mode::Write | Mode::Part => {
                 let refs: Vec<Ref> = s.bundle.iter().filter_map(|b| Ref::parse(b)).collect();
                 let now = snap.read(&refs);
                 refs.into_iter().zip(now).filter_map(|(r, v)| Some((r, v.ok()?.stored))).collect()
             }
             _ => Vec::new(),
         };
+        if mode == Mode::Write {
+            bundle.append(&mut self.together);
+        }
         // What applies now, for hooks that need it.
         let now = value::plain(new.as_ref().or(reading.fallback.as_ref()).unwrap_or(&Value::Null));
         let entry = Entry {
@@ -551,6 +596,7 @@ impl Engine {
             snapshot,
             undo_of: mode.undo_of(),
             bundle,
+            part: mode == Mode::Part,
         };
         let confirm = s.confirm && mode == Mode::Write;
         if confirm {
@@ -636,7 +682,12 @@ impl Engine {
 
     fn go_back(&mut self, id: u128, mode: Mode) -> Result<(Entry, WriteReport)> {
         let e = self.history.entry(id).cloned().ok_or(Error::NothingToUndo)?;
-        let mut report = self.write_inner(&Ref::new(&e.app, &e.setting), e.old.clone(), mode)?;
+        let mut report = match self.write_inner(&Ref::new(&e.app, &e.setting), e.old.clone(), mode) {
+            Ok(r) => r,
+            // The settings it overwrote say what there was before.
+            Err(_) if !e.bundle.is_empty() => WriteReport::default(),
+            Err(x) => return Err(x),
+        };
         for (at, old) in &e.bundle {
             let same = self.read(at).is_ok_and(|now| now.stored == *old);
             if !same && let Err(x) = self.write_inner(at, old.clone(), mode) {

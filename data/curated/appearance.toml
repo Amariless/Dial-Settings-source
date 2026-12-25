@@ -5,7 +5,7 @@
 "KDE.AutomaticLookAndFeelIdleInterval" = { t = "Segundos de inactividad antes de cambiar", s = "Tema claro y oscuro", unit = "s", min = 0, max = 600 }
 
 ["kde.landingpage_kdeglobals".settings]
-"KDE.LookAndFeelPackage" = { t = "Tema global", d = "Cambia de una vez colores, iconos, puntero y estilo.", s = "Tema global", options_from = "global-themes", write = ["plasma-apply-lookandfeel", "--apply", "{value}"], order = -20, bundle = ["kde.colors/General.ColorScheme", "kde.colors/General.AccentColor", "kde.iconssettingsbase/Icons.Theme", "kde.cursortheme/Mouse.cursorTheme", "kde.desktoptheme/Theme.name", "kde.style/KDE.widgetStyle", "kde.kwindecoration/org.kde.kdecoration2.library", "kde.kwindecoration/org.kde.kdecoration2.theme", "kde.splashscreen/KSplash.Theme"] }
+"KDE.LookAndFeelPackage" = { t = "Tema global", d = "Cambia de una vez colores, iconos, puntero y estilo.", s = "Tema global", options_from = "global-themes", write = ["plasma-apply-lookandfeel", "--apply", "{value}"], order = -20, bundle = ["kde.colors/General.ColorScheme", "kde.colors/General.AccentColor", "kde.iconssettingsbase/Icons.Theme", "kde.cursortheme/Mouse.cursorTheme", "kde.desktoptheme/Theme.name", "kde.style/KDE.widgetStyle", "kde.kwindecoration/org.kde.kdecoration2.library", "kde.kwindecoration/org.kde.kdecoration2.theme", "kde.splashscreen/KSplash.Theme"], view = "gallery" }
 "KDE.AutomaticLookAndFeel" = { t = "Cambiar el tema según la hora del día", s = "Tema claro y oscuro", order = -3 }
 "KDE.DefaultLightLookAndFeel" = { t = "Tema de día", s = "Tema claro y oscuro", options_from = "global-themes", depends = "KDE.AutomaticLookAndFeel", order = -2 }
 "KDE.DefaultDarkLookAndFeel" = { t = "Tema de noche", s = "Tema claro y oscuro", options_from = "global-themes", depends = "KDE.AutomaticLookAndFeel", order = -1 }
@@ -13,15 +13,15 @@
 "KDE.AnimationDurationFactor" = { t = "Duración de las animaciones", d = "1 es lo normal; 0 las quita y 2 las hace el doble de lentas.", topic = "effects", p = "Animaciones", min = 0, max = 4, step = 0.05, unit = "×", order = -10 }
 
 ["kde.desktoptheme".settings]
-"Theme.name" = { t = "Estilo de Plasma", d = "Aspecto del panel, los menús y los widgets.", s = "Tema global", options_from = "plasma-themes", write = ["plasma-apply-desktoptheme", "{value}"] }
+"Theme.name" = { t = "Estilo de Plasma", d = "Aspecto del panel, los menús y los widgets.", s = "Tema global", options_from = "plasma-themes", write = ["plasma-apply-desktoptheme", "{value}"], view = "gallery" }
 
 ["kde.splashscreen".settings]
-"KSplash.Theme" = { t = "Pantalla de bienvenida", d = "Lo que se ve mientras carga el escritorio.", s = "Inicio", options_from = "splash-screens", takes_effect = "session" }
+"KSplash.Theme" = { t = "Pantalla de bienvenida", d = "Lo que se ve mientras carga el escritorio.", s = "Inicio", options_from = "splash-screens", takes_effect = "session", view = "gallery" }
 "KSplash.Engine" = { t = "Mostrar la pantalla de bienvenida", s = "Inicio", type = "bool", on = "KSplashQML", off = "none", default = true, takes_effect = "session", advanced = false, order = -1 }
 
 ["kde.colors".settings]
-"General.ColorScheme" = { t = "Esquema de colores", options_from = "color-schemes", write = ["plasma-apply-colorscheme", "{value}"] }
-"General.AccentColor" = { t = "Color de acento", d = "Color de los elementos seleccionados y enlaces.", write = ["plasma-apply-colorscheme", "--accent-color", "{value}"] }
+"General.ColorScheme" = { t = "Esquema de colores", options_from = "color-schemes", write = ["plasma-apply-colorscheme", "{value}"], view = "gallery" }
+"General.AccentColor" = { t = "Color de acento", d = "Color de los elementos seleccionados y enlaces.", write = ["plasma-apply-colorscheme", "--accent-color", "{value}"], view = "swatches" }
 "General.accentColorFromWallpaper" = { t = "Tomar el acento del fondo de pantalla" }
 "General.LastUsedCustomAccentColor" = { hidden = true }
 
@@ -34,10 +34,10 @@
 "WM.activeFont" = { t = "Título de las ventanas", default = "Noto Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1" }
 
 ["kde.iconssettingsbase".settings]
-"Icons.Theme" = { t = "Tema de iconos", options_from = "icon-themes", write = ["libexec:plasma-changeicons", "{value}"] }
+"Icons.Theme" = { t = "Tema de iconos", options_from = "icon-themes", write = ["libexec:plasma-changeicons", "{value}"], view = "gallery" }
 
 ["kde.cursortheme".settings]
-"Mouse.cursorTheme" = { t = "Tema del puntero", options_from = "cursor-themes", write = ["plasma-apply-cursortheme", "{value}"] }
+"Mouse.cursorTheme" = { t = "Tema del puntero", options_from = "cursor-themes", write = ["plasma-apply-cursortheme", "{value}"], view = "gallery" }
 "Mouse.cursorSize" = { t = "Tamaño del puntero", unit = "px", min = 16, max = 128, step = 8, default = 24 }
 
 ["kde.style".settings]
@@ -50,11 +50,11 @@
 
 ["kde.kwindecoration".settings]
 "org.kde.kdecoration2.library" = { t = "Motor del marco", d = "Complemento que dibuja el borde y la barra de título.", advanced = true }
-"org.kde.kdecoration2.theme" = { t = "Tema del marco", advanced = true }
+"org.kde.kdecoration2.theme" = { t = "Marco", d = "Cómo se dibujan el borde y la barra de título de todas las ventanas.", advanced = false, order = -20, options_from = "window-frames", write = ["libexec:kwin-applywindowdecoration", "{value}"], bundle = ["kde.kwindecoration/org.kde.kdecoration2.library"], view = "gallery", with = ["kde.kwindecoration/org.kde.kdecoration2.library"] }
 "org.kde.kdecoration2.BorderSizeAuto" = { t = "Usar el borde que trae el tema", s = "Bordes", advanced = false }
 "org.kde.kdecoration2.BorderSize" = { t = "Grosor del borde", s = "Bordes", labels = { None = "Sin borde", NoSides = "Sin laterales", Tiny = "Mínimo", Normal = "Normal", Large = "Grande", VeryLarge = "Muy grande", Huge = "Enorme", VeryHuge = "Muy enorme", Oversized = "Gigante" } }
-"org.kde.kdecoration2.ButtonsOnLeft" = { t = "Botones a la izquierda", d = "Una letra por botón: M menú, S en todos los escritorios, E actividades, H ayuda, I minimizar, A maximizar, X cerrar, F mantener encima, B mantener debajo, _ espacio.", s = "Botones", advanced = false }
-"org.kde.kdecoration2.ButtonsOnRight" = { t = "Botones a la derecha", d = "Usa las mismas letras que a la izquierda.", s = "Botones", advanced = false }
+"org.kde.kdecoration2.ButtonsOnLeft" = { t = "Botones de la barra de título", d = "Arrastra cada botón a su lugar.", s = "Botones", advanced = false, order = -10, view = "titlebar", with = ["kde.kwindecoration/org.kde.kdecoration2.ButtonsOnRight"] }
+"org.kde.kdecoration2.ButtonsOnRight" = { t = "Botones a la derecha", d = "Una letra por botón, con las mismas de KDE.", s = "Botones", advanced = false }
 "org.kde.kdecoration2.CloseOnDoubleClickOnMenu" = { t = "Cerrar con doble clic en el botón de menú", s = "Botones" }
 "org.kde.kdecoration2.ShowToolTips" = { t = "Ayuda al pasar por los botones", s = "Botones" }
 "org.kde.kdecoration2.AlwaysShowExcludeFromCapture" = { t = "Mostrar siempre «Ocultar en capturas»", d = "Enseña el botón que saca la ventana de las capturas y grabaciones.", s = "Botones" }

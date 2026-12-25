@@ -37,6 +37,9 @@ pub struct Entry {
     /// Values of the other settings that this change overwrites.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub bundle: Vec<(Ref, Option<Value>)>,
+    /// Belongs to the change before it, which undoes both.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub part: bool,
 }
 
 /// Kept in memory and appended to disk. Reloaded when another process (the
@@ -135,7 +138,7 @@ impl History {
         self.entries
             .iter()
             .rev()
-            .find(|e| e.undo_of.is_none() && !undone.contains(&e.id))
+            .find(|e| e.undo_of.is_none() && !e.part && !undone.contains(&e.id))
     }
 
     fn prune(&self) {

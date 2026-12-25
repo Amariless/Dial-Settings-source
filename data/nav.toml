@@ -17,8 +17,8 @@ group = "desktop"
 title = "Apariencia"
 icon = "palette"
 description = "Temas, colores, tipografías, iconos y estilo de las aplicaciones."
-pages = ["Temas", "Colores", "Tipografía", "Iconos y puntero", "Marco de las ventanas", "Aplicaciones", "Aplicaciones GTK"]
-modules = { "" = "kcm_landingpage", "Temas" = "kcm_lookandfeel", "Colores" = "kcm_colors", "Tipografía" = "kcm_fonts", "Iconos y puntero" = "kcm_icons", "Marco de las ventanas" = "kcm_kwindecoration", "Aplicaciones" = "kcm_style", "Aplicaciones GTK" = "kcm_style" }
+pages = ["Temas", "Fondo de pantalla", "Colores", "Tipografía", "Iconos y puntero", "Marco de las ventanas", "Aplicaciones", "Aplicaciones GTK"]
+modules = { "" = "kcm_landingpage", "Temas" = "kcm_lookandfeel", "Fondo de pantalla" = "kcm_wallpaper", "Colores" = "kcm_colors", "Tipografía" = "kcm_fonts", "Iconos y puntero" = "kcm_icons", "Marco de las ventanas" = "kcm_kwindecoration", "Aplicaciones" = "kcm_style", "Aplicaciones GTK" = "kcm_style" }
 
 [[topic]]
 id = "effects"
@@ -77,10 +77,10 @@ modules = { "Monitores" = "kcm_kscreen", "Luz nocturna" = "kcm_nightlight", "Com
 [[topic]]
 id = "input"
 group = "device"
-title = "Ratón y teclado"
+title = "Ratón, teclado y atajos"
 icon = "keyboard"
-description = "Dispositivos de entrada, distribución y velocidad."
-pages = ["Ratón", "Panel táctil", "Teclado", "Distribución", "Clics y arrastre", "Teclado en pantalla"]
+description = "Atajos, distribución del teclado, puntero y velocidad."
+pages = ["Atajos", "Ratón", "Panel táctil", "Teclado", "Distribución", "Clics y arrastre", "Teclado en pantalla"]
 modules = { "Ratón" = "kcm_mouse", "Panel táctil" = "kcm_touchpad", "Teclado" = "kcm_keyboard", "Distribución" = "kcm_keyboard", "Atajos" = "kcm_keys", "Clics y arrastre" = "kcm_workspace", "Teclado en pantalla" = "kcm_virtualkeyboard", "Mando de juego" = "kcm_gamecontroller" }
 
 [[topic]]
@@ -107,7 +107,7 @@ group = "device"
 title = "Energía"
 icon = "battery"
 description = "Suspensión, apagado de pantalla y rendimiento."
-pages = ["Rendimiento", "Suspensión y pantalla"]
+pages = ["Conectado a la corriente", "Con batería", "Con poca batería", "Rendimiento", "Botones y tapa"]
 modules = { "" = "kcm_powerdevilprofilesconfig" }
 
 [[topic]]
@@ -185,15 +185,15 @@ group = "projects"
 title = "Caelestia"
 icon = "moon"
 description = "El shell que dibuja la barra, el lanzador, el panel y los avisos."
-pages = [
-  "Tema y efectos", "Colores avanzados", "Ajustes del fondo de pantalla", "Reloj",
-  "Panel", "Barra de tareas", "Dock", "Espacios de trabajo", "Iconos de estado", "Bandeja del sistema", "Ajuste de escala por elemento",
-  "Lanzador", "Menú de aplicaciones", "Escritorio", "Barra lateral", "Panel de utilidades", "Ajustes rápidos", "Atajos rápidos", "Atajo rápido",
-  "OSD", "Notificaciones emergentes", "Comportamiento de notificaciones", "Eventos emergentes", "Sonidos",
-  "Vista general", "Selector de ventanas", "Mosaico de ventanas", "Complementos del escritorio",
-  "Pantalla de bloqueo", "Pantalla de bienvenida", "Sesión", "Mantener despierto", "Modo de juego", "Sesiones de concentración",
-  "Multimedia", "Rendimiento", "Captura de pantalla", "Quick Share", "Asistente IA", "GitHub", "Presencia enriquecida de Discord",
-  "Servicios del sistema", "Accesibilidad", "Actualizaciones", "Configuración de Nexus",
+# With blocks, the pages of the same block are tabs. A page that is in none
+# goes to the last one.
+blocks = [
+  { title = "Aspecto", pages = ["Tema y efectos", "Colores avanzados", "Ajustes del fondo de pantalla", "Reloj", "Escritorio", "Complementos del escritorio", "Accesibilidad"] },
+  { title = "Barra y dock", pages = ["Barra de tareas", "Dock", "Espacios de trabajo", "Iconos de estado", "Bandeja del sistema", "Ajuste de escala por elemento"] },
+  { title = "Lanzador y paneles", pages = ["Lanzador", "Menú de aplicaciones", "Panel", "Barra lateral", "Panel de utilidades", "Ajustes rápidos", "Atajos rápidos", "Atajo rápido"] },
+  { title = "Avisos", pages = ["Notificaciones emergentes", "Comportamiento de notificaciones", "Eventos emergentes", "OSD", "Sonidos"] },
+  { title = "Ventanas y sesión", pages = ["Vista general", "Selector de ventanas", "Mosaico de ventanas", "Pantalla de bloqueo", "Pantalla de bienvenida", "Sesión", "Mantener despierto", "Modo de juego", "Sesiones de concentración"] },
+  { title = "Servicios", pages = ["Servicios del sistema", "Multimedia", "Rendimiento", "Captura de pantalla", "Quick Share", "Asistente IA", "GitHub", "Presencia enriquecida de Discord", "Actualizaciones", "Configuración de Nexus"] },
 ]
 
 [[topic]]

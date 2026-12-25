@@ -2,6 +2,7 @@ mod add;
 mod cli;
 mod icons;
 mod order;
+mod previews;
 mod theme;
 mod ui;
 

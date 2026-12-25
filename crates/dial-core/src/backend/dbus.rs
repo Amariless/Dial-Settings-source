@@ -9,7 +9,7 @@ use zbus::zvariant::{OwnedValue, Value as Z};
 
 const PROPS: &str = "org.freedesktop.DBus.Properties";
 
-fn bus() -> Result<&'static Connection, String> {
+pub fn bus() -> Result<&'static Connection, String> {
     static BUS: OnceLock<Result<Connection, String>> = OnceLock::new();
     BUS.get_or_init(|| Connection::session().map_err(|e| e.to_string()))
         .as_ref()
@@ -23,6 +23,9 @@ pub fn split(target: &str) -> (&str, &str) {
 
 pub fn read_all(target: &str, path: &str) -> Result<HashMap<String, Value>, String> {
     let (service, iface) = split(target);
+    if iface.starts_with('@') {
+        return super::live::read(target);
+    }
     let p = Proxy::new(bus()?, service, path, PROPS).map_err(|e| e.to_string())?;
     let all: HashMap<String, OwnedValue> = p.call("GetAll", &(iface)).map_err(|e| e.to_string())?;
     Ok(all.into_iter().map(|(k, v)| (k, to_json(&v))).collect())
@@ -30,6 +33,9 @@ pub fn read_all(target: &str, path: &str) -> Result<HashMap<String, Value>, Stri
 
 pub fn write(target: &str, path: &str, prop: &str, value: &Value) -> Result<(), String> {
     let (service, iface) = split(target);
+    if iface.starts_with('@') {
+        return super::live::write(target, prop, value);
+    }
     let p = Proxy::new(bus()?, service, path, PROPS).map_err(|e| e.to_string())?;
     let cur: OwnedValue = p.call("Get", &(iface, prop)).map_err(|e| e.to_string())?;
     let new = like(&cur, value).ok_or_else(|| crate::tr!("{} no encaja en esta propiedad", value))?;
@@ -46,6 +52,7 @@ fn arguments(args: &[String]) -> Result<Option<zbus::zvariant::Structure<'static
     for a in args {
         b = match a.strip_prefix("int32:").map(str::parse::<i32>) {
             Some(Ok(n)) => b.add_field(n),
+            _ if a == "bool:true" || a == "bool:false" => b.add_field(a == "bool:true"),
             _ => b.add_field(a.clone()),
         };
     }
@@ -80,7 +87,7 @@ pub fn signal(path: &str, signal: &str, args: &[String]) -> Result<(), String> {
     .map_err(|e| e.to_string())
 }
 
-fn to_json(v: &Z) -> Value {
+pub fn to_json(v: &Z) -> Value {
     match v {
         Z::Bool(b) => (*b).into(),
         Z::U8(n) => (*n).into(),
@@ -95,6 +102,7 @@ fn to_json(v: &Z) -> Value {
         Z::ObjectPath(s) => s.as_str().into(),
         Z::Value(inner) => to_json(inner),
         Z::Array(a) => a.iter().map(to_json).collect::<Vec<_>>().into(),
+        Z::Structure(s) => s.fields().iter().map(to_json).collect::<Vec<_>>().into(),
         _ => Value::Null,
     }
 }

@@ -15,6 +15,37 @@ export struct Page {
     count: string,
 }
 
+// One picture of a gallery.
+export struct Tile {
+    label: string,
+    // image | scheme | strip
+    look: string,
+    picture: image,
+    ready: bool,
+    // Of a color scheme: window, list, text, accent, title bar.
+    window: color,
+    view: color,
+    ink: color,
+    accent: color,
+    header: color,
+    index: int,
+    current: bool,
+}
+
+// A piece of the other visual editors: a button, a screen, a desktop…
+export struct Cell {
+    label: string,
+    detail: string,
+    kind: string,
+    index: int,
+    on: bool,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    tint: color,
+}
+
 export struct Row {
     // heading | bool | number | select | segments | text | color | font | path | info | action
     // | more (shows the advanced ones)
@@ -47,6 +78,18 @@ export struct Row {
     depth: int,
     children: int,
     expanded: bool,
+    // Visual editor used instead of a control, and what it shows.
+    view: string,
+    tiles: [Tile],
+    cells: [Cell],
+    // Pictures left out until asked for.
+    more: int,
+    wide: float,
+    tall: float,
+    // Waiting for a change to be applied.
+    pending: bool,
+    // Family of a font, to show it at work.
+    sample: string,
     // Position inside its block, for rounded corners and separators.
     first: bool,
     last: bool,
@@ -61,6 +104,8 @@ export struct Choice {
     detail: string,
     index: int,
     current: bool,
+    // Shown with this font.
+    family: string,
 }
 
 export struct Draft {
@@ -78,11 +123,21 @@ export struct Draft {
 export global Actions {
     callback topic(int);
     callback page(int);
+    callback block(int);
     callback search(string);
+    // Words that the lines of a long page must have.
+    callback filter-page(string);
     callback set-bool(int, bool);
     callback set-number(int, float);
     callback set-text(int, string);
     callback set-index(int, int);
+    // From the visual editors: row, what, and the pieces involved.
+    callback act(int, string, int, int);
+    callback act-text(int, string, int, string);
+    // Pressed keys for a shortcut: name of the key and modifiers.
+    callback capture(int);
+    callback pressed(string, bool, bool, bool, bool);
+    callback stop-capture();
     callback reset(int);
     callback run(int);
     callback leave(int);

@@ -1,6 +1,9 @@
 //! Connects the window to the service. Holds what is being shown; every
 //! value comes from the service and every change goes through it.
 
+#[path = "views.rs"]
+mod views;
+
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
@@ -8,7 +11,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use dial_core::backend::command;
-use dial_core::engine::options_of;
+use dial_core::engine::{fold, options_of};
 use dial_core::nav::place;
 use dial_core::provider::modules;
 use dial_core::value::{find_option, plain};
@@ -46,6 +49,10 @@ struct Item {
 enum Picking {
     Setting(Ref),
     Topic,
+    /// What one edge of the screen does.
+    Edge(Ref, usize),
+    /// A keyboard layout to add.
+    Layout(Ref),
 }
 
 struct Ui {
@@ -77,6 +84,13 @@ struct Ui {
     goto: Option<String>,
     toast: Timer,
     countdown: Timer,
+    views: views::Views,
+    /// Keys of shortcuts, ready to draw.
+    caps: HashMap<String, ModelRc<SharedString>>,
+    /// Only lines with these words, on long pages.
+    filter: String,
+    soon: Timer,
+    limit: Timer,
 }
 
 thread_local! {
@@ -166,6 +180,11 @@ pub fn run(start: Start) -> Result<(), Box<dyn std::error::Error>> {
         goto: start.goto,
         toast: Timer::default(),
         countdown: Timer::default(),
+        views: Default::default(),
+        caps: HashMap::new(),
+        filter: String::new(),
+        soon: Timer::default(),
+        limit: Timer::default(),
     }));
     with(move |u| {
         u.win.set_advanced(u.advanced);
@@ -183,12 +202,37 @@ pub fn run(start: Start) -> Result<(), Box<dyn std::error::Error>> {
 fn connect(win: &MainWindow) {
     let a = win.global::<Actions>();
     a.on_topic(|i| with(move |u| u.open(i as usize, 0)));
-    a.on_page(|i| with(move |u| u.open(u.topic, i as usize)));
+    a.on_page(|i| {
+        with(move |u| {
+            let start = u.snap.nav.block(u.topic, u.page).map_or(0, |b| b.1);
+            u.open(u.topic, start + i as usize);
+        })
+    });
+    a.on_block(|i| {
+        with(move |u| {
+            let blocks = u.snap.nav.topics.get(u.topic).map(|t| &t.blocks[..i as usize]);
+            let start = blocks.into_iter().flatten().map(|b| b.pages.len()).sum();
+            u.open(u.topic, start);
+        })
+    });
     a.on_search(|q| with(move |u| u.search(&q)));
     a.on_set_bool(|i, v| with(move |u| u.set(i, v.into())));
     a.on_set_number(|i, v| with(move |u| u.set_number(i, v)));
     a.on_set_text(|i, t| with(move |u| u.set(i, t.as_str().into())));
     a.on_set_index(|i, n| with(move |u| u.set_index(i, n as usize)));
+    a.on_act(|i, what, a, b| with(move |u| u.act(i, &what, a, b)));
+    a.on_act_text(|i, what, a, t| with(move |u| u.act_text(i, &what, a, &t)));
+    a.on_capture(|i| with(move |u| u.start_capture(i)));
+    a.on_pressed(|t, ctrl, alt, shift, meta| with(move |u| u.pressed(&t, ctrl, alt, shift, meta)));
+    a.on_stop_capture(|| with(|u| u.stop_capture()));
+    a.on_filter_page(|t| {
+        with(move |u| {
+            u.filter = t.to_string();
+            u.layout();
+            u.load();
+            u.win.invoke_scroll_to(0.0);
+        })
+    });
     a.on_reset(|i| with(move |u| u.reset(i)));
     a.on_run(|i| with(move |u| u.run_action(i)));
     a.on_leave(|i| with(move |u| u.leave(i)));
@@ -299,7 +343,7 @@ impl Ui {
             }
             Event::Options(r, v) => {
                 self.options.insert(r.clone(), v);
-                if matches!(&self.picking, Some(Picking::Setting(p)) if *p == r) {
+                if matches!(&self.picking, Some(Picking::Setting(p) | Picking::Layout(p)) if *p == r) {
                     self.show_choices("");
                 }
                 self.refresh();
@@ -432,6 +476,8 @@ impl Ui {
         self.query.clear();
         self.win.set_query("".into());
         self.marked = None;
+        self.filter.clear();
+        self.win.set_page_filter("".into());
         (self.topic, self.page) = (topic, page);
         self.show_place();
         self.layout();
@@ -446,18 +492,28 @@ impl Ui {
         self.win.set_topic(self.topic as i32);
         self.win.set_topic_title(t.title.as_str().into());
         self.win.set_topic_description(t.description.as_str().into());
-        let pages: Vec<Page> = t
-            .pages
-            .iter()
-            .map(|p| Page {
-                title: p.title.as_str().into(),
-                count: p.items().count().to_string().into(),
-            })
-            .collect();
+        let entry = |title: &str, count: usize| Page {
+            title: title.into(),
+            count: count.to_string().into(),
+        };
+        let size = |p: &dial_core::nav::Page| p.items().count();
+        let (block, start) = self.snap.nav.block(self.topic, self.page).unwrap_or((0, 0));
+        let within = t.blocks.get(block).map_or(t.pages.len(), |b| b.pages.len());
+        let pages: Vec<Page> = t.pages[start..start + within].iter().map(|p| entry(&p.title, size(p))).collect();
+        let mut from = 0;
+        let mut blocks = Vec::new();
+        for b in &t.blocks {
+            let all = &t.pages[from..from + b.pages.len()];
+            blocks.push(entry(&b.title, all.iter().map(size).sum()));
+            from += b.pages.len();
+        }
+        self.win.set_block(0);
+        self.win.set_blocks(ModelRc::new(VecModel::from(blocks)));
+        self.win.set_block(block as i32);
         // Setting `page` first would point past the end of a shorter list.
         self.win.set_page(0);
         self.win.set_pages(ModelRc::new(VecModel::from(pages)));
-        self.win.set_page(self.page as i32);
+        self.win.set_page((self.page - start) as i32);
         self.win.set_has_kde(self.module_at(self.topic, self.page).is_some());
     }
 
@@ -582,7 +638,12 @@ impl Ui {
             }
         }
         self.refresh();
+        // Counted without the filter, or it would take itself away.
+        let size = self.snap.nav.topics.get(self.topic).and_then(|t| t.pages.get(self.page));
+        let long = self.query.is_empty() && size.is_some_and(|p| p.items().count() > 60);
+        self.win.set_filterable(long);
         let text = match () {
+            _ if !self.filter.is_empty() => tr!("Nada coincide. Prueba con otra palabra."),
             _ if !self.query.is_empty() => tr!("Nada coincide. Prueba con otra palabra."),
             _ if self.snap.apps.is_empty() => tr!("Buscando los ajustes del equipo…"),
             _ => tr!("Esta página está vacía."),
@@ -606,6 +667,20 @@ impl Ui {
                 self.errors.contains_key(r)
             }
         };
+        let absorbed = match self.editing {
+            true => HashSet::new(),
+            false => self.absorbed(p),
+        };
+        let words = fold(&self.filter);
+        let matches = |r: &Ref, section: &str| {
+            let title = self.title(r);
+            let value = match self.values.get(r) {
+                Some(Ok(v)) => v.effective().map(plain).unwrap_or_default(),
+                _ => String::new(),
+            };
+            let t = fold(&format!("{title} {section} {value}"));
+            words.split_whitespace().all(|w| t.contains(w))
+        };
         let mut out = Vec::new();
         let mut advanced = 0;
         for sec in &p.sections {
@@ -617,6 +692,11 @@ impl Ui {
                     continue;
                 }
                 skip = None;
+                if absorbed.contains(&it.at)
+                    || !words.is_empty() && !matches(&it.at, sec.title.as_deref().unwrap_or(""))
+                {
+                    continue;
+                }
                 if !wanted(&it.at) {
                     advanced += 1;
                     continue;
@@ -677,6 +757,11 @@ impl Ui {
                 && seen.insert(p.clone())
             {
                 refs.push(p);
+            }
+            for w in self.companions(&r) {
+                if seen.insert(w.clone()) {
+                    refs.push(w);
+                }
             }
             if seen.insert(r.clone()) {
                 refs.push(r);
@@ -807,13 +892,18 @@ impl Ui {
         if known && value.is_null() && matches!(s.kind, Kind::Bool | Kind::Int | Kind::Float) {
             notes.push(tr!("Sin definir: lo decide el programa"));
         }
+        // What the other editors show can't be told in a line.
         if row.modified
+            && matches!(s.view.as_deref(), None | Some("gallery"))
             && let Some(d) = reading_default(self.values.get(&it.at))
             && let Some(t) = self.describe(&it.at, s, &d)
         {
             notes.push(tr!("De fábrica: {}", t));
         }
         row.notes = notes.join(" · ").into();
+        if known && !row.locked && !it.context && !self.editing {
+            self.view(&mut row, &it.at, s, &value);
+        }
         row
     }
 
@@ -874,11 +964,18 @@ impl Ui {
                 let mut p = text.split(',');
                 row.kind = "font".into();
                 let family = p.next().unwrap_or("").to_string();
+                row.sample = family.as_str().into();
                 row.number = p.next().and_then(|x| x.trim().parse().ok()).unwrap_or(0.0);
                 row.text = match family.is_empty() {
                     true => tr!("Sin definir").into(),
                     false => family.into(),
                 };
+            }
+            Kind::Keys => {
+                row.kind = "keys".into();
+                let caps = self.caps.entry(text);
+                let caps = caps.or_insert_with_key(|t| ModelRc::new(VecModel::from(views::chips(t))));
+                row.options = caps.clone();
             }
             Kind::Path => row.kind = "path".into(),
             Kind::Info => {
@@ -933,9 +1030,32 @@ impl Ui {
         self.layout();
     }
 
+    /// Settings that change together, and are undone together.
+    fn write_all(&mut self, list: Vec<(Ref, Option<Value>)>) {
+        for (r, v) in &list {
+            if let Some(Ok(reading)) = self.values.get_mut(r) {
+                reading.stored = v.clone();
+            }
+            self.errors.remove(r);
+        }
+        if let Some((first, _)) = list.first() {
+            *self.writing.entry(first.clone()).or_default() += 1;
+            self.service.send(Request::WriteAll(list));
+            self.layout();
+        }
+    }
+
     fn reset(&mut self, i: i32) {
-        if let Some(r) = self.item(i) {
-            self.write(r, None);
+        let Some(r) = self.item(i) else { return };
+        let mut all = vec![(r.clone(), None)];
+        // What a visual editor shows goes back whole.
+        if self.snap.setting(&r).is_ok_and(|(_, s)| s.view.is_some()) {
+            let changed = self.companions(&r).into_iter().filter(|r| self.modified(r));
+            all.extend(changed.map(|r| (r, None)));
+        }
+        match all.len() {
+            1 => self.write(r, None),
+            _ => self.write_all(all),
         }
     }
 
@@ -1078,8 +1198,12 @@ impl Ui {
                 let _ = slint::invoke_from_event_loop(move || with(|u| u.event(Event::Options(r, v))));
             });
         }
-        self.win.set_picker_title(s.title.as_str().into());
-        self.picking = Some(Picking::Setting(r));
+        self.pick(Picking::Setting(r), &s.title);
+    }
+
+    fn pick(&mut self, what: Picking, title: &str) {
+        self.win.set_picker_title(title.into());
+        self.picking = Some(what);
         self.show_choices("");
         self.win.set_picker_open(true);
     }
@@ -1099,7 +1223,8 @@ impl Ui {
                 let at = titles.iter().position(|t| t.0 == now.as_str());
                 (titles, at)
             }
-            Some(Picking::Setting(r)) => {
+            Some(Picking::Edge(r, i)) => self.edge_choices(r, *i),
+            Some(Picking::Setting(r) | Picking::Layout(r)) => {
                 let Ok((_, s)) = self.snap.setting(r) else { return };
                 let options = match s.kind {
                     Kind::Font => self.options.get(r).cloned().unwrap_or_default(),
@@ -1118,6 +1243,10 @@ impl Ui {
                 (options.into_iter().map(|o| (o.label, plain(&o.value))).collect(), at)
             }
         };
+        let fonts = match &self.picking {
+            Some(Picking::Setting(r)) => self.snap.setting(r).is_ok_and(|(_, s)| s.kind == Kind::Font),
+            _ => false,
+        };
         let words = filter.to_lowercase();
         self.win.set_choice_total(all.len() as i32);
         let shown: Vec<Choice> = all
@@ -1134,6 +1263,7 @@ impl Ui {
                 } else {
                     value.into()
                 },
+                family: if fonts { label.as_str().into() } else { "".into() },
                 label: label.into(),
                 index: i as i32,
                 current: current == Some(i),
@@ -1151,6 +1281,14 @@ impl Ui {
                     let mut d = self.win.get_draft();
                     d.topic = t.title.as_str().into();
                     self.win.set_draft(d);
+                }
+            }
+            Some(Picking::Edge(r, edge)) => self.choose_edge(&r, edge, i),
+            Some(Picking::Layout(r)) => {
+                let snap = self.snap.clone();
+                let Ok((_, s)) = snap.setting(&r) else { return };
+                if let Some(o) = self.options_for(&r, s).get(i) {
+                    self.add_layout(&r, plain(&o.value));
                 }
             }
             Some(Picking::Setting(r)) => {
@@ -1322,6 +1460,7 @@ impl Ui {
     fn describe(&self, r: &Ref, s: &Setting, v: &Value) -> Option<String> {
         let t = match (s.kind, v) {
             (Kind::Bool, Value::Bool(b)) => if *b { tr!("activado") } else { tr!("desactivado") },
+            (Kind::Keys, _) => plain(v).replace(dial_core::keys::BETWEEN, ", "),
             (Kind::Enum, _) => {
                 find_option(&options_of_known(self, r, s), v).map_or_else(|| plain(v), |o| o.label.clone())
             }

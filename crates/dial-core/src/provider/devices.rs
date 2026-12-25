@@ -45,7 +45,7 @@ pub fn screens() -> Vec<Descriptor> {
     let Some(text) = run(&read) else {
         return Vec::new();
     };
-    let mut setting = Vec::new();
+    let mut setting = vec![super::live::arrangement()];
     for block in text.split("Output: ").skip(1) {
         let mut head = block.lines().next().unwrap_or("").split_whitespace();
         let (Some(_), Some(name)) = (head.next(), head.next()) else {

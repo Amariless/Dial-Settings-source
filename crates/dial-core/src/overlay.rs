@@ -120,6 +120,10 @@ pub struct SettingPatch {
     pub bundle: Option<Vec<String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub proof: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub with: Option<Vec<String>>,
 }
 
 impl SettingPatch {
@@ -176,7 +180,8 @@ impl SettingPatch {
             takes_effect,
             confirm,
             apply,
-            bundle
+            bundle,
+            with
         );
         set_opt!(
             description,
@@ -194,7 +199,8 @@ impl SettingPatch {
             options_from,
             depends,
             write,
-            proof
+            proof,
+            view
         );
         if let Some(labels) = &self.labels {
             // Keep stored numbers as numbers ("0" -> 0) when the kind was int.
@@ -211,7 +217,7 @@ impl SettingPatch {
                 .collect();
             s.kind = Kind::Enum;
         }
-        if self.options_from.is_some() {
+        if self.options_from.is_some() && self.kind.is_none() {
             s.kind = Kind::Enum;
         }
         // An empty string in an overlay clears the text.

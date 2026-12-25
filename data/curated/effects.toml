@@ -641,3 +641,78 @@ depends = "mousemark.enabled"
 apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "mousemark"]]
 proof = "qt6/plugins/kwin/effects/configs/kwin_mousemark_config.so"
 
+# Edges of the screen that open an effect; the map of edges shows them.
+[["kwin.effects".setting]]
+id = "overview.BorderActivate"
+title = "Vista general"
+description = "Bordes de la pantalla que lo abren, con los números de KWin."
+type = "list"
+group = "Effect-overview"
+key = "BorderActivate"
+topic = "windows"
+page = "Bordes de la pantalla"
+section = "Efectos"
+default = ["7"]
+advanced = true
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "overview"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_overview_config.so"
+
+[["kwin.effects".setting]]
+id = "overview.GridBorderActivate"
+title = "Cuadrícula de escritorios"
+description = "Bordes de la pantalla que lo abren, con los números de KWin."
+type = "list"
+group = "Effect-overview"
+key = "GridBorderActivate"
+topic = "windows"
+page = "Bordes de la pantalla"
+section = "Efectos"
+default = []
+advanced = true
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "overview"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_overview_config.so"
+
+[["kwin.effects".setting]]
+id = "windowview.BorderActivateAll"
+title = "Todas las ventanas"
+description = "Bordes de la pantalla que lo abren, con los números de KWin."
+type = "list"
+group = "Effect-windowview"
+key = "BorderActivateAll"
+topic = "windows"
+page = "Bordes de la pantalla"
+section = "Efectos"
+default = []
+advanced = true
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "windowview"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_windowview_config.so"
+
+[["kwin.effects".setting]]
+id = "windowview.BorderActivate"
+title = "Ventanas de este escritorio"
+description = "Bordes de la pantalla que lo abren, con los números de KWin."
+type = "list"
+group = "Effect-windowview"
+key = "BorderActivate"
+topic = "windows"
+page = "Bordes de la pantalla"
+section = "Efectos"
+default = []
+advanced = true
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "windowview"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_windowview_config.so"
+
+[["kwin.effects".setting]]
+id = "windowview.BorderActivateClass"
+title = "Ventanas de la misma aplicación"
+description = "Bordes de la pantalla que lo abren, con los números de KWin."
+type = "list"
+group = "Effect-windowview"
+key = "BorderActivateClass"
+topic = "windows"
+page = "Bordes de la pantalla"
+section = "Efectos"
+default = []
+advanced = true
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "windowview"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_windowview_config.so"

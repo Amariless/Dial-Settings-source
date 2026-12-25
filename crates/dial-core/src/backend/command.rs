@@ -9,7 +9,7 @@ use super::dbus;
 use crate::tr;
 
 pub const PLACEHOLDER: &str = "{value}";
-pub const READ_TIMEOUT: Duration = Duration::from_secs(4);
+pub const READ_TIMEOUT: Duration = Duration::from_secs(8);
 /// Long enough for a polkit password prompt.
 pub const WRITE_TIMEOUT: Duration = Duration::from_secs(120);
 
@@ -23,6 +23,7 @@ pub fn run(argv: &[String], timeout: Duration) -> Result<String, String> {
         ("@signal", [path, name, rest @ ..]) => {
             return dbus::signal(path, name, rest).map(|()| String::new());
         }
+        ("@screens", [want]) => return run(&super::screens::arguments(want)?, timeout),
         // "@when true ...": only for one of the two values of a switch.
         ("@when", [want, got, rest @ ..]) => {
             return if want == got { run(rest, timeout) } else { Ok(String::new()) };
