@@ -33,3 +33,6 @@ serde_json.workspace = true
 [features]
 # Reload ui/*.slint while the app runs: cargo run --features live-preview
 live-preview = ["slint/live-preview"]
+
+[dev-dependencies]
+tempfile = "3"

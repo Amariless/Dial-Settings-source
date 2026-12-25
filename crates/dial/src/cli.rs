@@ -6,7 +6,6 @@ use clap::Subcommand;
 use dial_core::backend::{command, dbus};
 use dial_core::descriptor::OptionsFrom;
 use dial_core::engine::options_of;
-use dial_core::service::CONFIRM_SECONDS;
 use dial_core::value::plain;
 use dial_core::{Descriptor, Engine, Event, Kind, Paths, Reading, Ref, Request, Service, guard, options, provider};
 use serde_json::Value;
@@ -312,9 +311,15 @@ pub fn run(cmd: Cmd) -> Res {
             hold_shortcuts(false);
         }
         Cmd::Guard => {
-            // A little later than the window, which reverts by itself.
-            std::thread::sleep(std::time::Duration::from_secs(CONFIRM_SECONDS + 3));
-            engine().recover();
+            let paths = Paths::from_env();
+            // Gone once answered or reverted by the window.
+            while dial_core::engine::pending(&paths).exists() {
+                std::thread::sleep(std::time::Duration::from_secs(1));
+                if dial_core::engine::overdue(&paths).is_some() {
+                    engine().recover();
+                    break;
+                }
+            }
         }
         Cmd::Bench => bench(),
     }
@@ -322,7 +327,13 @@ pub fn run(cmd: Cmd) -> Res {
 }
 
 fn write(r: &Ref, value: Option<Value>) -> Res {
-    let rep = engine_for(r).write(r, value)?;
+    let mut e = engine_for(r);
+    let rep = e.write(r, value)?;
+    if rep.confirm {
+        // Asked for by hand, and nobody here to answer: left alone, the next
+        // window to open would take it back.
+        e.settle();
+    }
     if rep.entry.is_none() {
         println!("unchanged");
     }

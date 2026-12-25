@@ -13,7 +13,7 @@ use serde_json::Value;
 use crate::descriptor::{EnumOption, Format};
 use crate::engine::{Engine, Paths, Scan, Snapshot, options_of, scan};
 use crate::error::Error;
-use crate::fsutil::expand;
+use crate::fsutil::{expand, real_target};
 use crate::guard::Lock;
 use crate::nav::Ref;
 use crate::overlay::Overlay;
@@ -114,8 +114,10 @@ fn run(paths: Paths, rx: Receiver<Request>, tx: Sender<Request>, sink: Sink) {
     let recovered = engine.recover();
     sink(Event::Catalog(engine.snapshot()));
     sink(Event::CanUndo(engine.history.last_undoable().is_some()));
-    if let Some(r) = recovered {
-        report(&engine, &sink, r, Ok(Vec::new()), true);
+    if let Some((r, done)) = recovered {
+        // Now somebody knows, even if it failed.
+        engine.settle();
+        report(&engine, &sink, r, done.map(|d| d.warnings), true);
     }
     // The real scan, including the rest of ~/.config, runs on the side.
     let start_scan = |paths: Paths, tx: Sender<Request>| {
@@ -125,7 +127,7 @@ fn run(paths: Paths, rx: Receiver<Request>, tx: Sender<Request>, sink: Sink) {
     let mut watcher = None;
 
     // (journal id, target, deadline) of the change waiting for a yes.
-    let mut pending: Option<(u128, Ref, Instant)> = None;
+    let mut pending: Option<Pending> = None;
     loop {
         let req = match &pending {
             None => match rx.recv() {
@@ -163,19 +165,7 @@ fn run(paths: Paths, rx: Receiver<Request>, tx: Sender<Request>, sink: Sink) {
                     sink(Event::ConfirmDone { reverted: false });
                 }
                 let res = engine.write(&target, value);
-                if let Ok(rep) = &res
-                    && let (true, Some(id)) = (rep.confirm, rep.entry)
-                {
-                    pending = Some((
-                        id,
-                        target.clone(),
-                        Instant::now() + Duration::from_secs(CONFIRM_SECONDS),
-                    ));
-                    sink(Event::ConfirmNeeded {
-                        target: target.clone(),
-                        seconds: CONFIRM_SECONDS,
-                    });
-                }
+                pending = ask(&res, &target, &sink);
                 // KDE was updated under our feet: look at it again.
                 if matches!(&res, Err(Error::Locked(Lock::Changed | Lock::Gone))) {
                     start_scan(engine.paths.clone(), tx.clone());
@@ -186,8 +176,13 @@ fn run(paths: Paths, rx: Receiver<Request>, tx: Sender<Request>, sink: Sink) {
                 let Some((target, _)) = list.first().cloned() else {
                     continue;
                 };
-                let res = engine.write_all(list).map(|r| r.warnings);
-                report(&engine, &sink, target, res, false);
+                if pending.take().is_some() {
+                    engine.settle();
+                    sink(Event::ConfirmDone { reverted: false });
+                }
+                let res = engine.write_all(list);
+                pending = ask(&res, &target, &sink);
+                report(&engine, &sink, target, res.map(|r| r.warnings), false);
             }
             Request::Undo => {
                 if pending.take().is_some() {
@@ -205,6 +200,8 @@ fn run(paths: Paths, rx: Receiver<Request>, tx: Sender<Request>, sink: Sink) {
                         engine.settle();
                     } else {
                         let res = engine.revert(id).map(|(_, r)| r.warnings);
+                        // If it failed, the user is about to read it.
+                        engine.settle();
                         report(&engine, &sink, target, res, true);
                     }
                     sink(Event::ConfirmDone { reverted: !keep });
@@ -239,6 +236,19 @@ fn run(paths: Paths, rx: Receiver<Request>, tx: Sender<Request>, sink: Sink) {
             }
         }
     }
+}
+
+type Pending = (u128, Ref, Instant);
+
+/// Starts the countdown if the change is one of the risky ones.
+fn ask(res: &crate::Result<crate::engine::WriteReport>, target: &Ref, sink: &Sink) -> Option<Pending> {
+    let rep = res.as_ref().ok().filter(|r| r.confirm)?;
+    sink(Event::ConfirmNeeded {
+        target: target.clone(),
+        seconds: CONFIRM_SECONDS,
+    });
+    let end = Instant::now() + Duration::from_secs(CONFIRM_SECONDS);
+    Some((rep.entry?, target.clone(), end))
 }
 
 fn report(engine: &Engine, sink: &Sink, target: Ref, res: crate::Result<Vec<String>>, undone: bool) {
@@ -289,8 +299,11 @@ fn watch(snap: &Snapshot, paths: &Paths, tx: &Sender<Request>) -> Option<Watch> 
         .iter()
         .flat_map(|a| &a.merged.source)
         .filter(|s| s.format.is_file())
-        .filter_map(|s| Some((expand(s.path.as_deref()?), ())))
-        .chain(paths.watch.iter().map(|p| (p.clone(), ())))
+        .filter_map(|s| Some(expand(s.path.as_deref()?)))
+        .chain(paths.watch.iter().cloned())
+        // Behind a link, the folder where it changes is another one.
+        .flat_map(|p| [real_target(&p), p])
+        .map(|p| (p, ()))
         .collect();
     // What shapes the catalog itself: descriptors, overlays and nav.toml.
     let mut catalog: Vec<PathBuf> = paths.descriptor_dirs.clone();

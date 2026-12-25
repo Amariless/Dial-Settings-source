@@ -1029,6 +1029,7 @@ dependencies = [
  "serde_json",
  "slint",
  "slint-build",
+ "tempfile",
  "toml 0.9.12+spec-1.1.0",
 ]
 

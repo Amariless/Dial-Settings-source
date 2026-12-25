@@ -518,6 +518,9 @@ impl Engine {
                     for (r, old) in bundle.into_iter().take(i).rev() {
                         let _ = self.write_inner(&r, old, Mode::Undo(first.entry.unwrap_or_default()));
                     }
+                    if first.confirm {
+                        self.settle();
+                    }
                     return Err(e);
                 }
             }
@@ -591,6 +594,8 @@ impl Engine {
             .is_file()
             .then(|| expand(src.path.as_deref().unwrap_or_default()));
         let snapshot = match &file {
+            // Going back can't depend on there being room for a copy.
+            Some(f) if mode.undo_of().is_some() => self.history.snapshot(id, f).ok().flatten(),
             Some(f) => self.history.snapshot(id, f)?,
             None => None,
         };
@@ -625,11 +630,9 @@ impl Engine {
             part: mode == Mode::Part,
         };
         let confirm = s.confirm && mode == Mode::Write;
-        if confirm {
-            // On disk before touching anything: this change may take the
-            // whole session down with it.
-            self.arm(&entry)?;
-        }
+        // On disk before touching anything: this change may take the whole
+        // session down with it.
+        let note = if confirm { Some(self.arm(&entry)?) } else { None };
         let mut warnings = Vec::new();
         let stored = store(s, src, file.as_deref(), new.as_ref(), by_command).or_else(|e| {
             let now = read_with(&mut Reader::default(), app, s).ok();
@@ -650,7 +653,7 @@ impl Engine {
             // It failed after changing something, or nobody knows: with an
             // entry it can still go back, by itself if it was a risky one.
             let moved = now.is_some() && !is(before.as_ref());
-            if by_command && (moved || (confirm && now.is_none())) {
+            if (by_command || src.format == Format::Dbus) && (moved || (confirm && now.is_none())) {
                 warnings.push(e.to_string());
                 return Ok(());
             }
@@ -662,12 +665,25 @@ impl Engine {
             }
             return Err(e);
         }
-        self.history.record(entry)?;
+        if let Err(e) = self.history.record(entry.clone()) {
+            // Nothing stays changed without a way back.
+            if mode.undo_of().is_none() && self.put_back(&entry, Mode::Revert(id)).is_ok() {
+                if confirm {
+                    self.settle();
+                }
+                return Err(e);
+            }
+            warnings.push(e.to_string());
+        }
         for argv in src.apply.iter().chain(&s.apply) {
             let argv = command::prepare(argv, Some(&now));
             if let Err(e) = command::run(&argv, command::READ_TIMEOUT * 2) {
                 warnings.push(format!("{}: {e}", argv[0]));
             }
+        }
+        if let Some(f) = note {
+            // The time to answer starts now: there may have been a password.
+            let _ = f.set_modified(std::time::SystemTime::now());
         }
         Ok(WriteReport {
             entry: Some(id),
@@ -677,20 +693,23 @@ impl Engine {
     }
 
     fn pending(&self) -> PathBuf {
-        self.paths.state_dir.join("pending.json")
+        pending(&self.paths)
     }
 
-    /// Leaves a note, and someone outside this process who reads it.
-    fn arm(&self, e: &Entry) -> Result<()> {
+    /// Leaves a note, and someone outside this process who reads it. It is
+    /// locked while the change is being made; if we die, the lock goes too.
+    fn arm(&self, e: &Entry) -> Result<fs::File> {
         let path = self.pending();
         fsutil::private_dir(&self.paths.state_dir).map_err(|x| Error::io(&path, x))?;
         let text = serde_json::to_vec(e).expect("entry serializes");
         fsutil::atomic_write(&path, &text).map_err(|x| Error::io(&path, x))?;
+        let note = fs::File::options().write(true).open(&path);
+        let note = note.and_then(|f| f.lock().map(|()| f)).map_err(|x| Error::io(&path, x))?;
         if !self.paths.guardian.is_empty() {
             // Without it the change still goes back while Dial is alive.
             let _ = command::launch_apart(&self.paths.guardian);
         }
-        Ok(())
+        Ok(note)
     }
 
     /// The user answered, or the change was reverted: nothing is pending.
@@ -699,17 +718,15 @@ impl Engine {
     }
 
     /// Reverts a risky change that nobody confirmed because the program that
-    /// made it is gone. Leaves alone the ones still within their time.
-    pub fn recover(&mut self) -> Option<Ref> {
+    /// made it is gone. If it can't, the note stays for the next try.
+    pub fn recover(&mut self) -> Option<(Ref, Result<WriteReport>)> {
+        let _mine = overdue(&self.paths)?;
         let e: Entry = serde_json::from_slice(&fs::read(self.pending()).ok()?).ok()?;
-        let age = History::next_id().saturating_sub(e.id) / 1_000_000_000;
-        if age < crate::service::CONFIRM_SECONDS as u128 {
-            return None;
+        let done = self.put_back(&e, Mode::Revert(e.id));
+        if done.is_ok() {
+            self.settle();
         }
-        let at = Ref::new(&e.app, &e.setting);
-        let done = self.write_inner(&at, e.old.clone(), Mode::Revert(e.id));
-        self.settle();
-        done.ok().map(|_| at)
+        Some((Ref::new(&e.app, &e.setting), done))
     }
 
     /// Reverts the most recent change that was not undone yet.
@@ -727,12 +744,20 @@ impl Engine {
     /// Like `undo_entry`, for a change that was never confirmed.
     pub fn revert(&mut self, id: u128) -> Result<(Entry, WriteReport)> {
         let done = self.go_back(id, Mode::Revert(id));
-        self.settle();
+        if done.is_ok() {
+            self.settle();
+        }
         done
     }
 
     fn go_back(&mut self, id: u128, mode: Mode) -> Result<(Entry, WriteReport)> {
         let e = self.history.entry(id).cloned().ok_or(Error::NothingToUndo)?;
+        let report = self.put_back(&e, mode)?;
+        Ok((e, report))
+    }
+
+    /// Everything that `e` changed, as it was.
+    fn put_back(&mut self, e: &Entry, mode: Mode) -> Result<WriteReport> {
         let mut report = match self.write_inner(&Ref::new(&e.app, &e.setting), e.old.clone(), mode) {
             Ok(r) => r,
             // The settings it overwrote say what there was before.
@@ -745,7 +770,7 @@ impl Engine {
                 report.warnings.push(format!("{}: {x}", at.setting));
             }
         }
-        Ok((e, report))
+        Ok(report)
     }
 
     /// Replaces the user's edits for one app and rebuilds it.
@@ -767,6 +792,20 @@ impl Engine {
         self.publish(apps, self.snapshot.problems.clone(), self.snapshot.plasma);
         Ok(())
     }
+}
+
+pub fn pending(paths: &Paths) -> PathBuf {
+    paths.state_dir.join("pending.json")
+}
+
+/// The note of a risky change that nobody answered in time, locked so only
+/// one program sees to it. None while the change is still being made, and
+/// some seconds more than the window takes to revert it by itself.
+pub fn overdue(paths: &Paths) -> Option<fs::File> {
+    let f = fs::File::open(pending(paths)).ok()?;
+    let age = f.metadata().ok()?.modified().ok()?.elapsed().unwrap_or_default();
+    let late = age.as_secs() >= crate::service::CONFIRM_SECONDS + 3;
+    (late && f.try_lock().is_ok()).then_some(f)
 }
 
 /// Two providers can describe the same key of the same file. Keep the first

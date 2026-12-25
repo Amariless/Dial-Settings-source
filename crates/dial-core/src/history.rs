@@ -3,7 +3,7 @@
 //! can be undone from the app or restored by hand.
 
 use std::fs::{self, OpenOptions};
-use std::io::Write;
+use std::io::{Read, Seek, SeekFrom, Write};
 use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -14,8 +14,11 @@ use serde_json::Value;
 use crate::error::{Error, Result};
 use crate::fsutil;
 use crate::nav::Ref;
+use crate::tr;
 
 const KEEP_SNAPSHOTS: usize = 500;
+/// Only the end of a longer journal is read.
+const MAX_JOURNAL: u64 = 16 << 20;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Entry {
@@ -78,11 +81,21 @@ impl History {
             return;
         }
         self.size = size;
-        self.entries = fs::read_to_string(self.journal())
-            .unwrap_or_default()
+        // One line cut by a power failure must not hide the others.
+        self.entries = String::from_utf8_lossy(&self.tail().unwrap_or_default())
             .lines()
             .filter_map(|l| serde_json::from_str(l).ok())
             .collect();
+    }
+
+    fn tail(&self) -> std::io::Result<Vec<u8>> {
+        let mut out = Vec::new();
+        if fs::metadata(self.journal())?.is_file() {
+            let mut f = fs::File::open(self.journal())?;
+            f.seek(SeekFrom::Start(self.size.saturating_sub(MAX_JOURNAL)))?;
+            f.take(MAX_JOURNAL).read_to_end(&mut out)?;
+        }
+        Ok(out)
     }
 
     pub fn next_id() -> u128 {
@@ -106,22 +119,42 @@ impl History {
         Ok(Some(dest))
     }
 
+    /// On an error it is only known until the program ends.
     pub fn record(&mut self, entry: Entry) -> Result<()> {
         self.sync();
-        fsutil::private_dir(&self.dir).map_err(|e| Error::io(&self.dir, e))?;
+        let line = serde_json::to_string(&entry).expect("entry serializes") + "\n";
+        self.entries.push(entry);
         let path = self.journal();
+        self.append(&path, line).map_err(|e| Error::io(&path, e))
+    }
+
+    fn append(&mut self, path: &Path, mut line: String) -> std::io::Result<()> {
+        fsutil::private_dir(&self.dir)?;
+        if fs::metadata(path).is_ok_and(|m| !m.is_file()) {
+            return Err(std::io::Error::other(tr!("no es un archivo normal")));
+        }
         // Values can be private: only the user may read the journal.
         let mut f = OpenOptions::new()
             .create(true)
+            .read(true)
             .append(true)
             .mode(0o600)
-            .open(&path)
-            .map_err(|e| Error::io(&path, e))?;
-        let line = serde_json::to_string(&entry).expect("entry serializes") + "\n";
-        f.write_all(line.as_bytes()).map_err(|e| Error::io(&path, e))?;
-        self.size = f.metadata().map_or(0, |m| m.len());
-        self.entries.push(entry);
-        Ok(())
+            .open(path)?;
+        let before = f.metadata()?.len();
+        let mut last = [b'\n'];
+        if before > 0 {
+            f.seek(SeekFrom::End(-1))?;
+            f.read_exact(&mut last)?;
+        }
+        if last != [b'\n'] {
+            line.insert(0, '\n'); // the one before was cut
+        }
+        let done = f.write_all(line.as_bytes());
+        if done.is_err() {
+            let _ = f.set_len(before);
+        }
+        self.size = f.metadata()?.len();
+        done
     }
 
     pub fn entries(&self) -> &[Entry] {

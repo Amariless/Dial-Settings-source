@@ -887,3 +887,235 @@ write = ["false", "{value}"]
     e.undo().unwrap();
     assert_eq!(read(&env.path("v")).trim(), "uno");
 }
+
+/// A journal nobody can write to, as on a full disk. Never a device such as
+/// /dev/full: reading it doesn't end.
+fn block_journal(env: &Env) {
+    let _ = fs::remove_file(env.path("state/journal.jsonl"));
+    fs::create_dir_all(env.path("state/journal.jsonl")).unwrap();
+}
+
+/// Said to have failed, so it can't stay changed with nothing to undo.
+#[test]
+fn a_change_that_cannot_be_noted_goes_back() {
+    let (env, store) = command_env();
+    block_journal(&env);
+    let mut e = env.engine();
+    assert!(set(&mut e, "cmd/text", json!("other")).is_err());
+    assert_eq!(read(&env.path("text.txt")), "balanced");
+    assert!(set(&mut e, "cmd/switch", json!(false)).is_err());
+    assert_eq!(read(&store), "state: enabled\n");
+    assert!(!env.path("state/pending.json").exists());
+}
+
+/// Going back matters more than writing it down.
+#[test]
+fn undoing_works_with_a_full_disk() {
+    let (env, _) = command_env();
+    let mut e = env.engine();
+    let id = set(&mut e, "cmd/text", json!("other")).unwrap().entry.unwrap();
+    fs::rename(env.path("state/journal.jsonl"), env.path("state/kept")).unwrap();
+    block_journal(&env);
+    let (_, rep) = e.undo_entry(id).unwrap();
+    assert!(!rep.warnings.is_empty());
+    assert_eq!(read(&env.path("text.txt")), "balanced");
+}
+
+/// The computer died while the last line was being written.
+#[test]
+fn a_cut_journal_loses_only_its_last_line() {
+    let env = json_env();
+    let mut e = env.engine();
+    set(&mut e, "shell/icon", json!(70)).unwrap();
+    set(&mut e, "shell/new", json!("año")).unwrap();
+    let journal = env.path("state/journal.jsonl");
+    let mut bytes = fs::read(&journal).unwrap();
+    // In the middle of the "ñ".
+    let cut = bytes.windows(2).position(|w| w == "ñ".as_bytes()).unwrap() + 1;
+    bytes.truncate(cut);
+    fs::write(&journal, bytes).unwrap();
+    let mut e = env.engine();
+    assert_eq!(e.history.entries().len(), 1);
+    set(&mut e, "shell/persistent", json!(false)).unwrap();
+    let mut e = env.engine();
+    assert_eq!(e.history.entries().len(), 2);
+    e.undo().unwrap();
+    e.undo().unwrap();
+    assert_eq!(stored(&e, "shell/icon"), Some(json!(60)));
+}
+
+/// A link of a dotfile manager whose file isn't there yet.
+#[test]
+fn a_link_to_a_missing_file_stays_a_link() {
+    let env = json_env();
+    fs::remove_file(env.path("shell.json")).unwrap();
+    fs::create_dir_all(env.path("dots")).unwrap();
+    std::os::unix::fs::symlink("dots/shell.json", env.path("shell.json")).unwrap();
+    let mut e = env.engine();
+    set(&mut e, "shell/icon", json!(70)).unwrap();
+    assert!(env.path("shell.json").is_symlink());
+    assert!(read(&env.path("dots/shell.json")).contains("70"));
+}
+
+/// Changes inside the folder a link points to are changes too.
+#[test]
+fn outside_changes_through_a_link_are_noticed() {
+    let env = json_env();
+    fs::create_dir_all(env.path("dots")).unwrap();
+    fs::rename(env.path("shell.json"), env.path("dots/real.json")).unwrap();
+    std::os::unix::fs::symlink("dots/real.json", env.path("shell.json")).unwrap();
+    let (tx, rx) = channel();
+    let _s = Service::start(env.paths(), move |e| drop(tx.send(e)));
+    wait_for(&rx, |e| matches!(e, Event::Ready).then_some(()));
+    fs::write(env.path("dots/real.json"), SHELL_JSON.replace("60", "61")).unwrap();
+    wait_for(&rx, |e| matches!(e, Event::FilesChanged).then_some(()));
+}
+
+/// The session died with a risky change on, and the way back failed the
+/// first time (no session to talk to): the note has to survive it.
+#[test]
+fn a_failed_recovery_is_tried_again() {
+    let env = Env::new();
+    env.file("v", "uno");
+    env.descriptor(
+        "x",
+        r#"
+[app]
+id = "x"
+name = "X"
+[[source]]
+id = "c"
+format = "command"
+[[setting]]
+id = "v"
+title = "V"
+type = "string"
+confirm = true
+read = ["cat", "@/v"]
+write = ["sh", "-c", "test ! -e @/down && printf %s \"$1\" > @/v", "_", "{value}"]
+"#,
+    );
+    set(&mut env.engine(), "x/v", json!("dos")).unwrap();
+    long_ago(&env.path("state/pending.json"));
+    env.file("down", "");
+    env.engine().recover();
+    assert_eq!(read(&env.path("v")), "dos");
+    fs::remove_file(env.path("down")).unwrap();
+    env.engine().recover();
+    assert_eq!(read(&env.path("v")), "uno");
+    assert!(!env.path("state/pending.json").exists());
+}
+
+fn long_ago(note: &Path) {
+    let mut e: Value = serde_json::from_str(&read(note)).unwrap();
+    e["id"] = json!(1_700_000_000_000_000_000u64);
+    fs::write(note, e.to_string()).unwrap();
+    let f = fs::File::options().write(true).open(note).unwrap();
+    f.set_modified(std::time::UNIX_EPOCH + Duration::from_secs(1_700_000_000)).unwrap();
+}
+
+/// Someone still typing the password: the change isn't on yet, so there is
+/// nothing to go back from.
+#[test]
+fn a_change_still_being_made_is_not_recovered() {
+    let env = Env::new();
+    env.file("v", "uno");
+    env.descriptor(
+        "x",
+        r#"
+[app]
+id = "x"
+name = "X"
+[[source]]
+id = "c"
+format = "command"
+[[setting]]
+id = "v"
+title = "V"
+type = "string"
+confirm = true
+read = ["cat", "@/v"]
+write = ["sh", "-c", "echo \"$1\" >> @/log; while test ! -e @/typed; do sleep 0.02; done; printf %s \"$1\" > @/v", "_", "{value}"]
+"#,
+    );
+    std::thread::scope(|sc| {
+        let asking = sc.spawn(|| set(&mut env.engine(), "x/v", json!("dos")).unwrap());
+        while !env.path("log").exists() {
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        long_ago(&env.path("state/pending.json"));
+        let guard = sc.spawn(|| env.engine().recover().is_some());
+        std::thread::sleep(Duration::from_millis(500));
+        env.file("typed", "");
+        assert!(asking.join().unwrap().confirm);
+        assert!(!guard.join().unwrap());
+    });
+    assert_eq!(read(&env.path("log")), "dos\n");
+    assert_eq!(read(&env.path("v")), "dos");
+    // The time to answer starts now.
+    assert!(env.engine().recover().is_none());
+    assert_eq!(read(&env.path("v")), "dos");
+}
+
+/// Several at once with a risky one first: also asks.
+#[test]
+fn risky_changes_ask_when_made_together() {
+    let (env, store) = command_env();
+    let (tx, rx) = channel();
+    let s = Service::start(env.paths(), move |e| drop(tx.send(e)));
+    s.send(Request::WriteAll(vec![
+        (at("cmd/switch"), Some(json!(false))),
+        (at("cmd/text"), Some(json!("other"))),
+    ]));
+    wait_for(&rx, |e| match e {
+        Event::ConfirmNeeded { .. } => Some(()),
+        Event::Ready => panic!("never asked"),
+        _ => None,
+    });
+    s.send(Request::Confirm(false));
+    wait_for(&rx, |e| matches!(e, Event::ConfirmDone { .. }).then_some(()));
+    assert_eq!(read(&store), "state: enabled\n");
+    assert_eq!(read(&env.path("text.txt")), "balanced");
+}
+
+/// Runs apart, so a hang fails instead of stopping every other test.
+fn within<T: Send + 'static>(seconds: u64, f: impl FnOnce() -> T + Send + 'static) -> T {
+    let (tx, rx) = channel();
+    std::thread::spawn(move || tx.send(f()));
+    rx.recv_timeout(Duration::from_secs(seconds)).expect("it hangs")
+}
+
+/// A pipe where a file should be: reading it waits forever.
+#[test]
+fn what_is_not_a_file_is_refused() {
+    let pipe = |p: PathBuf| {
+        fs::create_dir_all(p.parent().unwrap()).unwrap();
+        let _ = fs::remove_file(&p);
+        assert!(std::process::Command::new("mkfifo").arg(p).status().unwrap().success());
+    };
+    let env = json_env();
+    pipe(env.path("shell.json"));
+    let mut e = env.engine();
+    within(5, move || {
+        assert!(e.read(&at("shell/icon")).is_err());
+        assert!(set(&mut e, "shell/icon", json!(70)).is_err());
+    });
+    let env = json_env();
+    pipe(env.path("state/journal.jsonl"));
+    let mut e = env.engine();
+    assert!(within(5, move || set(&mut e, "shell/icon", json!(70)).is_err()));
+    assert_eq!(read(&env.path("shell.json")), SHELL_JSON);
+}
+
+/// No settings file is this big. A hole, so it takes no disk.
+#[test]
+fn huge_files_are_not_loaded() {
+    let env = json_env();
+    let hole = |p: &Path| fs::File::options().write(true).open(p).unwrap().set_len(200 << 20).unwrap();
+    hole(&env.path("shell.json"));
+    let mut e = env.engine();
+    let said = e.read(&at("shell/icon")).unwrap_err().to_string();
+    assert!(said.contains("grande"), "{said}");
+    assert!(set(&mut e, "shell/icon", json!(70)).is_err());
+    assert!(!env.path("state/snapshots").exists(), "copied it");
+}

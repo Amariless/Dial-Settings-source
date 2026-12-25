@@ -4,14 +4,16 @@ use std::collections::HashMap;
 use std::sync::OnceLock;
 
 use serde_json::Value;
-use zbus::blocking::{Connection, Proxy};
+use zbus::blocking::{Connection, Proxy, connection::Builder};
 use zbus::zvariant::{OwnedValue, Value as Z};
 
 const PROPS: &str = "org.freedesktop.DBus.Properties";
 
 pub fn bus() -> Result<&'static Connection, String> {
     static BUS: OnceLock<Result<Connection, String>> = OnceLock::new();
-    BUS.get_or_init(|| Connection::session().map_err(|e| e.to_string()))
+    // A frozen program would otherwise keep us waiting forever.
+    let connect = || Builder::session()?.method_timeout(super::command::READ_TIMEOUT).build();
+    BUS.get_or_init(|| connect().map_err(|e: zbus::Error| e.to_string()))
         .as_ref()
         .map_err(Clone::clone)
 }

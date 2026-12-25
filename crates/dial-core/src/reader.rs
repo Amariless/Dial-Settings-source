@@ -63,7 +63,7 @@ pub fn parse_text(format: Format, text: &str) -> std::result::Result<Value, Stri
 }
 
 fn load(format: Format, path: &Path) -> Loaded {
-    let text = match std::fs::read(path) {
+    let text = match crate::fsutil::read_config(path) {
         Ok(b) => String::from_utf8_lossy(&b).into_owned(),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Loaded::Missing,
         Err(e) => return Loaded::Failed(e.to_string()),
@@ -98,7 +98,7 @@ pub fn kde_text(name: &str) -> String {
     let layers = xdg_config_dirs().iter().rev().map(|d| d.join(name));
     let texts = layers
         .chain([expand("$XDG_CONFIG_HOME").join(name)])
-        .map(|p| std::fs::read(p).unwrap_or_default());
+        .map(|p| crate::fsutil::read_config(&p).unwrap_or_default());
     let all: Vec<String> = texts.map(|b| String::from_utf8_lossy(&b).into_owned()).collect();
     all.join("\n")
 }

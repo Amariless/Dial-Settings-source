@@ -3,6 +3,8 @@ use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
+use crate::tr;
+
 /// Expands a leading `~` and `$VAR` / `${VAR}`. XDG variables fall back to
 /// their spec defaults when unset.
 pub fn expand(input: &str) -> PathBuf {
@@ -140,9 +142,37 @@ fn is_executable(p: &Path) -> bool {
         .unwrap_or(false)
 }
 
-/// Follows symlinks so dotfile managers keep their links intact.
+/// Follows symlinks so dotfile managers keep their links intact, also the
+/// ones whose file doesn't exist yet.
 pub fn real_target(path: &Path) -> PathBuf {
-    fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf())
+    let mut at = path.to_path_buf();
+    for _ in 0..40 {
+        match (fs::canonicalize(&at), fs::read_link(&at)) {
+            (Ok(p), _) => return p,
+            (_, Ok(to)) => at = at.parent().unwrap_or(Path::new("/")).join(to),
+            _ => return at,
+        }
+    }
+    path.to_path_buf()
+}
+
+/// Far more than any settings file.
+pub const MAX_CONFIG: u64 = 16 << 20;
+
+/// Reads a settings file. A pipe or a device may never end, and a huge file
+/// is something else with that name.
+pub fn read_config(path: &Path) -> io::Result<Vec<u8>> {
+    let m = fs::metadata(path)?;
+    if fs::canonicalize(path).is_ok_and(|p| p == Path::new("/dev/null")) {
+        return Ok(Vec::new()); // the usual way of leaving a file empty
+    }
+    if !m.is_file() {
+        return Err(io::Error::other(tr!("no es un archivo normal")));
+    }
+    if m.len() > MAX_CONFIG {
+        return Err(io::Error::other(tr!("es demasiado grande para ser una configuración")));
+    }
+    fs::read(path)
 }
 
 /// Writes through a temp file in the same directory and renames it over the

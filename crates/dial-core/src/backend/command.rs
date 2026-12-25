@@ -2,7 +2,8 @@
 //! a value can't inject extra commands.
 
 use std::io::Read;
-use std::process::{Child, Command, Stdio};
+use std::process::{Child, Command, ExitStatus, Stdio};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use super::dbus;
@@ -34,30 +35,31 @@ pub fn run(argv: &[String], timeout: Duration) -> Result<String, String> {
         }
         _ => {}
     }
-    let mut child = Command::new(program(prog))
-        .args(args)
-        // Output is parsed, so it can't depend on the user's language.
-        .env("LC_ALL", "C.UTF-8")
-        .env_remove("LANGUAGE")
+    let mut cmd = Command::new(program(prog));
+    // Output is parsed, so it can't depend on the user's language.
+    cmd.args(args).env("LC_ALL", "C.UTF-8").env_remove("LANGUAGE");
+    let (status, out, err) = output(cmd, prog, timeout)?;
+    if status.success() {
+        return Ok(plain_text(&out).trim().to_string());
+    }
+    let said = [err.trim(), out.trim()].into_iter().find(|m| !m.is_empty());
+    Err(said.map_or_else(|| format!("{prog}: {status}"), str::to_string))
+}
+
+/// Runs it to the end, or stops it and everything it started: a password
+/// dialog left behind could still make the change after we said it failed.
+pub fn output(mut cmd: Command, name: &str, timeout: Duration) -> Result<(ExitStatus, String, String), String> {
+    let mut child = cmd
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
-        .map_err(|e| format!("{prog}: {e}"))?;
+        .map_err(|e| format!("{name}: {e}"))?;
     // Drain both pipes on threads so a chatty program can't block on them.
     let out = drain(child.stdout.take());
     let err = drain(child.stderr.take());
-    let status = wait(&mut child, timeout).ok_or_else(|| tr!("{}: sin respuesta en {} s", prog, timeout.as_secs()))?;
-    if status.success() {
-        return Ok(plain_text(&out.join().unwrap_or_default()).trim().to_string());
-    }
-    let said = |h: std::thread::JoinHandle<String>| h.join().unwrap_or_default().trim().to_string();
-    let msg = Some(said(err)).filter(|m| !m.is_empty()).unwrap_or_else(|| said(out));
-    Err(if msg.is_empty() {
-        format!("{prog}: {status}")
-    } else {
-        msg
-    })
+    let status = wait(&mut child, timeout).ok_or_else(|| tr!("{}: sin respuesta en {} s", name, timeout.as_secs()))?;
+    Ok((status, out.text(), err.text()))
 }
 
 fn program(name: &str) -> std::path::PathBuf {
@@ -78,14 +80,60 @@ fn plain_text(s: &str) -> String {
     })
 }
 
-fn drain<R: Read + Send + 'static>(pipe: Option<R>) -> std::thread::JoinHandle<String> {
-    std::thread::spawn(move || {
-        let mut buf = Vec::new();
-        if let Some(mut p) = pipe {
-            let _ = p.read_to_end(&mut buf);
+struct Drain {
+    said: Arc<Mutex<Vec<u8>>>,
+    thread: std::thread::JoinHandle<()>,
+}
+
+impl Drain {
+    /// For a program that ended. The pipe stays open if it left another one
+    /// running, so this doesn't wait for its end more than a moment.
+    fn text(self) -> String {
+        let start = Instant::now();
+        while !self.thread.is_finished() && start.elapsed() < Duration::from_millis(500) {
+            std::thread::sleep(Duration::from_micros(200));
         }
-        String::from_utf8_lossy(&buf).into_owned()
-    })
+        String::from_utf8_lossy(&self.said.lock().unwrap()).into_owned()
+    }
+}
+
+fn drain<R: Read + Send + 'static>(pipe: Option<R>) -> Drain {
+    let said = Arc::new(Mutex::new(Vec::new()));
+    let to = said.clone();
+    let thread = std::thread::spawn(move || {
+        let Some(mut pipe) = pipe else { return };
+        let mut part = [0; 8192];
+        loop {
+            match pipe.read(&mut part) {
+                Ok(n) if n > 0 => to.lock().unwrap().extend_from_slice(&part[..n]),
+                Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
+                _ => return,
+            }
+        }
+    });
+    Drain { said, thread }
+}
+
+/// `pid` and everything below it.
+fn family(pid: u32) -> Vec<String> {
+    let parent = |p: &std::path::Path| {
+        let stat = std::fs::read_to_string(p.join("stat")).ok()?;
+        // "pid (name) state parent": the name may have anything inside.
+        stat.rsplit_once(") ")?.1.split(' ').nth(1)?.parse::<u32>().ok()
+    };
+    let all: Vec<(u32, u32)> = std::fs::read_dir("/proc")
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|e| Some((e.file_name().to_str()?.parse().ok()?, parent(&e.path())?)))
+        .collect();
+    let mut out = vec![pid];
+    let mut i = 0;
+    while let Some(p) = out.get(i).copied() {
+        out.extend(all.iter().filter(|(_, up)| *up == p).map(|(c, _)| *c));
+        i += 1;
+    }
+    out.iter().map(u32::to_string).collect()
 }
 
 fn wait(child: &mut Child, timeout: Duration) -> Option<std::process::ExitStatus> {
@@ -96,6 +144,9 @@ fn wait(child: &mut Child, timeout: Duration) -> Option<std::process::ExitStatus
             return Some(s);
         }
         if start.elapsed() > timeout {
+            // Only what runs as the user: something already made root goes on.
+            let all = family(child.id());
+            let _ = Command::new("kill").arg("-KILL").args(all).stderr(Stdio::null()).status();
             let _ = child.kill();
             let _ = child.wait();
             return None;

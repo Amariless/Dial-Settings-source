@@ -253,10 +253,10 @@ fn tool(path: &Path, group: &[String], key: &str, value: Option<&str>) -> Result
         Some(v) => cmd.arg("--").arg(v),
         None => cmd.arg("--delete"),
     };
-    let out = cmd.output().map_err(|e| format!("{bin}: {e}"))?;
-    match out.status.success() {
+    let (status, _, err) = super::command::output(cmd, bin, super::command::READ_TIMEOUT)?;
+    match status.success() {
         true => Ok(()),
-        false => Err(match String::from_utf8_lossy(&out.stderr).trim() {
+        false => Err(match err.trim() {
             "" => tr!("no se pudo guardar; puede que el archivo sea de solo lectura"),
             e => e.to_string(),
         }),
