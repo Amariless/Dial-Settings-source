@@ -5,8 +5,9 @@ use std::path::{Path, PathBuf};
 use clap::Subcommand;
 use dial_core::descriptor::OptionsFrom;
 use dial_core::engine::options_of;
+use dial_core::service::CONFIRM_SECONDS;
 use dial_core::value::plain;
-use dial_core::{Descriptor, Engine, Event, Kind, Paths, Reading, Ref, Request, Service, options};
+use dial_core::{Descriptor, Engine, Event, Kind, Paths, Reading, Ref, Request, Service, guard, options, provider};
 use serde_json::Value;
 
 type Res = Result<(), Box<dyn std::error::Error>>;
@@ -54,6 +55,13 @@ pub enum Cmd {
         #[arg(default_value = "descriptor")]
         which: String,
     },
+    /// Print data/plasma.tsv from the unpacked systems in these folders.
+    #[command(hide = true)]
+    Known { roots: Vec<PathBuf> },
+    /// Wait for an answer to the last risky change, and revert it if this
+    /// program was the only one left to do it.
+    #[command(hide = true)]
+    Guard,
     /// Load everything like the window does and report the timings.
     Bench,
 }
@@ -257,6 +265,19 @@ pub fn run(cmd: Cmd) -> Res {
             };
             println!("{}", serde_json::to_string_pretty(&schema)?);
         }
+        Cmd::Known { roots } => {
+            let one = |root: &PathBuf| {
+                let v = guard::plasma_version(root).ok_or_else(|| format!("{}: no Plasma", root.display()))?;
+                Ok((v, provider::run_all(root)))
+            };
+            let all: Result<Vec<_>, String> = roots.iter().map(one).collect();
+            print!("{}", guard::Known::table(&all?));
+        }
+        Cmd::Guard => {
+            // A little later than the window, which reverts by itself.
+            std::thread::sleep(std::time::Duration::from_secs(CONFIRM_SECONDS + 3));
+            engine().recover();
+        }
         Cmd::Bench => bench(),
     }
     Ok(())
@@ -285,6 +306,8 @@ fn check(file: &Path) -> Res {
         cache_dir: dir.clone(),
         watch: Vec::new(),
         providers: false,
+        root: "/".into(),
+        guardian: Vec::new(),
     });
     let _ = std::fs::remove_dir_all(&dir);
     let snap = e.snapshot();

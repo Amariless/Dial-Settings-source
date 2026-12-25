@@ -6,6 +6,9 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use crate::guard::Lock;
+use crate::lang::t;
+
 fn is_default<T: Default + PartialEq>(v: &T) -> bool {
     *v == T::default()
 }
@@ -101,7 +104,7 @@ pub struct Source {
     /// Commands run after a successful write, each as an argv array.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub apply: Vec<Vec<String>>,
-    /// The file belongs to root: writes go through the polkit helper.
+    /// The file belongs to root: Dial shows it but never writes it.
     #[serde(default, skip_serializing_if = "is_default")]
     pub root: bool,
     /// dbus only: "service interface", e.g. "org.kde.KWin org.kde.KWin.InputDevice".
@@ -227,12 +230,28 @@ pub struct Setting {
     /// unless the user confirms within a few seconds.
     #[serde(default, skip_serializing_if = "is_default")]
     pub confirm: bool,
-    /// The command asks for authorization by itself (polkit).
+    /// The command needs the administrator: Dial shows the value only.
     #[serde(default, skip_serializing_if = "is_default")]
     pub auth: bool,
     /// Runs after this setting is written, besides the source's `apply`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub apply: Vec<Vec<String>>,
+    /// "app/setting" ids that writing this one also changes, so that undoing
+    /// it brings them back too.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub bundle: Vec<String>,
+    /// Library whose code must mention `key`. For KDE parts that install no
+    /// schema: without the proof the setting is shown but not editable.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub proof: Option<String>,
+    /// The installed file that declares it. Set by providers.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(skip)]
+    pub schema: Option<String>,
+    /// Why it can't be changed. Worked out on this machine, never written.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(skip)]
+    pub lock: Option<Lock>,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -331,7 +350,35 @@ pub fn is_secret_name(name: &str) -> bool {
     WORDS.iter().any(|w| n.contains(w)) && !n.contains("maxtokens") && !n.contains("requirepassword")
 }
 
+impl EnumOption {
+    pub fn translate(&mut self) {
+        self.label = t(&self.label);
+    }
+}
+
+fn each(texts: &mut [&mut Option<String>]) {
+    for x in texts.iter_mut().filter_map(|x| x.as_mut()) {
+        *x = t(x);
+    }
+}
+
+impl Setting {
+    pub fn translate(&mut self) {
+        self.title = t(&self.title);
+        each(&mut [&mut self.description, &mut self.page, &mut self.section, &mut self.unit]);
+        self.options.iter_mut().for_each(EnumOption::translate);
+        self.keywords.iter_mut().for_each(|k| *k = t(k));
+    }
+}
+
 impl Descriptor {
+    /// Puts Dial's own texts in the current language.
+    pub fn translate(&mut self) {
+        self.app.name = t(&self.app.name);
+        each(&mut [&mut self.app.description, &mut self.app.page]);
+        self.setting.iter_mut().for_each(Setting::translate);
+    }
+
     pub fn from_toml(text: &str) -> Result<Self, toml::de::Error> {
         toml::from_str(text)
     }

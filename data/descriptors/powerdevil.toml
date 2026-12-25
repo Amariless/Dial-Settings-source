@@ -5,13 +5,13 @@ category = "system"
 icon = "preferences-system-power-management"
 topic = "power"
 page = "Suspensión y pantalla"
-requires = { files = ["/usr/lib/org_kde_powerdevil"] }
+requires = { commands = ["libexec:org_kde_powerdevil"] }
 
 [[source]]
 id = "rc"
 format = "kconfig"
 path = "$XDG_CONFIG_HOME/powerdevilrc"
-apply = [["qdbus6", "org.kde.Solid.PowerManagement", "/org/kde/Solid/PowerManagement", "org.kde.Solid.PowerManagement.refreshStatus"]]
+apply = [["@dbus", "org.kde.Solid.PowerManagement", "/org/kde/Solid/PowerManagement", "org.kde.Solid.PowerManagement.refreshStatus"]]
 
 [[setting]]
 id = "ac.dim"
@@ -22,6 +22,7 @@ key = "DimDisplayWhenIdle"
 default = true
 page = "Suspensión y pantalla"
 section = "Conectado a la corriente"
+proof = "libpowerdevilcore.so"
 
 [[setting]]
 id = "ac.dim_after"
@@ -37,6 +38,7 @@ step = 30
 depends = "ac.dim"
 page = "Suspensión y pantalla"
 section = "Conectado a la corriente"
+proof = "libpowerdevilcore.so"
 
 [[setting]]
 id = "ac.off"
@@ -47,6 +49,7 @@ key = "TurnOffDisplayWhenIdle"
 default = true
 page = "Suspensión y pantalla"
 section = "Conectado a la corriente"
+proof = "libpowerdevilcore.so"
 
 [[setting]]
 id = "ac.off_after"
@@ -62,6 +65,7 @@ step = 30
 depends = "ac.off"
 page = "Suspensión y pantalla"
 section = "Conectado a la corriente"
+proof = "libpowerdevilcore.so"
 
 [[setting]]
 id = "ac.off_locked"
@@ -77,6 +81,7 @@ step = 10
 advanced = true
 page = "Suspensión y pantalla"
 section = "Conectado a la corriente"
+proof = "libpowerdevilcore.so"
 
 [[setting]]
 id = "ac.sleep"
@@ -93,6 +98,7 @@ options = [
 ]
 page = "Suspensión y pantalla"
 section = "Conectado a la corriente"
+proof = "libpowerdevilcore.so"
 
 [[setting]]
 id = "ac.sleep_after"
@@ -107,6 +113,7 @@ max = 36000
 step = 60
 page = "Suspensión y pantalla"
 section = "Conectado a la corriente"
+proof = "libpowerdevilcore.so"
 
 [[setting]]
 id = "ac.button"
@@ -126,6 +133,7 @@ options = [
 ]
 page = "Suspensión y pantalla"
 section = "Conectado a la corriente"
+proof = "libpowerdevilcore.so"
 
 [[setting]]
 id = "battery.dim"
@@ -137,6 +145,7 @@ default = true
 page = "Suspensión y pantalla"
 section = "Con batería"
 advanced = true
+proof = "libpowerdevilcore.so"
 
 [[setting]]
 id = "battery.dim_after"
@@ -153,6 +162,7 @@ depends = "battery.dim"
 page = "Suspensión y pantalla"
 section = "Con batería"
 advanced = true
+proof = "libpowerdevilcore.so"
 
 [[setting]]
 id = "battery.off"
@@ -164,6 +174,7 @@ default = true
 page = "Suspensión y pantalla"
 section = "Con batería"
 advanced = true
+proof = "libpowerdevilcore.so"
 
 [[setting]]
 id = "battery.off_after"
@@ -180,6 +191,7 @@ depends = "battery.off"
 page = "Suspensión y pantalla"
 section = "Con batería"
 advanced = true
+proof = "libpowerdevilcore.so"
 
 [[setting]]
 id = "battery.off_locked"
@@ -195,6 +207,7 @@ step = 10
 advanced = true
 page = "Suspensión y pantalla"
 section = "Con batería"
+proof = "libpowerdevilcore.so"
 
 [[setting]]
 id = "battery.sleep"
@@ -212,6 +225,7 @@ options = [
 page = "Suspensión y pantalla"
 section = "Con batería"
 advanced = true
+proof = "libpowerdevilcore.so"
 
 [[setting]]
 id = "battery.sleep_after"
@@ -227,6 +241,7 @@ step = 60
 page = "Suspensión y pantalla"
 section = "Con batería"
 advanced = true
+proof = "libpowerdevilcore.so"
 
 [[setting]]
 id = "battery.button"
@@ -247,6 +262,7 @@ options = [
 page = "Suspensión y pantalla"
 section = "Con batería"
 advanced = true
+proof = "libpowerdevilcore.so"
 
 [[setting]]
 id = "low.dim"
@@ -258,6 +274,7 @@ default = true
 page = "Suspensión y pantalla"
 section = "Con poca batería"
 advanced = true
+proof = "libpowerdevilcore.so"
 
 [[setting]]
 id = "low.dim_after"
@@ -274,6 +291,7 @@ depends = "low.dim"
 page = "Suspensión y pantalla"
 section = "Con poca batería"
 advanced = true
+proof = "libpowerdevilcore.so"
 
 [[setting]]
 id = "low.off"
@@ -285,6 +303,7 @@ default = true
 page = "Suspensión y pantalla"
 section = "Con poca batería"
 advanced = true
+proof = "libpowerdevilcore.so"
 
 [[setting]]
 id = "low.off_after"
@@ -301,6 +320,7 @@ depends = "low.off"
 page = "Suspensión y pantalla"
 section = "Con poca batería"
 advanced = true
+proof = "libpowerdevilcore.so"
 
 [[setting]]
 id = "low.off_locked"
@@ -316,6 +336,7 @@ step = 10
 advanced = true
 page = "Suspensión y pantalla"
 section = "Con poca batería"
+proof = "libpowerdevilcore.so"
 
 [[setting]]
 id = "low.sleep"
@@ -333,6 +354,7 @@ options = [
 page = "Suspensión y pantalla"
 section = "Con poca batería"
 advanced = true
+proof = "libpowerdevilcore.so"
 
 [[setting]]
 id = "low.sleep_after"
@@ -348,6 +370,7 @@ step = 60
 page = "Suspensión y pantalla"
 section = "Con poca batería"
 advanced = true
+proof = "libpowerdevilcore.so"
 
 [[setting]]
 id = "low.button"
@@ -368,3 +391,4 @@ options = [
 page = "Suspensión y pantalla"
 section = "Con poca batería"
 advanced = true
+proof = "libpowerdevilcore.so"

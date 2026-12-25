@@ -17,6 +17,13 @@ struct Env {
 
 impl Env {
     fn new() -> Self {
+        // Nothing here may talk to the real session.
+        static ALONE: std::sync::Once = std::sync::Once::new();
+        ALONE.call_once(|| unsafe {
+            std::env::set_var("DBUS_SESSION_BUS_ADDRESS", "unix:path=/nonexistent");
+            std::env::set_var("LC_ALL", "es_ES.UTF-8");
+            std::env::remove_var("LANGUAGE");
+        });
         let tmp = tempfile::tempdir().unwrap();
         let root = tmp.path().to_path_buf();
         Env { _tmp: tmp, root }
@@ -49,6 +56,8 @@ impl Env {
             cache_dir: self.path("cache"),
             watch: Vec::new(),
             providers: false,
+            root: "/".into(),
+            guardian: Vec::new(),
         }
     }
 
@@ -419,7 +428,7 @@ fn locked_kconfig_keys_are_refused() {
     assert!(get(&e, "a/blur").locked);
     assert!(matches!(
         set(&mut e, "a/blur", json!(true)),
-        Err(dial_core::Error::Locked(_))
+        Err(dial_core::Error::Immutable(_))
     ));
 }
 
@@ -756,16 +765,6 @@ fn shipped_data_is_valid() {
             topics.contains(&format!("id = \"{topic}\"")),
             "{file}: unknown topic {topic}"
         );
-        if d.source.iter().any(|s| s.root) {
-            let helper = include_str!("../../dial-helper/src/main.rs");
-            for s in d.setting.iter().filter(|s| d.source_for(s).is_some_and(|x| x.root)) {
-                let key = s.key.as_deref().unwrap();
-                assert!(
-                    helper.contains(&format!("(\"{key}\"")),
-                    "{file}: dial-helper doesn't accept {key}"
-                );
-            }
-        }
     }
     let mut seen = std::collections::HashSet::new();
     for (file, text) in data::folder("curated") {

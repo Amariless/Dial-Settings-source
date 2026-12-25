@@ -5,7 +5,7 @@
 "KDE.AutomaticLookAndFeelIdleInterval" = { t = "Segundos de inactividad antes de cambiar", s = "Tema claro y oscuro", unit = "s", min = 0, max = 600 }
 
 ["kde.landingpage_kdeglobals".settings]
-"KDE.LookAndFeelPackage" = { t = "Tema global", d = "Cambia de una vez colores, iconos, puntero y estilo.", s = "Tema global", options_from = "global-themes", write = ["plasma-apply-lookandfeel", "--apply", "{value}"], order = -20 }
+"KDE.LookAndFeelPackage" = { t = "Tema global", d = "Cambia de una vez colores, iconos, puntero y estilo.", s = "Tema global", options_from = "global-themes", write = ["plasma-apply-lookandfeel", "--apply", "{value}"], order = -20, bundle = ["kde.colors/General.ColorScheme", "kde.colors/General.AccentColor", "kde.iconssettingsbase/Icons.Theme", "kde.cursortheme/Mouse.cursorTheme", "kde.desktoptheme/Theme.name", "kde.style/KDE.widgetStyle", "kde.kwindecoration/org.kde.kdecoration2.library", "kde.kwindecoration/org.kde.kdecoration2.theme", "kde.splashscreen/KSplash.Theme"] }
 "KDE.AutomaticLookAndFeel" = { t = "Cambiar el tema según la hora del día", s = "Tema claro y oscuro", order = -3 }
 "KDE.DefaultLightLookAndFeel" = { t = "Tema de día", s = "Tema claro y oscuro", options_from = "global-themes", depends = "KDE.AutomaticLookAndFeel", order = -2 }
 "KDE.DefaultDarkLookAndFeel" = { t = "Tema de noche", s = "Tema claro y oscuro", options_from = "global-themes", depends = "KDE.AutomaticLookAndFeel", order = -1 }
@@ -34,7 +34,7 @@
 "WM.activeFont" = { t = "Título de las ventanas", default = "Noto Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1" }
 
 ["kde.iconssettingsbase".settings]
-"Icons.Theme" = { t = "Tema de iconos", options_from = "icon-themes", write = ["/usr/lib/plasma-changeicons", "{value}"] }
+"Icons.Theme" = { t = "Tema de iconos", options_from = "icon-themes", write = ["libexec:plasma-changeicons", "{value}"] }
 
 ["kde.cursortheme".settings]
 "Mouse.cursorTheme" = { t = "Tema del puntero", options_from = "cursor-themes", write = ["plasma-apply-cursortheme", "{value}"] }

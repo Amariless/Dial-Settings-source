@@ -173,13 +173,27 @@ component Notes inherits HorizontalLayout {
     spacing: 6px;
     alignment: start;
     if data.error != "": Icon { source: Icons.warning; tint: Theme.danger; side: Theme.small * 1.25; }
-    if data.locked || data.auth: Icon { source: Icons.lock; side: Theme.small * 1.25; }
+    if data.locked: Icon { source: Icons.lock; side: Theme.small * 1.25; }
     if data.error != "" || data.notes != "": Text {
         text: data.error != "" ? data.error : data.notes;
         color: data.error != "" ? Theme.danger : Theme.dim;
         font-size: Theme.small;
         overflow: elide;
         max-width: 560px;
+    }
+    if data.exit != "": Rectangle {
+        accessible-role: button;
+        accessible-label: way.text;
+        accessible-action-default => { Actions.leave(root.index); }
+        way := Text {
+            text: data.exit == "allow" ? @tr("Permitir cambios en este archivo") : @tr("Abrir en KDE");
+            color: Theme.accent;
+            font-size: Theme.small;
+        }
+        TouchArea {
+            mouse-cursor: pointer;
+            clicked => { Actions.leave(root.index); }
+        }
     }
     if data.related != "": Rectangle {
         HorizontalLayout {
@@ -312,7 +326,7 @@ export component SettingRow inherits VerticalLayout {
                         font-size: Theme.small;
                         wrap: word-wrap;
                     }
-                    if data.notes != "" || data.error != "" || data.locked || data.auth || data.related != "": Notes {
+                    if data.notes != "" || data.error != "" || data.locked || data.related != "": Notes {
                         data: data;
                         index: root.index;
                     }

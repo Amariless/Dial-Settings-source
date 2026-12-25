@@ -7,8 +7,10 @@ pub mod descriptor;
 pub mod engine;
 pub mod error;
 pub mod fsutil;
+pub mod guard;
 pub mod history;
 pub mod i18n;
+pub mod lang;
 pub mod nav;
 pub mod options;
 pub mod overlay;
@@ -19,6 +21,7 @@ pub mod value;
 
 pub use descriptor::{Category, Descriptor, EnumOption, Format, Kind, Setting};
 pub use engine::{App, Engine, Paths, Snapshot, WriteReport};
+pub use guard::Lock;
 pub use error::{Error, Result};
 pub use nav::{Nav, Ref};
 pub use overlay::{Overlay, SettingPatch};

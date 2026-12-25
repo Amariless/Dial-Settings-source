@@ -9,6 +9,7 @@ use super::{argv, kcfg};
 use crate::descriptor::*;
 use crate::fsutil::expand;
 use crate::i18n::localized;
+use crate::tr;
 
 /// Plugins that are part of how KWin works rather than something to choose.
 const INTERNAL: [&str; 10] = [
@@ -32,6 +33,7 @@ struct Plugin {
     enabled: bool,
     icon: Option<String>,
     dir: Option<PathBuf>,
+    file: PathBuf,
 }
 
 fn plugin(file: &Path, dir: Option<PathBuf>) -> Option<Plugin> {
@@ -54,17 +56,16 @@ fn plugin(file: &Path, dir: Option<PathBuf>) -> Option<Plugin> {
         icon: k["Icon"].as_str().map(str::to_string),
         id,
         dir,
+        file: file.into(),
     })
 }
 
 /// Packages in the user's and the system's folder; the user's copy wins.
-fn packages(kind: &str) -> Vec<Plugin> {
+fn packages(root: &Path, kind: &str) -> Vec<Plugin> {
     let mut out: Vec<Plugin> = Vec::new();
-    for base in [
-        expand("$XDG_DATA_HOME/kwin"),
-        "/usr/share/kwin".into(),
-        "/usr/share/kwin-wayland".into(),
-    ] {
+    let user = (root == Path::new("/")).then(|| expand("$XDG_DATA_HOME/kwin"));
+    let system = ["usr/share/kwin", "usr/share/kwin-wayland"].map(|d| root.join(d));
+    for base in user.into_iter().chain(system) {
         for e in std::fs::read_dir(base.join(kind)).into_iter().flatten().flatten() {
             if let Some(p) = plugin(&e.path().join("metadata.json"), Some(e.path()))
                 && !out.iter().any(|o| o.id == p.id)
@@ -78,32 +79,45 @@ fn packages(kind: &str) -> Vec<Plugin> {
 
 fn options(p: &Plugin, group: &str) -> Vec<Setting> {
     let file = p.dir.as_ref().map(|d| d.join("contents/config/main.xml"));
-    let text = file.and_then(|f| std::fs::read_to_string(f).ok()).unwrap_or_default();
-    kcfg::parse(&text, Some(group)).map(|p| p.settings).unwrap_or_default()
+    let Some(file) = file else { return Vec::new() };
+    let text = std::fs::read_to_string(&file).unwrap_or_default();
+    let mut all = kcfg::parse(&text, Some(group)).map(|p| p.settings).unwrap_or_default();
+    for s in &mut all {
+        s.schema = Some(file.to_string_lossy().into_owned());
+    }
+    all
 }
 
-fn sh(script: &str, args: &[&str]) -> Vec<String> {
-    let mut v = argv(&["sh", "-c", script, "_"]);
+/// A call to KWin, only when the switch ends up as `on` (if given).
+fn call(on: Option<bool>, path: &str, method: &str, args: &[&str]) -> Vec<String> {
+    let mut v = Vec::new();
+    if let Some(on) = on {
+        v.extend(argv(&["@when", if on { "true" } else { "false" }, "{value}"]));
+    }
+    v.extend(argv(&["@dbus", "org.kde.KWin", path, method]));
     v.extend(args.iter().map(|a| a.to_string()));
     v
 }
 
-pub fn generate() -> Vec<Descriptor> {
-    if crate::fsutil::which("kwin_wayland").is_none() && crate::fsutil::which("kwin_x11").is_none() {
-        return Vec::new();
-    }
-    let mut effects = packages("effects");
+const EFFECTS: &str = "org.kde.kwin.Effects";
+const SCRIPTING: &str = "org.kde.kwin.Scripting";
+
+pub fn generate(root: &Path) -> Vec<Descriptor> {
+    let mut effects = packages(root, "effects");
     for dir in [
-        "/usr/share/kwin/builtin-effects",
-        "/usr/share/kwin-wayland/builtin-effects",
+        "usr/share/kwin/builtin-effects",
+        "usr/share/kwin-wayland/builtin-effects",
     ] {
-        for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        for e in std::fs::read_dir(root.join(dir)).into_iter().flatten().flatten() {
             effects.extend(plugin(&e.path(), None).filter(|p| !effects.iter().any(|o| o.id == p.id)));
         }
     }
     effects.retain(|p| !INTERNAL.contains(&p.id.as_str()));
     effects.sort_by_cached_key(|p| p.name.to_lowercase());
-    let scripts = packages("scripts");
+    let scripts = packages(root, "scripts");
+    if effects.is_empty() && scripts.is_empty() {
+        return Vec::new();
+    }
 
     let rc = |apply| Source {
         id: "rc".into(),
@@ -112,7 +126,7 @@ pub fn generate() -> Vec<Descriptor> {
         apply,
         ..Default::default()
     };
-    let toggle = |p: &Plugin, apply| Setting {
+    let toggle = |p: &Plugin, apply: Vec<Vec<String>>| Setting {
         id: format!("{}.enabled", p.id),
         title: p.name.clone(),
         description: Some(p.about.clone()).filter(|a| !a.is_empty()),
@@ -121,14 +135,15 @@ pub fn generate() -> Vec<Descriptor> {
         group: Some(GroupPath::One("Plugins".into())),
         key: Some(format!("{}Enabled", p.id)),
         default: Some(p.enabled.into()),
-        apply: vec![apply],
+        apply,
+        schema: Some(p.file.to_string_lossy().into_owned()),
         ..Default::default()
     };
 
     let mut eff = Descriptor {
         app: AppInfo {
             id: "kwin.effects".into(),
-            name: "Efectos de KWin".into(),
+            name: tr!("Efectos de KWin"),
             category: Category::System,
             icon: Some("preferences-desktop-effects".into()),
             topic: Some("effects".into()),
@@ -140,10 +155,10 @@ pub fn generate() -> Vec<Descriptor> {
     for p in &effects {
         let mut t = toggle(
             p,
-            sh(
-                r#"[ "$1" = true ] && m=loadEffect || m=unloadEffect; exec qdbus6 org.kde.KWin /Effects "org.kde.kwin.Effects.$m" "$2""#,
-                &["{value}", &p.id],
-            ),
+            vec![
+                call(Some(true), "/Effects", &format!("{EFFECTS}.loadEffect"), &[&p.id]),
+                call(Some(false), "/Effects", &format!("{EFFECTS}.unloadEffect"), &[&p.id]),
+            ],
         );
         let page = match p.category.as_str() {
             "Accessibility" => "Accesibilidad",
@@ -171,24 +186,18 @@ pub fn generate() -> Vec<Descriptor> {
             o.section = Some(p.name.clone());
             o.keywords.push(short.into());
             o.depends = Some(enabled.clone());
-            o.apply = vec![argv(&[
-                "qdbus6",
-                "org.kde.KWin",
-                "/Effects",
-                "org.kde.kwin.Effects.reconfigureEffect",
-                &p.id,
-            ])];
+            o.apply = vec![call(None, "/Effects", &format!("{EFFECTS}.reconfigureEffect"), &[&p.id])];
             eff.setting.push(o);
         }
     }
 
-    let start = r#"q="qdbus6 org.kde.KWin"; $q /KWin reconfigure; [ "$1" = true ] || $q /Scripting unloadScript "$2"; exec $q /Scripting start"#;
-    let reload = r#"q="qdbus6 org.kde.KWin /Scripting"; [ "$($q isScriptLoaded "$1")" = true ] || exit 0; $q unloadScript "$1"; exec $q start"#;
+    let start = call(None, "/Scripting", &format!("{SCRIPTING}.start"), &[]);
+    let unload = |on, p: &Plugin| call(on, "/Scripting", &format!("{SCRIPTING}.unloadScript"), &[&p.id]);
     let mut out = vec![eff];
     let mut small = Descriptor {
         app: AppInfo {
             id: "kwin.scripts".into(),
-            name: "Scripts de KWin".into(),
+            name: tr!("Scripts de KWin"),
             category: Category::System,
             icon: Some("preferences-system-windows-script".into()),
             topic: Some("windows".into()),
@@ -199,12 +208,14 @@ pub fn generate() -> Vec<Descriptor> {
         setting: Vec::new(),
     };
     for p in &scripts {
-        let t = toggle(p, sh(start, &["{value}", &p.id]));
+        let reconfigure = call(None, "/KWin", "org.kde.KWin.reconfigure", &[]);
+        let t = toggle(p, vec![reconfigure, unload(Some(false), p), start.clone()]);
         let enabled = t.id.clone();
         let mut opts = options(p, &format!("Script-{}", p.id));
         for o in &mut opts {
             o.depends = Some(enabled.clone());
-            o.apply = vec![sh(reload, &[&p.id])];
+            // Starting only wakes the scripts that are enabled.
+            o.apply = vec![unload(None, p), start.clone()];
         }
         if opts.len() < 12 {
             small.setting.push(t);

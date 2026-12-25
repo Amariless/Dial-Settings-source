@@ -7,14 +7,19 @@ use std::path::{Path, PathBuf};
 /// their spec defaults when unset.
 pub fn expand(input: &str) -> PathBuf {
     let home = env::var("HOME").unwrap_or_default();
-    let mut s = if input == "~" {
+    let s = if input == "~" {
         home.clone()
     } else if let Some(rest) = input.strip_prefix("~/") {
         format!("{home}/{rest}")
     } else {
         input.to_string()
     };
+    PathBuf::from(expand_vars(&s))
+}
 
+/// Expands only `$VAR` and `${VAR}`, anywhere in the text.
+pub fn expand_vars(s: &str) -> String {
+    let home = env::var("HOME").unwrap_or_default();
     let mut out = String::with_capacity(s.len());
     let mut chars = s.chars().peekable();
     while let Some(c) = chars.next() {
@@ -44,8 +49,7 @@ pub fn expand(input: &str) -> PathBuf {
         }
         out.push_str(&var_or_default(&name, &home));
     }
-    s = out;
-    PathBuf::from(s)
+    out
 }
 
 fn var_or_default(name: &str, home: &str) -> String {
@@ -62,8 +66,42 @@ fn var_or_default(name: &str, home: &str) -> String {
     }
 }
 
+/// Where distributions put libraries: Arch, Fedora and openSUSE, Debian.
+const LIB_DIRS: [&str; 4] = [
+    "usr/lib",
+    "usr/lib64",
+    "usr/lib/x86_64-linux-gnu",
+    "usr/lib/aarch64-linux-gnu",
+];
+
+/// Finds a library or a plugin, e.g. "libfoo.so" or "qt6/plugins/x.so".
+pub fn library(root: &Path, name: &str) -> Option<PathBuf> {
+    let exact = LIB_DIRS.iter().map(|d| root.join(d).join(name)).find(|p| p.is_file());
+    // Without the development package only "libfoo.so.2" exists.
+    exact.or_else(|| {
+        LIB_DIRS.iter().find_map(|d| {
+            let at = root.join(d).join(name);
+            let want = format!("{}.", at.file_name()?.to_str()?);
+            let mut found: Vec<_> = fs::read_dir(at.parent()?).ok()?.flatten().map(|e| e.path()).collect();
+            found.retain(|p| p.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with(&want)));
+            found.sort();
+            found.into_iter().find(|p| p.is_file())
+        })
+    })
+}
+
+/// Finds a helper program that distributions keep out of PATH.
+fn libexec(root: &Path, name: &str) -> Option<PathBuf> {
+    let dirs = LIB_DIRS.iter().flat_map(|d| [root.join(d), root.join(d).join("libexec")]);
+    dirs.chain([root.join("usr/libexec")]).map(|d| d.join(name)).find(|p| is_executable(p))
+}
+
 /// Finds a program in PATH (or accepts an absolute/relative path to one).
+/// "libexec:name" looks in the folders for internal programs.
 pub fn which(program: &str) -> Option<PathBuf> {
+    if let Some(name) = program.strip_prefix("libexec:") {
+        return libexec(Path::new("/"), name);
+    }
     if program.contains('/') {
         let p = expand(program);
         return p.is_file().then_some(p);

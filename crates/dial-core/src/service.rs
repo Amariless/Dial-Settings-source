@@ -12,7 +12,9 @@ use serde_json::Value;
 
 use crate::descriptor::{EnumOption, Format};
 use crate::engine::{Engine, Paths, Scan, Snapshot, options_of, scan};
+use crate::error::Error;
 use crate::fsutil::expand;
+use crate::guard::Lock;
 use crate::nav::Ref;
 use crate::overlay::Overlay;
 use crate::reader::Reading;
@@ -107,8 +109,12 @@ impl Service {
 
 fn run(paths: Paths, rx: Receiver<Request>, tx: Sender<Request>, sink: Sink) {
     let mut engine = Engine::load_cached(paths);
+    let recovered = engine.recover();
     sink(Event::Catalog(engine.snapshot()));
     sink(Event::CanUndo(engine.history.last_undoable().is_some()));
+    if let Some(r) = recovered {
+        report(&engine, &sink, r, Ok(Vec::new()), true);
+    }
     // The real scan, including the rest of ~/.config, runs on the side.
     let start_scan = |paths: Paths, tx: Sender<Request>| {
         std::thread::spawn(move || tx.send(Request::Scanned(Box::new(scan(&paths, true)))));
@@ -134,7 +140,7 @@ fn run(paths: Paths, rx: Receiver<Request>, tx: Sender<Request>, sink: Sink) {
             Request::Stop => {
                 // The window closed with the question open: play it safe.
                 if let Some((id, ..)) = pending {
-                    let _ = engine.undo_entry(id);
+                    let _ = engine.revert(id);
                 }
                 return;
             }
@@ -151,6 +157,7 @@ fn run(paths: Paths, rx: Receiver<Request>, tx: Sender<Request>, sink: Sink) {
             Request::Write(target, value) => {
                 // A second change settles the first one.
                 if pending.take().is_some() {
+                    engine.settle();
                     sink(Event::ConfirmDone { reverted: false });
                 }
                 let res = engine.write(&target, value);
@@ -167,10 +174,15 @@ fn run(paths: Paths, rx: Receiver<Request>, tx: Sender<Request>, sink: Sink) {
                         seconds: CONFIRM_SECONDS,
                     });
                 }
+                // KDE was updated under our feet: look at it again.
+                if matches!(&res, Err(Error::Locked(Lock::Changed | Lock::Gone))) {
+                    start_scan(engine.paths.clone(), tx.clone());
+                }
                 report(&engine, &sink, target, res.map(|r| r.warnings), false);
             }
             Request::Undo => {
                 if pending.take().is_some() {
+                    engine.settle();
                     sink(Event::ConfirmDone { reverted: true });
                 }
                 match engine.undo() {
@@ -180,8 +192,10 @@ fn run(paths: Paths, rx: Receiver<Request>, tx: Sender<Request>, sink: Sink) {
             }
             Request::Confirm(keep) => {
                 if let Some((id, target, _)) = pending.take() {
-                    if !keep {
-                        let res = engine.undo_entry(id).map(|(_, r)| r.warnings);
+                    if keep {
+                        engine.settle();
+                    } else {
+                        let res = engine.revert(id).map(|(_, r)| r.warnings);
                         report(&engine, &sink, target, res, true);
                     }
                     sink(Event::ConfirmDone { reverted: !keep });

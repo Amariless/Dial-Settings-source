@@ -6,6 +6,8 @@ use std::collections::{HashMap, HashSet};
 use std::path::Path;
 use std::process::Command;
 
+use crate::tr;
+
 const DEFAULT_GROUP: &str = "<default>";
 
 #[derive(Debug, Default, Clone)]
@@ -21,6 +23,8 @@ struct Entry {
     /// None: the key was deleted on purpose (`[$d]`), hiding system values.
     value: Option<String>,
     locked: bool,
+    /// `[$e]`: `$HOME` and friends in the value are replaced when read.
+    expand: bool,
 }
 
 /// What a file says about a key.
@@ -62,6 +66,10 @@ impl KDoc {
     pub fn is_locked(&self, group: &[String], key: &str) -> bool {
         let k = Self::key(group, key);
         self.locked || self.locked_groups.contains(&k.0) || self.entries.get(&k).is_some_and(|e| e.locked)
+    }
+
+    fn expands(&self, group: &[String], key: &str) -> bool {
+        self.entries.get(&Self::key(group, key)).is_some_and(|e| e.expand)
     }
 
     /// Every (group, key, value) in the file, in no particular order.
@@ -108,6 +116,7 @@ pub fn parse(text: &str) -> KDoc {
             Entry {
                 value: (!flags.contains('d')).then(|| unescape(value.trim_start())),
                 locked: flags.contains('i'),
+                expand: flags.contains('e'),
             },
         );
     }
@@ -164,8 +173,68 @@ fn unescape(v: &str) -> String {
     out
 }
 
-/// Writes (or deletes, when `value` is None) one key with kwriteconfig6.
-pub fn write(path: &Path, group: &[String], key: &str, value: Option<&str>, notify: bool) -> Result<(), String> {
+/// Signs of a file that KDE itself would misread: saving it would move keys
+/// to the wrong group or drop half of it.
+pub fn damage(bytes: &[u8]) -> Option<String> {
+    if bytes.contains(&0) {
+        return Some(tr!("contiene datos que no son texto"));
+    }
+    if bytes.len() > 16 << 20 {
+        return Some(tr!("es demasiado grande para ser una configuración"));
+    }
+    let text = String::from_utf8_lossy(bytes);
+    let broken = text
+        .lines()
+        .position(|l| l.trim_start().starts_with('[') && !l.trim_end().ends_with(']') && !l.contains('='));
+    broken.map(|n| tr!("la línea {} está cortada", n + 1))
+}
+
+/// Saves (or removes, when `value` is None) one key and proves it: the file
+/// must say so afterwards and keep every other key. If not, the file goes
+/// back to how it was.
+pub fn write(path: &Path, group: &[String], key: &str, value: Option<&str>) -> Result<(), String> {
+    let before = match std::fs::read(path) {
+        Ok(b) => Some(b),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
+        Err(e) => return Err(e.to_string()),
+    };
+    if let Some(d) = before.as_deref().and_then(damage) {
+        return Err(tr!("el archivo está dañado y no se ha tocado: {}", d));
+    }
+    let old = parse(&String::from_utf8_lossy(before.as_deref().unwrap_or_default()));
+    // The tool drops the mark that expands "$HOME", so it is written out.
+    let value = value.map(|v| match old.expands(group, key) {
+        true => crate::fsutil::expand_vars(v),
+        false => v.to_string(),
+    });
+    let done = tool(path, group, key, value.as_deref()).and_then(|()| {
+        let now = parse(&String::from_utf8_lossy(&std::fs::read(path).unwrap_or_default()));
+        let kept = match (&value, now.lookup(group, key)) {
+            (Some(v), Lookup::Value(n)) => unescape(n.trim()) == unescape(v.trim()) || n.trim() == v.trim(),
+            // An empty value may be stored as nothing at all.
+            (Some(v), _) => v.is_empty(),
+            (None, Lookup::Value(_)) => false,
+            (None, _) => true,
+        };
+        let target = KDoc::key(group, key);
+        let lost = old.entries.keys().find(|k| **k != target && !now.entries.contains_key(*k));
+        match (kept, lost) {
+            (true, None) => Ok(()),
+            (false, _) => Err(tr!("KDE no guardó el valor")),
+            (_, Some((_, k))) => Err(tr!("al guardar se habría perdido «{}»", k)),
+        }
+    });
+    if done.is_err() {
+        let _ = match &before {
+            Some(b) if std::fs::read(path).ok().as_ref() != Some(b) => crate::fsutil::atomic_write(path, b),
+            None if path.exists() => std::fs::remove_file(path),
+            _ => Ok(()),
+        };
+    }
+    done
+}
+
+fn tool(path: &Path, group: &[String], key: &str, value: Option<&str>) -> Result<(), String> {
     let bin = "kwriteconfig6";
     let mut cmd = Command::new(bin);
     // KConfig names its change signal after the file argument, and programs
@@ -175,23 +244,18 @@ pub fn write(path: &Path, group: &[String], key: &str, value: Option<&str>, noti
     for g in group {
         cmd.arg("--group").arg(g);
     }
-    cmd.arg("--key").arg(key);
-    if notify {
-        cmd.arg("--notify");
-    }
+    cmd.arg("--key").arg(key).arg("--notify");
     match value {
-        Some(v) => {
-            // A value starting with '-' would be read as an option.
-            cmd.arg("--").arg(v);
-        }
-        None => {
-            cmd.arg("--delete");
-        }
-    }
+        // A value starting with '-' would be read as an option.
+        Some(v) => cmd.arg("--").arg(v),
+        None => cmd.arg("--delete"),
+    };
     let out = cmd.output().map_err(|e| format!("{bin}: {e}"))?;
-    if out.status.success() {
-        Ok(())
-    } else {
-        Err(String::from_utf8_lossy(&out.stderr).trim().to_string())
+    match out.status.success() {
+        true => Ok(()),
+        false => Err(match String::from_utf8_lossy(&out.stderr).trim() {
+            "" => tr!("no se pudo guardar; puede que el archivo sea de solo lectura"),
+            e => e.to_string(),
+        }),
     }
 }

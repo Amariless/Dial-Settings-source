@@ -10,6 +10,7 @@ use serde_json::Value;
 use crate::backend::{escape_segment, kconfig, lines};
 use crate::descriptor::*;
 use crate::fsutil::expand;
+use crate::guard::Lock;
 use crate::i18n::humanize;
 
 const MAX_BYTES: u64 = 256 * 1024;
@@ -97,6 +98,9 @@ pub fn generate(known: &HashSet<PathBuf>) -> Vec<Descriptor> {
         };
         for f in files {
             add_file(&mut d, &root, &f);
+        }
+        for s in &mut d.setting {
+            s.lock = Some(Lock::Undescribed);
         }
         if !d.setting.is_empty() {
             out.push(d);

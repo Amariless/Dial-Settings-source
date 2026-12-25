@@ -7,23 +7,27 @@
 name = "Índice de archivos"
 topic = "search"
 page = "Índice de archivos"
+optional = true
 
 [schema.bluedevilglobalsettings]
 name = "Bluetooth"
 topic = "network"
 page = "Bluetooth"
+optional = true
 
 [schema.breeze]
 name = "Estilo Brisa"
 topic = "appearance"
 page = "Estilo Brisa"
 advanced = true
+optional = true
 
 [schema.breeze-decoration]
 name = "Marco Brisa"
 topic = "appearance"
 page = "Marco Brisa"
 advanced = true
+optional = true
 
 [schema.colorssettings]
 name = "Colores"
@@ -44,47 +48,55 @@ page = "Temas"
 name = "Discover: versiones nuevas"
 topic = "apps"
 page = "Discover"
+optional = true
 
 [schema.discover-updates]
 name = "Discover: actualizaciones"
 topic = "apps"
 page = "Discover"
+optional = true
 
 [schema.discoversettings]
 name = "Discover"
 topic = "apps"
 page = "Discover"
+optional = true
 
 [schema.discoversettings-kcm]
 name = "Discover: instalación"
 topic = "apps"
 page = "Discover"
+optional = true
 
 [schema.feedbacksettings]
 name = "Datos de uso"
 topic = "security"
 page = "Privacidad"
+optional = true
 
 [schema.ffmpegthumbnailersettings5]
 name = "Miniaturas de video"
 topic = "apps"
 page = "Miniaturas"
+optional = true
 
 [schema.jpegcreatorsettings5]
 name = "Miniaturas JPEG"
 topic = "apps"
 page = "Miniaturas"
+optional = true
 
 [schema.filereceiver]
 name = "Archivos por Bluetooth"
 topic = "network"
 page = "Bluetooth"
+optional = true
 
 [schema.fontssettings]
 name = "Tipografía"
 topic = "appearance"
 page = "Tipografía"
-apply = [["dbus-send", "--session", "--type=signal", "/KGlobalSettings", "org.kde.KGlobalSettings.notifyChange", "int32:1", "int32:0"]]
+apply = [["@signal", "/KGlobalSettings", "org.kde.KGlobalSettings.notifyChange", "int32:1", "int32:0"]]
 
 [schema.freespacenotifier]
 name = "Aviso de poco espacio"
@@ -95,22 +107,26 @@ page = "Almacenamiento"
 name = "Mando de juego"
 topic = "input"
 page = "Mando de juego"
-apply = [["qdbus6", "org.kde.KWin", "/KWin", "reconfigure"]]
+apply = [["@dbus", "org.kde.KWin", "/KWin", "org.kde.KWin.reconfigure"]]
+optional = true
 
 [schema.gwenview-importer]
 name = "Importador de fotos"
 topic = "apps"
 page = "Gwenview"
+optional = true
 
 [schema.gwenviewconfig]
 name = "Gwenview"
 topic = "apps"
 page = "Gwenview"
+optional = true
 
 [schema.iconssettingsbase]
 name = "Iconos"
 topic = "appearance"
 page = "Iconos y puntero"
+optional = true
 
 [schema.kactivitymanagerd_plugins_settings]
 name = "Historial de actividad"
@@ -121,6 +137,7 @@ page = "Actividades"
 name = "KCalc"
 topic = "apps"
 page = "KCalc"
+optional = true
 
 [schema.kcmaccessibilitybell]
 name = "Timbre"
@@ -131,13 +148,13 @@ page = "Timbre"
 name = "Corrección de color"
 topic = "accessibility"
 page = "Visión"
-apply = [["qdbus6", "org.kde.KWin", "/KWin", "reconfigure"]]
+apply = [["@dbus", "org.kde.KWin", "/KWin", "org.kde.KWin.reconfigure"]]
 
 [schema.kcmaccessibilityinvert]
 name = "Invertir colores"
 topic = "accessibility"
 page = "Visión"
-apply = [["qdbus6", "org.kde.KWin", "/KWin", "reconfigure"]]
+apply = [["@dbus", "org.kde.KWin", "/KWin", "org.kde.KWin.reconfigure"]]
 
 [schema.kcmaccessibilitykeyboard]
 name = "Teclas"
@@ -158,13 +175,13 @@ page = "Visión"
 name = "Sacudir el puntero"
 topic = "accessibility"
 page = "Ratón"
-apply = [["qdbus6", "org.kde.KWin", "/KWin", "reconfigure"]]
+apply = [["@dbus", "org.kde.KWin", "/KWin", "org.kde.KWin.reconfigure"]]
 
 [schema.kcmaccessibilityzoommagnifier]
 name = "Lupa"
 topic = "accessibility"
 page = "Visión"
-apply = [["qdbus6", "org.kde.KWin", "/KWin", "reconfigure"]]
+apply = [["@dbus", "org.kde.KWin", "/KWin", "org.kde.KWin.reconfigure"]]
 
 [schema.keyboardmiscsettings]
 name = "Teclado"
@@ -175,12 +192,13 @@ page = "Teclado"
 name = "Distribución del teclado"
 topic = "input"
 page = "Distribución"
-apply = [["dbus-send", "--session", "--type=signal", "/Layouts", "org.kde.keyboard.reloadConfig"]]
+apply = [["@signal", "/Layouts", "org.kde.keyboard.reloadConfig"]]
 
 [schema.kioslave]
 name = "Proxy"
 topic = "network"
 page = "Proxy"
+optional = true
 
 [schema.klipper]
 name = "Portapapeles"
@@ -191,6 +209,7 @@ page = "Portapapeles"
 name = "Konsole"
 topic = "apps"
 page = "Konsole"
+optional = true
 
 [schema.krunnersettingsbase]
 name = "KRunner"
@@ -201,25 +220,26 @@ page = "KRunner"
 name = "Bloqueo de pantalla"
 topic = "security"
 page = "Bloqueo de pantalla"
-apply = [["qdbus6", "org.kde.screensaver", "/ScreenSaver", "org.kde.screensaver.configure"]]
+apply = [["@dbus", "org.kde.screensaver", "/ScreenSaver", "org.kde.screensaver.configure"]]
 
 [schema.kwalletsettings]
 name = "Cartera de claves"
 topic = "security"
 page = "Cartera de claves"
+optional = true
 
 [schema.kwin]
 name = "KWin"
 topic = "windows"
 page = "Foco"
-apply = [["qdbus6", "org.kde.KWin", "/KWin", "reconfigure"]]
+apply = [["@dbus", "org.kde.KWin", "/KWin", "org.kde.KWin.reconfigure"]]
 rc = "kwinrc"
 
 [schema.kwindecorationsettings]
 name = "Marco de las ventanas"
 topic = "appearance"
 page = "Marco de las ventanas"
-apply = [["qdbus6", "org.kde.KWin", "/KWin", "reconfigure"]]
+apply = [["@dbus", "org.kde.KWin", "/KWin", "org.kde.KWin.reconfigure"]]
 
 [schema.landingpage_kdeglobalssettings]
 name = "Aspecto general"
@@ -240,7 +260,7 @@ page = "Temas"
 name = "Luz nocturna"
 topic = "display"
 page = "Luz nocturna"
-apply = [["qdbus6", "org.kde.KWin", "/KWin", "reconfigure"]]
+apply = [["@dbus", "org.kde.KWin", "/KWin", "org.kde.KWin.reconfigure"]]
 rc = "kwinrc"
 
 [schema.nighttimesettings]
@@ -274,16 +294,19 @@ topic = "display"
 page = "Composición"
 rc = "kdeglobals"
 advanced = true
+optional = true
 
 [schema.plasmakeyboardsettings]
 name = "Teclado en pantalla"
 topic = "input"
 page = "Teclado en pantalla"
+optional = true
 
 [schema.plasmapa]
 name = "Volumen en el panel"
 topic = "sound"
 page = "Indicadores"
+optional = true
 
 [schema.regionandlangsettingsbase]
 name = "Idioma y formatos"
@@ -304,6 +327,7 @@ page = "Sonidos del sistema"
 name = "Spectacle"
 topic = "apps"
 page = "Spectacle"
+optional = true
 
 [schema.splashscreensettings]
 name = "Pantalla de bienvenida"
@@ -314,7 +338,7 @@ page = "Temas"
 name = "Estilo de las aplicaciones"
 topic = "appearance"
 page = "Aplicaciones"
-apply = [["dbus-send", "--session", "--type=signal", "/KGlobalSettings", "org.kde.KGlobalSettings.notifyChange", "int32:2", "int32:0"]]
+apply = [["@signal", "/KGlobalSettings", "org.kde.KGlobalSettings.notifyChange", "int32:2", "int32:0"]]
 
 [schema.terminal_settings]
 name = "Terminal predeterminada"
@@ -325,19 +349,19 @@ page = "Predeterminadas"
 name = "Escritorios virtuales"
 topic = "desktops"
 page = "Escritorios virtuales"
-apply = [["qdbus6", "org.kde.KWin", "/KWin", "reconfigure"]]
+apply = [["@dbus", "org.kde.KWin", "/KWin", "org.kde.KWin.reconfigure"]]
 
 [schema.workspaceoptions_kdeglobalssettings]
 name = "Clics y arrastre"
 topic = "input"
 page = "Clics y arrastre"
-apply = [["dbus-send", "--session", "--type=signal", "/KGlobalSettings", "org.kde.KGlobalSettings.notifyChange", "int32:3", "int32:0"]]
+apply = [["@signal", "/KGlobalSettings", "org.kde.KGlobalSettings.notifyChange", "int32:3", "int32:0"]]
 
 [schema.workspaceoptions_kwinsettings]
 name = "Entrada en KWin"
 topic = "input"
 page = "Clics y arrastre"
-apply = [["qdbus6", "org.kde.KWin", "/KWin", "reconfigure"]]
+apply = [["@dbus", "org.kde.KWin", "/KWin", "org.kde.KWin.reconfigure"]]
 
 [schema.workspaceoptions_plasmasettings]
 name = "Indicadores en pantalla"
@@ -352,6 +376,7 @@ skip = true
 
 [schema.partitionmanager]
 skip = true
+optional = true
 
 [schema.systemsettings-config]
 skip = true

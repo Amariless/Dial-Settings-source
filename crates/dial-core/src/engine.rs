@@ -13,11 +13,12 @@ use crate::backend::{command, dbus, gsettings, json, kconfig, lines, toml as tom
 use crate::descriptor::{Category, Descriptor, EnumOption, Format, Kind, Setting, Source};
 use crate::error::{Error, Result};
 use crate::fsutil::{self, expand};
+use crate::guard::{self, Context, Known, Lock, Version};
 use crate::history::{Entry, History};
 use crate::nav::{self, Nav, Ref};
 use crate::overlay::{self, Overlay};
 use crate::reader::{self, Reader, Reading};
-use crate::{data, options, provider, value};
+use crate::{data, lang, options, provider, tr, value};
 
 #[derive(Debug, Clone)]
 pub struct Paths {
@@ -31,6 +32,11 @@ pub struct Paths {
     pub watch: Vec<PathBuf>,
     /// Run the system providers. Off in tests.
     pub providers: bool,
+    /// The disk to describe: "/", or a copy of another system in tests.
+    pub root: PathBuf,
+    /// Command that reverts a risky change if this program dies before the
+    /// answer (see `Engine::recover`).
+    pub guardian: Vec<String>,
 }
 
 impl Paths {
@@ -49,6 +55,8 @@ impl Paths {
             config_dir,
             watch: Vec::new(),
             providers: true,
+            root: "/".into(),
+            guardian: Vec::new(),
         }
     }
 
@@ -70,10 +78,17 @@ pub struct App {
     pub overlay: Overlay,
     /// Requirements that are not met; empty means the app is available.
     pub missing: Vec<String>,
+    context: Arc<Context>,
 }
 
 impl App {
-    fn new(base: Descriptor, curated: Option<Arc<Overlay>>, overlay: Overlay, missing: Vec<String>) -> Self {
+    fn new(
+        base: Descriptor,
+        curated: Option<Arc<Overlay>>,
+        overlay: Overlay,
+        missing: Vec<String>,
+        context: Arc<Context>,
+    ) -> Self {
         let mut a = App {
             merged: Descriptor::default(),
             hidden: HashSet::new(),
@@ -82,13 +97,29 @@ impl App {
             curated,
             overlay,
             missing,
+            context,
         };
         a.rebuild();
         a
     }
 
     fn rebuild(&mut self) {
-        let m = overlay::merge(&self.base, self.curated.as_deref().into_iter().chain([&self.overlay]));
+        let known = &self.context.known;
+        let mut m = overlay::merge(&self.base, self.curated.as_deref(), Some(&self.overlay), known);
+        if self.overlay.app.editable == Some(true) {
+            let open = m.descriptor.setting.iter_mut().filter(|s| s.lock == Some(Lock::Undescribed));
+            open.for_each(|s| s.lock = None);
+        }
+        let base: HashMap<&str, &Setting> = self.base.setting.iter().map(|s| (s.id.as_str(), s)).collect();
+        let d = &m.descriptor;
+        let locks: Vec<Option<Lock>> = d
+            .setting
+            .iter()
+            .map(|s| self.context.lock(d, d.source_for(s), base.get(s.id.as_str()).copied(), s))
+            .collect();
+        for (s, l) in m.descriptor.setting.iter_mut().zip(locks) {
+            s.lock = l;
+        }
         (self.merged, self.hidden, self.app_hidden) = (m.descriptor, m.hidden, m.app_hidden);
     }
 
@@ -102,7 +133,7 @@ impl App {
 
     /// As shipped: without the user's edits.
     pub fn shipped(&self) -> overlay::Merged {
-        overlay::merge(&self.base, self.curated.as_deref())
+        overlay::merge(&self.base, self.curated.as_deref(), None, &self.context.known)
     }
 
     pub fn shown(&self) -> bool {
@@ -122,6 +153,8 @@ pub struct Snapshot {
     index: HashMap<String, usize>,
     /// Descriptors or overlays that failed to parse or have problems.
     pub problems: Vec<String>,
+    /// The installed Plasma, if any.
+    pub plasma: Option<Version>,
 }
 
 impl Snapshot {
@@ -289,11 +322,42 @@ pub struct WriteReport {
     pub confirm: bool,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Mode {
+    Write,
+    /// Goes back to the value before that entry.
+    Undo(u128),
+    /// The same for an unconfirmed change: no check may stop it.
+    Revert(u128),
+}
+
+impl Mode {
+    fn undo_of(self) -> Option<u128> {
+        match self {
+            Mode::Write => None,
+            Mode::Undo(id) | Mode::Revert(id) => Some(id),
+        }
+    }
+}
+
+/// A shipped patch that writes with a program, as something to look for.
+fn as_tool(p: &overlay::SettingPatch) -> Option<Setting> {
+    Some(Setting {
+        write: Some(p.write.clone()?),
+        ..Default::default()
+    })
+}
+
 const CACHE_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 #[derive(Deserialize)]
 struct Cache {
     version: String,
+    lang: String,
+    /// What was installed when it was saved.
+    mark: u64,
+    plasma: Option<Version>,
+    unproven: HashSet<String>,
     bases: Vec<Descriptor>,
     missing: Vec<Vec<String>>,
 }
@@ -324,7 +388,13 @@ impl Engine {
     pub fn load_cached(paths: Paths) -> Self {
         let mut e = Engine::new(paths);
         match read_cache(&e.paths) {
-            Some(c) => e.assemble(c.bases, c.missing, Vec::new()),
+            Some(c) => e.adopt(Scan {
+                bases: c.bases,
+                missing: c.missing,
+                problems: Vec::new(),
+                plasma: c.plasma,
+                unproven: c.unproven,
+            }),
             None => e.rescan(false),
         }
         e
@@ -340,27 +410,36 @@ impl Engine {
         self.adopt(scan(&self.paths, discover));
     }
 
-    /// Publishes a finished scan.
-    pub fn adopt(&mut self, s: Scan) {
-        self.assemble(s.bases, s.missing, s.problems);
-    }
-
-    /// Adds the shipped and the user's layers on top of the raw catalog.
-    fn assemble(&mut self, bases: Vec<Descriptor>, missing: Vec<Vec<String>>, mut problems: Vec<String>) {
+    /// Publishes a finished scan, with the shipped and the user's layers on
+    /// top of it.
+    pub fn adopt(&mut self, scan: Scan) {
+        let mut problems = scan.problems;
         let curated = load_curated(&mut problems);
-        let apps = bases
+        // Without providers there is no KDE to compare with.
+        let known = if self.paths.providers { Known::shipped() } else { Known::default() };
+        let mut context = Context::new(scan.plasma, known, scan.unproven);
+        let extra = curated.values().flat_map(|o| &o.setting);
+        let kconfig = scan.bases.iter().flat_map(|b| &b.source).any(|s| s.format == Format::Kconfig);
+        let tools: Vec<Setting> = curated.values().flat_map(|o| o.settings.values()).filter_map(as_tool).collect();
+        context.look_for_tools(
+            scan.bases.iter().flat_map(|b| &b.setting).chain(extra).chain(&tools),
+            kconfig,
+        );
+        let context = Arc::new(context);
+        let apps = scan
+            .bases
             .into_iter()
-            .zip(missing)
+            .zip(scan.missing)
             .map(|(b, missing)| {
                 let ov = load_overlay(&self.paths.overlay(&b.app.id), &mut problems);
                 let cur = curated.get(&b.app.id).cloned();
-                App::new(b, cur, ov, missing)
+                App::new(b, cur, ov, missing, context.clone())
             })
             .collect();
-        self.publish(apps, problems);
+        self.publish(apps, problems, scan.plasma);
     }
 
-    fn publish(&mut self, apps: Vec<App>, mut problems: Vec<String>) {
+    fn publish(&mut self, apps: Vec<App>, mut problems: Vec<String>, plasma: Option<Version>) {
         let user_nav = fs::read_to_string(self.paths.config_dir.join("nav.toml")).ok();
         let nav = Nav::build(&apps, user_nav.as_deref(), &mut problems);
         let index = apps.iter().enumerate().map(|(i, a)| (a.id().to_string(), i)).collect();
@@ -369,6 +448,7 @@ impl Engine {
             nav,
             index,
             problems,
+            plasma,
         });
     }
 
@@ -382,10 +462,10 @@ impl Engine {
     /// Writes a value. `None` resets the setting: the key is removed so the
     /// program's own default applies again.
     pub fn write(&mut self, r: &Ref, value: Option<Value>) -> Result<WriteReport> {
-        self.write_inner(r, value, None)
+        self.write_inner(r, value, Mode::Write)
     }
 
-    fn write_inner(&mut self, r: &Ref, value: Option<Value>, undo_of: Option<u128>) -> Result<WriteReport> {
+    fn write_inner(&mut self, r: &Ref, value: Option<Value>, mode: Mode) -> Result<WriteReport> {
         let snap = self.snapshot();
         let (app, s) = snap.setting(r)?;
         if s.kind == Kind::Action {
@@ -396,12 +476,22 @@ impl Engine {
             })?;
             return Ok(WriteReport::default());
         }
+        let base = app.base.setting(&s.id);
+        // Going back from a change made seconds ago is always allowed.
+        if !matches!(mode, Mode::Revert(_)) {
+            if let Some(l) = &s.lock {
+                return Err(Error::Locked(l.clone()));
+            }
+            base.map_or(Ok(()), guard::recheck).map_err(Error::Locked)?;
+        }
         let src = app.merged.source_for(s).ok_or_else(|| Error::NoSource(s.id.clone()))?;
         let reading = read_with(&mut Reader::default(), app, s)?;
         if reading.locked {
-            return Err(Error::Locked(s.title.clone()));
+            return Err(Error::Immutable(s.title.clone()));
         }
         let mut new = match value {
+            // What was there before goes back as it was, even if it was odd.
+            Some(v) if mode != Mode::Write => Some(v),
             Some(v) => Some(value::validate(s, &options_of(s), v).map_err(Error::Invalid)?),
             None => None,
         };
@@ -412,7 +502,7 @@ impl Engine {
             let d = reading
                 .fallback
                 .clone()
-                .ok_or_else(|| Error::Invalid("no se conoce su valor de fábrica".into()))?;
+                .ok_or_else(|| Error::Invalid(tr!("no se conoce su valor de fábrica")))?;
             new = Some(d);
         }
         let unchanged = match (&reading.stored, &new) {
@@ -420,8 +510,15 @@ impl Engine {
             (None, None) => true,
             _ => false,
         };
-        if unchanged && undo_of.is_none() {
+        if unchanged && mode == Mode::Write {
             return Ok(WriteReport::default());
+        }
+        if mode == Mode::Write
+            && src.format == Format::Kconfig
+            && let (Some(b), Some(v)) = (base, &new)
+            && !guard::fits(b, &value::plain(&value::encode(s, src.format, v)))
+        {
+            return Err(Error::Invalid(tr!("KDE no admite «{}» aquí", value::plain(v))));
         }
 
         let id = History::next_id();
@@ -433,20 +530,41 @@ impl Engine {
             Some(f) => self.history.snapshot(id, f)?,
             None => None,
         };
-        store(s, src, file.as_deref(), new.as_ref(), by_command)?;
-
+        // A theme changes many settings at once; undoing it needs them all.
+        let bundle: Vec<(Ref, Option<Value>)> = match mode {
+            Mode::Write => {
+                let refs: Vec<Ref> = s.bundle.iter().filter_map(|b| Ref::parse(b)).collect();
+                let now = snap.read(&refs);
+                refs.into_iter().zip(now).filter_map(|(r, v)| Some((r, v.ok()?.stored))).collect()
+            }
+            _ => Vec::new(),
+        };
         // What applies now, for hooks that need it.
         let now = value::plain(new.as_ref().or(reading.fallback.as_ref()).unwrap_or(&Value::Null));
-        self.history.record(Entry {
+        let entry = Entry {
             id,
             app: r.app.clone(),
             setting: r.setting.clone(),
             old: reading.stored,
-            new,
-            file,
+            new: new.clone(),
+            file: file.clone(),
             snapshot,
-            undo_of,
-        })?;
+            undo_of: mode.undo_of(),
+            bundle,
+        };
+        let confirm = s.confirm && mode == Mode::Write;
+        if confirm {
+            // On disk before touching anything: this change may take the
+            // whole session down with it.
+            self.arm(&entry)?;
+        }
+        if let Err(e) = store(s, src, file.as_deref(), new.as_ref(), by_command) {
+            if confirm {
+                self.settle();
+            }
+            return Err(e);
+        }
+        self.history.record(entry)?;
         let mut warnings = Vec::new();
         for argv in src.apply.iter().chain(&s.apply) {
             let argv = command::prepare(argv, Some(&now));
@@ -457,8 +575,44 @@ impl Engine {
         Ok(WriteReport {
             entry: Some(id),
             warnings,
-            confirm: s.confirm && undo_of.is_none(),
+            confirm,
         })
+    }
+
+    fn pending(&self) -> PathBuf {
+        self.paths.state_dir.join("pending.json")
+    }
+
+    /// Leaves a note, and someone outside this process who reads it.
+    fn arm(&self, e: &Entry) -> Result<()> {
+        let path = self.pending();
+        fsutil::private_dir(&self.paths.state_dir).map_err(|x| Error::io(&path, x))?;
+        let text = serde_json::to_vec(e).expect("entry serializes");
+        fsutil::atomic_write(&path, &text).map_err(|x| Error::io(&path, x))?;
+        if !self.paths.guardian.is_empty() {
+            // Without it the change still goes back while Dial is alive.
+            let _ = command::launch_apart(&self.paths.guardian);
+        }
+        Ok(())
+    }
+
+    /// The user answered, or the change was reverted: nothing is pending.
+    pub fn settle(&self) {
+        let _ = fs::remove_file(self.pending());
+    }
+
+    /// Reverts a risky change that nobody confirmed because the program that
+    /// made it is gone. Leaves alone the ones still within their time.
+    pub fn recover(&mut self) -> Option<Ref> {
+        let e: Entry = serde_json::from_slice(&fs::read(self.pending()).ok()?).ok()?;
+        let age = History::next_id().saturating_sub(e.id) / 1_000_000_000;
+        if age < crate::service::CONFIRM_SECONDS as u128 {
+            return None;
+        }
+        let at = Ref::new(&e.app, &e.setting);
+        let done = self.write_inner(&at, e.old.clone(), Mode::Revert(e.id));
+        self.settle();
+        done.ok().map(|_| at)
     }
 
     /// Reverts the most recent change that was not undone yet.
@@ -470,8 +624,25 @@ impl Engine {
 
     /// Reverts one specific change.
     pub fn undo_entry(&mut self, id: u128) -> Result<(Entry, WriteReport)> {
+        self.go_back(id, Mode::Undo(id))
+    }
+
+    /// Like `undo_entry`, for a change that was never confirmed.
+    pub fn revert(&mut self, id: u128) -> Result<(Entry, WriteReport)> {
+        let done = self.go_back(id, Mode::Revert(id));
+        self.settle();
+        done
+    }
+
+    fn go_back(&mut self, id: u128, mode: Mode) -> Result<(Entry, WriteReport)> {
         let e = self.history.entry(id).cloned().ok_or(Error::NothingToUndo)?;
-        let report = self.write_inner(&Ref::new(&e.app, &e.setting), e.old.clone(), Some(id))?;
+        let mut report = self.write_inner(&Ref::new(&e.app, &e.setting), e.old.clone(), mode)?;
+        for (at, old) in &e.bundle {
+            let same = self.read(at).is_ok_and(|now| now.stored == *old);
+            if !same && let Err(x) = self.write_inner(at, old.clone(), mode) {
+                report.warnings.push(format!("{}: {x}", at.setting));
+            }
+        }
         Ok((e, report))
     }
 
@@ -491,7 +662,7 @@ impl Engine {
             a.overlay = ov;
             a.rebuild();
         }
-        self.publish(apps, self.snapshot.problems.clone());
+        self.publish(apps, self.snapshot.problems.clone(), self.snapshot.plasma);
         Ok(())
     }
 }
@@ -523,6 +694,8 @@ pub struct Scan {
     bases: Vec<Descriptor>,
     missing: Vec<Vec<String>>,
     problems: Vec<String>,
+    plasma: Option<Version>,
+    unproven: HashSet<String>,
 }
 
 /// Needs no engine, so it can run on another thread.
@@ -538,7 +711,10 @@ pub fn scan(paths: &Paths, discover: bool) -> Scan {
     };
     for (file, text) in user.chain(shipped) {
         match Descriptor::from_toml(&text) {
-            Ok(d) => {
+            Ok(mut d) => {
+                if !Path::new(&file).is_absolute() {
+                    d.translate();
+                }
                 problems.extend(d.problems().into_iter().map(|p| format!("{file}: {p}")));
                 bases.push(d);
             }
@@ -546,7 +722,20 @@ pub fn scan(paths: &Paths, discover: bool) -> Scan {
         }
     }
     if paths.providers {
-        bases.extend(provider::run_all());
+        bases.extend(provider::run_all(&paths.root));
+    }
+    let plasma = paths.providers.then(|| guard::plasma_version(&paths.root)).flatten();
+    let curated = load_curated(&mut Vec::new());
+    if let Some(v) = plasma {
+        let known = Known::shipped();
+        // An older version is simply missing what came later.
+        if v > known.newest {
+            let titled = |app: &str, id: &str| {
+                let p = curated.get(app).and_then(|o| o.settings.get(id));
+                p.is_some_and(|p| p.title.is_some() && p.hidden != Some(true))
+            };
+            provider::kcfg::ghosts(&mut bases, &known, titled);
+        }
     }
     if discover {
         let known = bases
@@ -563,14 +752,19 @@ pub fn scan(paths: &Paths, discover: bool) -> Scan {
     dedupe(&mut bases);
 
     let missing = check_requirements(&bases);
-    if discover && paths.providers {
-        write_cache(paths, &bases, &missing);
-    }
-    Scan {
+    let extra = curated.values().flat_map(|o| &o.setting);
+    let unproven = guard::unproven(&paths.root, bases.iter().flat_map(|b| &b.setting).chain(extra));
+    let scan = Scan {
         bases,
         missing,
         problems,
+        plasma,
+        unproven,
+    };
+    if discover && paths.providers {
+        write_cache(paths, &scan);
     }
+    scan
 }
 
 fn cache_file(paths: &Paths) -> PathBuf {
@@ -579,20 +773,29 @@ fn cache_file(paths: &Paths) -> PathBuf {
 
 fn read_cache(paths: &Paths) -> Option<Cache> {
     let c: Cache = serde_json::from_slice(&fs::read(cache_file(paths)).ok()?).ok()?;
-    (paths.providers && c.version == CACHE_VERSION && c.bases.len() == c.missing.len()).then_some(c)
+    let fresh = c.version == CACHE_VERSION && c.lang == lang::current() && c.mark == guard::fingerprint(&paths.root);
+    (paths.providers && fresh && c.bases.len() == c.missing.len()).then_some(c)
 }
 
-fn write_cache(paths: &Paths, bases: &[Descriptor], missing: &[Vec<String>]) {
+fn write_cache(paths: &Paths, scan: &Scan) {
     #[derive(Serialize)]
     struct Out<'a> {
         version: &'a str,
+        lang: String,
+        mark: u64,
+        plasma: Option<Version>,
+        unproven: &'a HashSet<String>,
         bases: &'a [Descriptor],
         missing: &'a [Vec<String>],
     }
     let out = Out {
         version: CACHE_VERSION,
-        bases,
-        missing,
+        lang: lang::current(),
+        mark: guard::fingerprint(&paths.root),
+        plasma: scan.plasma,
+        unproven: &scan.unproven,
+        bases: &scan.bases,
+        missing: &scan.missing,
     };
     // Only a shortcut: failing to save it changes nothing.
     if fsutil::private_dir(&paths.cache_dir).is_ok()
@@ -608,7 +811,8 @@ fn load_curated(problems: &mut Vec<String>) -> HashMap<String, Arc<Overlay>> {
     for (file, text) in data::folder("curated") {
         match toml::from_str::<HashMap<String, Overlay>>(&text) {
             Ok(m) => {
-                for (app, ov) in m {
+                for (app, mut ov) in m {
+                    ov.translate();
                     if out.insert(app.clone(), ov).is_some() {
                         problems.push(format!("{file}: '{app}' is curated twice"));
                     }
@@ -624,7 +828,16 @@ fn load_overlay(path: &Path, problems: &mut Vec<String>) -> Overlay {
     let Ok(text) = fs::read_to_string(path) else {
         return Overlay::default();
     };
-    Overlay::from_toml(&text).unwrap_or_else(|e| {
+    let read = Overlay::from_toml(&text).map(|mut o| {
+        // Places are saved in the source language, to survive a change of it.
+        for p in o.settings.values_mut() {
+            for f in [&mut p.page, &mut p.section].into_iter().flatten() {
+                *f = lang::t(f);
+            }
+        }
+        o
+    });
+    read.unwrap_or_else(|e| {
         problems.push(format!("{}: {e}", path.display()));
         Overlay::default()
     })
@@ -684,7 +897,7 @@ fn store(s: &Setting, src: &Source, file: Option<&Path>, new: Option<&Value>, by
         let template = s
             .write
             .as_deref()
-            .ok_or_else(|| Error::Invalid(format!("«{}» es de solo lectura", s.title)))?;
+            .ok_or_else(|| Error::Invalid(tr!("«{}» es de solo lectura", s.title)))?;
         let text = new
             .map(|v| value::plain(&value::encode(s, Format::Command, v)))
             .unwrap_or_default();
@@ -695,20 +908,6 @@ fn store(s: &Setting, src: &Source, file: Option<&Path>, new: Option<&Value>, by
     }
     let raw = new.map(|v| value::encode(s, src.format, v));
     let text = raw.as_ref().map(value::plain);
-    if src.root {
-        let path = file.unwrap_or(Path::new(""));
-        let mut argv = vec![
-            "pkexec".into(),
-            helper()?,
-            path.to_string_lossy().into_owned(),
-            group.concat(),
-            key.into(),
-        ];
-        argv.extend(text);
-        return command::run(&argv, command::WRITE_TIMEOUT)
-            .map(drop)
-            .map_err(failed("pkexec"));
-    }
     match src.format {
         Format::Dbus => {
             let (target, path) = (
@@ -718,7 +917,7 @@ fn store(s: &Setting, src: &Source, file: Option<&Path>, new: Option<&Value>, by
             dbus::write(target, path, key, raw.as_ref().unwrap_or(&Value::Null)).map_err(failed("D-Bus"))
         }
         Format::Gsettings => gsettings::write(&group.concat(), key, raw.as_ref()).map_err(failed("gsettings")),
-        Format::Kconfig => kconfig::write(file.expect("file source"), &group, key, text.as_deref(), true)
+        Format::Kconfig => kconfig::write(file.expect("file source"), &group, key, text.as_deref())
             .map_err(failed("kwriteconfig6")),
         format => {
             let path = file.expect("file source");
@@ -745,7 +944,7 @@ fn edit_verified(
     raw: Option<Value>,
     text: Option<&str>,
 ) -> std::result::Result<String, String> {
-    const UNSAFE: &str = "the edit would change other parts of the file, so it was not saved";
+    let unsafe_edit = || tr!("el cambio tocaría otras partes del archivo, así que no se guardó");
     if matches!(format, Format::Ini | Format::Keyvalue) {
         let ini = format == Format::Ini;
         let mut want = lines::parse(before, ini);
@@ -761,7 +960,7 @@ fn edit_verified(
         return if lines::parse(&after, ini) == want {
             Ok(after)
         } else {
-            Err(UNSAFE.into())
+            Err(unsafe_edit())
         };
     }
     // TOML and YAML tell 1 from 1.0, and strict programs do too.
@@ -772,7 +971,7 @@ fn edit_verified(
         _ => v,
     });
     let mut want = reader::parse_text(format, before)?;
-    json::set(&mut want, key, raw.clone()).map_err(|at| format!("«{at}» no es un grupo de ajustes"))?;
+    json::set(&mut want, key, raw.clone()).map_err(|at| tr!("«{}» no es un grupo de ajustes", at))?;
     let after = match format {
         Format::Json => json::edit(before, key, raw.as_ref()),
         Format::Toml => tomlb::edit(before, key, raw.as_ref()),
@@ -781,16 +980,6 @@ fn edit_verified(
     if reader::parse_text(format, &after)? == want {
         Ok(after)
     } else {
-        Err(UNSAFE.into())
+        Err(unsafe_edit())
     }
-}
-
-/// The program that writes root-owned files. Only the installed copy: one in
-/// a folder the user can write to must never run as root.
-fn helper() -> Result<String> {
-    ["/usr/lib/dial/dial-helper", "/usr/local/lib/dial/dial-helper"]
-        .into_iter()
-        .find(|p| Path::new(p).is_file())
-        .map(str::to_string)
-        .ok_or(Error::NoHelper)
 }

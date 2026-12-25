@@ -4,6 +4,7 @@
 
 use serde_json::{Number, Value};
 
+use crate::tr;
 use crate::descriptor::{EnumOption, Format, Kind, Setting};
 
 /// Stored value -> value to show.
@@ -48,8 +49,10 @@ fn from_text(s: &Setting, format: Format, text: &str) -> Value {
         Kind::Int => t
             .parse::<i64>()
             .map(Value::from)
-            .or_else(|_| t.parse::<f64>().map(|f| (f.round() as i64).into()))
-            .unwrap_or_else(|_| text.into()),
+            .ok()
+            // Out of range stays as text, to be able to put it back.
+            .or_else(|| t.parse::<f64>().ok().filter(|f| f.abs() < 9e15).map(|f| (f.round() as i64).into()))
+            .unwrap_or_else(|| text.into()),
         Kind::Float => t
             .parse::<f64>()
             .ok()
@@ -153,9 +156,9 @@ pub fn find_option<'a>(options: &'a [EnumOption], v: &Value) -> Option<&'a EnumO
 /// `options` are the resolved ones (static or found on this machine).
 pub fn validate(s: &Setting, options: &[EnumOption], v: Value) -> Result<Value, String> {
     let ranged = |f: f64| match (s.min, s.max) {
-        (Some(m), _) if f < m => Err(format!("{f} es menor que el mínimo ({m})")),
-        (_, Some(m)) if f > m => Err(format!("{f} es mayor que el máximo ({m})")),
-        _ if !f.is_finite() => Err("no es un número finito".into()),
+        (Some(m), _) if f < m => Err(tr!("{} es menor que el mínimo ({})", f, m)),
+        (_, Some(m)) if f > m => Err(tr!("{} es mayor que el máximo ({})", f, m)),
+        _ if !f.is_finite() => Err(tr!("no es un número finito")),
         _ => Ok(number(f)),
     };
     let as_number = |v: &Value| match v {
@@ -169,19 +172,19 @@ pub fn validate(s: &Setting, options: &[EnumOption], v: Value) -> Result<Value, 
             _ => match plain(&v).to_ascii_lowercase().as_str() {
                 "true" | "1" | "yes" | "on" => Ok(true.into()),
                 "false" | "0" | "no" | "off" => Ok(false.into()),
-                other => Err(format!("«{other}» no es true ni false")),
+                other => Err(tr!("«{}» no es true ni false", other)),
             },
         },
         Kind::Int => {
             let f = as_number(&v)
                 .filter(|f| f.fract() == 0.0)
-                .ok_or_else(|| format!("{v} no es un número entero"))?;
+                .ok_or_else(|| tr!("{} no es un número entero", v))?;
             ranged(f)
         }
-        Kind::Float => ranged(as_number(&v).ok_or_else(|| format!("{v} no es un número"))?),
+        Kind::Float => ranged(as_number(&v).ok_or_else(|| tr!("{} no es un número", v))?),
         Kind::Enum => find_option(options, &v)
             .map(|o| o.value.clone())
-            .ok_or_else(|| format!("«{}» no es una de las opciones", plain(&v))),
+            .ok_or_else(|| tr!("«{}» no es una de las opciones", plain(&v))),
         Kind::Color => {
             let t = plain(&v);
             let hex = t.strip_prefix('#').unwrap_or("");
@@ -190,7 +193,7 @@ pub fn validate(s: &Setting, options: &[EnumOption], v: Value) -> Result<Value, 
             } else {
                 color_to_hex(&t)
                     .map(Value::from)
-                    .ok_or_else(|| format!("«{t}» no es un color"))
+                    .ok_or_else(|| tr!("«{}» no es un color", t))
             }
         }
         Kind::List => match v {
@@ -203,7 +206,7 @@ pub fn validate(s: &Setting, options: &[EnumOption], v: Value) -> Result<Value, 
             Ok(t.into())
         }
         Kind::String | Kind::Path | Kind::Font => Ok(plain(&v).into()),
-        Kind::Info | Kind::Action => Err("esta entrada no se puede cambiar".into()),
+        Kind::Info | Kind::Action => Err(tr!("esta entrada no se puede cambiar")),
     }
 }
 

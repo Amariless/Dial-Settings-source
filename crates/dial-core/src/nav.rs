@@ -2,12 +2,15 @@
 //! (replaceable with ~/.config/dial/nav.toml); each setting names its topic,
 //! page and section, so reorganizing the app never touches code.
 
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
 
 use crate::descriptor::{AppInfo, Category, Setting};
 use crate::engine::App;
+use crate::lang::t;
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct Ref {
     pub app: String,
     pub setting: String,
@@ -55,8 +58,18 @@ pub struct Topic {
     /// Page order; pages not listed here follow in catalog order.
     #[serde(default, rename = "pages")]
     order: Vec<String>,
+    /// KDE's own module for each page; "" is for the pages not listed.
+    #[serde(default)]
+    pub modules: BTreeMap<String, String>,
     #[serde(skip)]
     pub pages: Vec<Page>,
+}
+
+impl Topic {
+    pub fn module(&self, page: &str) -> Option<&str> {
+        let m = self.modules.get(page).or_else(|| self.modules.get(""));
+        m.map(String::as_str).filter(|m| !m.is_empty())
+    }
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -174,6 +187,14 @@ impl Nav {
             groups: file.group,
             topics: file.topic,
         };
+        // Copies of the shipped file keep their texts, so they work too.
+        nav.groups.iter_mut().for_each(|g| g.title = t(&g.title));
+        for x in &mut nav.topics {
+            x.title = t(&x.title);
+            x.description = t(&x.description);
+            x.order.iter_mut().for_each(|p| *p = t(p));
+            x.modules = x.modules.iter().map(|(p, m)| (t(p), m.clone())).collect();
+        }
         let mut all: Vec<(&App, &Setting)> = apps
             .iter()
             .filter(|a| a.shown())

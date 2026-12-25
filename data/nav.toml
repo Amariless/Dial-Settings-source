@@ -18,6 +18,7 @@ title = "Apariencia"
 icon = "palette"
 description = "Temas, colores, tipografías, iconos y estilo de las aplicaciones."
 pages = ["Temas", "Colores", "Tipografía", "Iconos y puntero", "Marco de las ventanas", "Aplicaciones", "Aplicaciones GTK"]
+modules = { "" = "kcm_landingpage", "Temas" = "kcm_lookandfeel", "Colores" = "kcm_colors", "Tipografía" = "kcm_fonts", "Iconos y puntero" = "kcm_icons", "Marco de las ventanas" = "kcm_kwindecoration", "Aplicaciones" = "kcm_style", "Aplicaciones GTK" = "kcm_style" }
 
 [[topic]]
 id = "effects"
@@ -26,6 +27,7 @@ title = "Efectos"
 icon = "sparkle"
 description = "Animaciones, desenfoque y efectos de las ventanas."
 pages = ["Apariencia", "Animaciones", "Decorativos", "Foco y vista general", "Herramientas"]
+modules = { "" = "kcm_kwin_effects", "Animaciones" = "kcm_animations" }
 
 [[topic]]
 id = "windows"
@@ -34,6 +36,7 @@ title = "Ventanas"
 icon = "window"
 description = "Foco, colocación, bordes de la pantalla y cambio entre ventanas."
 pages = ["Foco", "Colocación", "Barra de título", "Acciones del ratón", "Bordes de la pantalla", "Cambio con Alt+Tab", "Scripts", "Aplicaciones X11"]
+modules = { "" = "kcm_kwinoptions", "Bordes de la pantalla" = "kcm_kwinscreenedges", "Cambio con Alt+Tab" = "kcm_kwintabbox", "Scripts" = "kcm_kwin_scripts", "Aplicaciones X11" = "kcm_kwinxwayland" }
 
 [[topic]]
 id = "desktops"
@@ -42,6 +45,7 @@ title = "Escritorios y actividades"
 icon = "grid"
 description = "Escritorios virtuales, actividades e historial de uso."
 pages = ["Escritorios virtuales", "Actividades"]
+modules = { "Escritorios virtuales" = "kcm_kwin_virtualdesktops", "Actividades" = "kcm_activities" }
 
 [[topic]]
 id = "notifications"
@@ -50,6 +54,7 @@ title = "Notificaciones"
 icon = "bell"
 description = "Avisos, no molestar e indicadores en pantalla."
 pages = ["Avisos", "No molestar", "Indicadores"]
+modules = { "" = "kcm_notifications" }
 
 [[topic]]
 id = "search"
@@ -58,6 +63,7 @@ title = "Búsqueda y portapapeles"
 icon = "find"
 description = "KRunner, índice de archivos e historial del portapapeles."
 pages = ["KRunner", "Portapapeles", "Índice de archivos"]
+modules = { "KRunner" = "kcm_krunnersettings", "Índice de archivos" = "kcm_baloofile" }
 
 [[topic]]
 id = "display"
@@ -66,6 +72,7 @@ title = "Pantallas"
 icon = "monitor"
 description = "Resolución, brillo, luz nocturna y composición."
 pages = ["Monitores", "Luz nocturna", "Composición"]
+modules = { "Monitores" = "kcm_kscreen", "Luz nocturna" = "kcm_nightlight", "Composición" = "kcm_qtquicksettings" }
 
 [[topic]]
 id = "input"
@@ -74,6 +81,7 @@ title = "Ratón y teclado"
 icon = "keyboard"
 description = "Dispositivos de entrada, distribución y velocidad."
 pages = ["Ratón", "Panel táctil", "Teclado", "Distribución", "Clics y arrastre", "Teclado en pantalla"]
+modules = { "Ratón" = "kcm_mouse", "Panel táctil" = "kcm_touchpad", "Teclado" = "kcm_keyboard", "Distribución" = "kcm_keyboard", "Atajos" = "kcm_keys", "Clics y arrastre" = "kcm_workspace", "Teclado en pantalla" = "kcm_virtualkeyboard", "Mando de juego" = "kcm_gamecontroller" }
 
 [[topic]]
 id = "sound"
@@ -82,6 +90,7 @@ title = "Sonido"
 icon = "sound"
 description = "Volumen, dispositivos y sonidos del sistema."
 pages = ["Volumen", "Indicadores", "Sonidos del sistema"]
+modules = { "" = "kcm_pulseaudio", "Sonidos del sistema" = "kcm_soundtheme" }
 
 [[topic]]
 id = "network"
@@ -90,6 +99,7 @@ title = "Red y Bluetooth"
 icon = "network"
 description = "Conexiones, Bluetooth, DNS y proxy."
 pages = ["Red", "Bluetooth", "Proxy"]
+modules = { "" = "kcm_networkmanagement", "Bluetooth" = "kcm_bluetooth", "Proxy" = "kcm_proxy" }
 
 [[topic]]
 id = "power"
@@ -98,6 +108,7 @@ title = "Energía"
 icon = "battery"
 description = "Suspensión, apagado de pantalla y rendimiento."
 pages = ["Rendimiento", "Suspensión y pantalla"]
+modules = { "" = "kcm_powerdevilprofilesconfig" }
 
 [[topic]]
 id = "apps"
@@ -106,6 +117,7 @@ title = "Aplicaciones"
 icon = "apps"
 description = "Programas predeterminados y ajustes de las aplicaciones de KDE."
 pages = ["Predeterminadas", "Git", "Discover", "Spectacle", "Konsole", "Gwenview", "KCalc"]
+modules = { "Predeterminadas" = "kcm_componentchooser" }
 
 [[topic]]
 id = "startup"
@@ -114,6 +126,7 @@ title = "Inicio y servicios"
 icon = "power"
 description = "Qué se abre al iniciar sesión y qué corre de fondo."
 pages = ["Sesión", "Programas al iniciar"]
+modules = { "Sesión" = "kcm_smserver", "Programas al iniciar" = "kcm_autostart", "Servicios de tu sesión" = "kcm_kded" }
 
 [[topic]]
 id = "security"
@@ -122,6 +135,7 @@ title = "Seguridad y privacidad"
 icon = "shield"
 description = "Bloqueo de pantalla, cartera, cortafuegos y datos de uso."
 pages = ["Bloqueo de pantalla", "Cortafuegos", "Cartera de claves", "Privacidad"]
+modules = { "Bloqueo de pantalla" = "kcm_screenlocker", "Cortafuegos" = "kcm_firewall", "Cartera de claves" = "kcm_kwallet", "Privacidad" = "kcm_feedback" }
 
 [[topic]]
 id = "region"
@@ -130,6 +144,7 @@ title = "Idioma y hora"
 icon = "globe"
 description = "Idioma, formatos, zona horaria y reloj."
 pages = ["Idioma y formatos", "Fecha y hora"]
+modules = { "" = "kcm_regionandlang", "Fecha y hora" = "kcm_clock" }
 
 [[topic]]
 id = "accessibility"
@@ -138,6 +153,7 @@ title = "Accesibilidad"
 icon = "person"
 description = "Lupa, lector de pantalla, teclas y colores."
 pages = ["Visión", "Teclado", "Ratón", "Timbre"]
+modules = { "" = "kcm_access" }
 
 [[topic]]
 id = "system"

@@ -33,6 +33,8 @@ export component MainWindow inherits Window {
     in property <string> version;
     in property <string> summary;
     in property <bool> editing;
+    // KDE has a page of its own for what is on screen.
+    in property <bool> has-kde;
 
     // color | editor | add | about | ""
     in-out property <string> overlay;
@@ -165,6 +167,7 @@ export component MainWindow inherits Window {
                             alignment: start;
                             HorizontalLayout {
                                 spacing: 6px;
+                                if root.has-kde && !searching: Button { quiet: true; icon: Icons.external; hint: @tr("Abrir esta página en KDE"); clicked => { Actions.open-kde(); } }
                                 Button { quiet: true; enabled: root.can-undo; icon: Icons.undo; hint: @tr("Deshacer"); label: narrow ? "" : @tr("Deshacer"); clicked => { Actions.undo(); } }
                                 Button { quiet: true; on: root.editing; icon: Icons.edit; hint: @tr("Ordenar"); label: narrow ? "" : root.editing ? @tr("Listo") : @tr("Ordenar"); clicked => { Actions.toggle-editing(); } }
                                 Button { quiet: true; on: root.advanced; icon: Icons.tune; hint: @tr("Avanzado"); label: narrow ? "" : @tr("Avanzado"); clicked => { Actions.toggle-advanced(); } }

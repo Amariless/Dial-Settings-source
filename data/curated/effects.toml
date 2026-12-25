@@ -76,7 +76,8 @@ page = "Apariencia"
 depends = "blur.enabled"
 min = 1
 max = 15
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "blur"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "blur"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_blur_config.so"
 
 [["kwin.effects".setting]]
 id = "blur.NoiseStrength"
@@ -88,7 +89,8 @@ page = "Apariencia"
 depends = "blur.enabled"
 min = 0
 max = 14
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "blur"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "blur"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_blur_config.so"
 
 [["kwin.effects".setting]]
 id = "blur.Saturation"
@@ -101,7 +103,8 @@ depends = "blur.enabled"
 min = 0
 max = 200
 advanced = true
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "blur"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "blur"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_blur_config.so"
 
 
 # diminactive
@@ -117,7 +120,8 @@ default = 25
 min = 0
 max = 100
 unit = "%"
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "diminactive"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "diminactive"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_diminactive_config.so"
 
 [["kwin.effects".setting]]
 id = "diminactive.DimPanels"
@@ -128,7 +132,8 @@ key = "DimPanels"
 page = "Foco y vista general"
 depends = "diminactive.enabled"
 default = false
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "diminactive"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "diminactive"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_diminactive_config.so"
 
 [["kwin.effects".setting]]
 id = "diminactive.DimDesktop"
@@ -139,7 +144,8 @@ key = "DimDesktop"
 page = "Foco y vista general"
 depends = "diminactive.enabled"
 default = false
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "diminactive"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "diminactive"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_diminactive_config.so"
 
 [["kwin.effects".setting]]
 id = "diminactive.DimKeepAbove"
@@ -150,7 +156,8 @@ key = "DimKeepAbove"
 page = "Foco y vista general"
 depends = "diminactive.enabled"
 default = false
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "diminactive"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "diminactive"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_diminactive_config.so"
 
 [["kwin.effects".setting]]
 id = "diminactive.DimByGroup"
@@ -161,7 +168,8 @@ key = "DimByGroup"
 page = "Foco y vista general"
 depends = "diminactive.enabled"
 default = true
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "diminactive"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "diminactive"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_diminactive_config.so"
 
 [["kwin.effects".setting]]
 id = "diminactive.DimFullScreen"
@@ -172,7 +180,8 @@ key = "DimFullScreen"
 page = "Foco y vista general"
 depends = "diminactive.enabled"
 default = true
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "diminactive"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "diminactive"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_diminactive_config.so"
 
 
 # wobblywindows
@@ -186,7 +195,8 @@ page = "Apariencia"
 depends = "wobblywindows.enabled"
 min = 0
 max = 4
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "wobblywindows"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "wobblywindows"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_wobblywindows_config.so"
 
 [["kwin.effects".setting]]
 id = "wobblywindows.MoveWobble"
@@ -197,7 +207,8 @@ key = "MoveWobble"
 page = "Apariencia"
 depends = "wobblywindows.enabled"
 default = true
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "wobblywindows"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "wobblywindows"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_wobblywindows_config.so"
 
 [["kwin.effects".setting]]
 id = "wobblywindows.ResizeWobble"
@@ -208,7 +219,8 @@ key = "ResizeWobble"
 page = "Apariencia"
 depends = "wobblywindows.enabled"
 default = true
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "wobblywindows"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "wobblywindows"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_wobblywindows_config.so"
 
 [["kwin.effects".setting]]
 id = "wobblywindows.Stiffness"
@@ -221,7 +233,8 @@ depends = "wobblywindows.enabled"
 min = 1
 max = 100
 advanced = true
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "wobblywindows"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "wobblywindows"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_wobblywindows_config.so"
 
 [["kwin.effects".setting]]
 id = "wobblywindows.Drag"
@@ -234,7 +247,8 @@ depends = "wobblywindows.enabled"
 min = 1
 max = 100
 advanced = true
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "wobblywindows"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "wobblywindows"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_wobblywindows_config.so"
 
 [["kwin.effects".setting]]
 id = "wobblywindows.MoveFactor"
@@ -247,7 +261,8 @@ depends = "wobblywindows.enabled"
 min = 1
 max = 100
 advanced = true
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "wobblywindows"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "wobblywindows"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_wobblywindows_config.so"
 
 
 # magiclamp
@@ -265,7 +280,8 @@ min = 0
 max = 5000
 step = 10
 unit = "ms"
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "magiclamp"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "magiclamp"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_magiclamp_config.so"
 
 
 # slide
@@ -281,7 +297,8 @@ default = 45
 min = 0
 max = 500
 unit = "px"
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "slide"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "slide"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_slide_config.so"
 
 [["kwin.effects".setting]]
 id = "slide.VerticalGap"
@@ -295,7 +312,8 @@ default = 20
 min = 0
 max = 500
 unit = "px"
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "slide"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "slide"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_slide_config.so"
 
 [["kwin.effects".setting]]
 id = "slide.SlideBackground"
@@ -306,7 +324,8 @@ key = "SlideBackground"
 page = "Animaciones"
 depends = "slide.enabled"
 default = true
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "slide"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "slide"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_slide_config.so"
 
 
 # glide
@@ -324,7 +343,8 @@ min = 0
 max = 3000
 step = 10
 unit = "ms"
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "glide"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "glide"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_glide_config.so"
 
 [["kwin.effects".setting]]
 id = "glide.InRotationAngle"
@@ -338,7 +358,8 @@ default = 3
 min = -360
 max = 360
 unit = "°"
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "glide"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "glide"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_glide_config.so"
 
 [["kwin.effects".setting]]
 id = "glide.InDistance"
@@ -352,7 +373,8 @@ default = 30
 min = 0
 max = 5000
 unit = "px"
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "glide"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "glide"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_glide_config.so"
 
 [["kwin.effects".setting]]
 id = "glide.OutRotationAngle"
@@ -366,7 +388,8 @@ default = 3
 min = -360
 max = 360
 unit = "°"
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "glide"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "glide"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_glide_config.so"
 
 [["kwin.effects".setting]]
 id = "glide.OutDistance"
@@ -380,7 +403,8 @@ default = 30
 min = 0
 max = 5000
 unit = "px"
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "glide"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "glide"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_glide_config.so"
 
 
 # overview
@@ -393,7 +417,8 @@ key = "IgnoreMinimized"
 page = "Foco y vista general"
 depends = "overview.enabled"
 default = false
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "overview"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "overview"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_overview_config.so"
 
 [["kwin.effects".setting]]
 id = "overview.FilterWindows"
@@ -404,7 +429,8 @@ key = "FilterWindows"
 page = "Foco y vista general"
 depends = "overview.enabled"
 default = true
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "overview"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "overview"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_overview_config.so"
 
 [["kwin.effects".setting]]
 id = "overview.OrganizedGrid"
@@ -415,7 +441,8 @@ key = "OrganizedGrid"
 page = "Foco y vista general"
 depends = "overview.enabled"
 default = true
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "overview"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "overview"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_overview_config.so"
 
 
 # windowview
@@ -428,7 +455,8 @@ key = "IgnoreMinimized"
 page = "Foco y vista general"
 depends = "windowview.enabled"
 default = false
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "windowview"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "windowview"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_windowview_config.so"
 
 
 # thumbnailaside
@@ -444,7 +472,8 @@ default = 200
 min = 50
 max = 2000
 unit = "px"
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "thumbnailaside"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "thumbnailaside"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_thumbnailaside_config.so"
 
 [["kwin.effects".setting]]
 id = "thumbnailaside.Spacing"
@@ -458,7 +487,8 @@ default = 10
 min = 0
 max = 200
 unit = "px"
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "thumbnailaside"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "thumbnailaside"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_thumbnailaside_config.so"
 
 [["kwin.effects".setting]]
 id = "thumbnailaside.Opacity"
@@ -472,7 +502,8 @@ default = 50
 min = 0
 max = 100
 unit = "%"
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "thumbnailaside"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "thumbnailaside"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_thumbnailaside_config.so"
 
 
 # mouseclick
@@ -484,7 +515,8 @@ group = "Effect-mouseclick"
 key = "Color1"
 page = "Accesibilidad"
 depends = "mouseclick.enabled"
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "mouseclick"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "mouseclick"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_mouseclick_config.so"
 
 [["kwin.effects".setting]]
 id = "mouseclick.Color2"
@@ -494,7 +526,8 @@ group = "Effect-mouseclick"
 key = "Color2"
 page = "Accesibilidad"
 depends = "mouseclick.enabled"
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "mouseclick"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "mouseclick"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_mouseclick_config.so"
 
 [["kwin.effects".setting]]
 id = "mouseclick.Color3"
@@ -504,7 +537,8 @@ group = "Effect-mouseclick"
 key = "Color3"
 page = "Accesibilidad"
 depends = "mouseclick.enabled"
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "mouseclick"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "mouseclick"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_mouseclick_config.so"
 
 [["kwin.effects".setting]]
 id = "mouseclick.LineWidth"
@@ -519,7 +553,8 @@ min = 0.1
 max = 20
 step = 0.1
 unit = "px"
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "mouseclick"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "mouseclick"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_mouseclick_config.so"
 
 [["kwin.effects".setting]]
 id = "mouseclick.RingLife"
@@ -534,7 +569,8 @@ min = 50
 max = 5000
 step = 10
 unit = "ms"
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "mouseclick"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "mouseclick"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_mouseclick_config.so"
 
 [["kwin.effects".setting]]
 id = "mouseclick.RingSize"
@@ -548,7 +584,8 @@ default = 20
 min = 1
 max = 1000
 unit = "px"
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "mouseclick"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "mouseclick"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_mouseclick_config.so"
 
 [["kwin.effects".setting]]
 id = "mouseclick.RingCount"
@@ -561,7 +598,8 @@ depends = "mouseclick.enabled"
 default = 2
 min = 1
 max = 100
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "mouseclick"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "mouseclick"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_mouseclick_config.so"
 
 [["kwin.effects".setting]]
 id = "mouseclick.ShowText"
@@ -572,7 +610,8 @@ key = "ShowText"
 page = "Accesibilidad"
 depends = "mouseclick.enabled"
 default = true
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "mouseclick"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "mouseclick"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_mouseclick_config.so"
 
 
 # mousemark
@@ -588,7 +627,8 @@ default = 3
 min = 1
 max = 100
 unit = "px"
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "mousemark"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "mousemark"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_mousemark_config.so"
 
 [["kwin.effects".setting]]
 id = "mousemark.Color"
@@ -598,4 +638,6 @@ group = "Effect-mousemark"
 key = "Color"
 page = "Apariencia"
 depends = "mousemark.enabled"
-apply = [["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "mousemark"]]
+apply = [["@dbus", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "mousemark"]]
+proof = "qt6/plugins/kwin/effects/configs/kwin_mousemark_config.so"
+

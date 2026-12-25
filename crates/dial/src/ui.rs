@@ -7,10 +7,12 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
 
+use dial_core::backend::command;
 use dial_core::engine::options_of;
 use dial_core::nav::place;
+use dial_core::provider::modules;
 use dial_core::value::{find_option, plain};
-use dial_core::{EnumOption, Event, Kind, Paths, Reading, Ref, Request, Service, Setting, Snapshot, data};
+use dial_core::{EnumOption, Event, Kind, Lock, Paths, Reading, Ref, Request, Service, Setting, Snapshot, data, lang, tr};
 use serde_json::Value;
 use slint::{Color, ComponentHandle, Model, ModelRc, SharedString, Timer, TimerMode, VecModel};
 
@@ -125,6 +127,9 @@ pub fn run(start: Start) -> Result<(), Box<dyn std::error::Error>> {
     connect(&win);
 
     let mut paths = Paths::from_env();
+    if let Ok(me) = std::env::current_exe() {
+        paths.guardian = vec![me.to_string_lossy().into_owned(), "guard".into()];
+    }
     paths.watch = vec![theme::user_dir(), theme::caelestia_scheme()];
     let service = Service::start(paths, |e| {
         // Fails only while closing.
@@ -186,6 +191,8 @@ fn connect(win: &MainWindow) {
     a.on_set_index(|i, n| with(move |u| u.set_index(i, n as usize)));
     a.on_reset(|i| with(move |u| u.reset(i)));
     a.on_run(|i| with(move |u| u.run_action(i)));
+    a.on_leave(|i| with(move |u| u.leave(i)));
+    a.on_open_kde(|| with(|u| u.open_kde(None)));
     a.on_expand(|i| with(move |u| u.expand(i)));
     a.on_go_to(|i| with(move |u| u.item(i).into_iter().for_each(|r| u.reveal(&r))));
     a.on_go_related(|i| with(move |u| u.related(i)));
@@ -197,7 +204,7 @@ fn connect(win: &MainWindow) {
     a.on_pick_topic(|| {
         with(|u| {
             u.picking = Some(Picking::Topic);
-            u.win.set_picker_title("Apartado".into());
+            u.win.set_picker_title(tr!("Apartado").into());
             u.show_choices("");
             u.win.set_picker_open(true);
         })
@@ -209,7 +216,7 @@ fn connect(win: &MainWindow) {
     a.on_rescan(|| {
         with(|u| {
             u.service.send(Request::Rescan);
-            u.say("Buscando programas y ajustes nuevos", false, false);
+            u.say(&tr!("Buscando programas y ajustes nuevos"), false, false);
         })
     });
     a.on_toggle_advanced(|| {
@@ -241,7 +248,7 @@ fn connect(win: &MainWindow) {
             with(move |u| {
                 u.goto = Some(format!("app:{id}"));
                 u.service.send(Request::Rescan);
-                u.say("Añadido", false, false);
+                u.say(&tr!("Añadido"), false, false);
             });
             "".into()
         }
@@ -266,7 +273,7 @@ impl Ui {
                 if let Some(g) = self.goto.take()
                     && !self.go(&g)
                 {
-                    self.say(&format!("No encuentro «{g}»"), true, false);
+                    self.say(&tr!("No encuentro «{}»", g), true, false);
                 }
                 let n: usize = self
                     .snap
@@ -276,7 +283,7 @@ impl Ui {
                     .map(|a| a.visible().count())
                     .sum();
                 let apps = self.snap.apps.iter().filter(|a| a.shown()).count();
-                let mut t = format!("{n} ajustes de {apps} programas y componentes.");
+                let mut t = tr!("{} ajustes de {} programas y componentes.", n, apps);
                 for p in &self.snap.problems {
                     t += &format!("\n{p}");
                 }
@@ -395,9 +402,9 @@ impl Ui {
                     self.win.set_message("".into());
                 }
                 if undone {
-                    self.say(&format!("Deshecho: {title}"), false, false);
+                    self.say(&tr!("Deshecho: {}", title), false, false);
                 } else if let Some(w) = warnings.first() {
-                    self.say(&format!("{title} se guardó, pero no se pudo aplicar: {w}"), true, true);
+                    self.say(&tr!("{} se guardó, pero no se pudo aplicar: {}", title, w), true, true);
                 }
             }
         }
@@ -451,6 +458,7 @@ impl Ui {
         self.win.set_page(0);
         self.win.set_pages(ModelRc::new(VecModel::from(pages)));
         self.win.set_page(self.page as i32);
+        self.win.set_has_kde(self.module_at(self.topic, self.page).is_some());
     }
 
     /// "topic", "topic/page" or "app/setting".
@@ -575,9 +583,9 @@ impl Ui {
         }
         self.refresh();
         let text = match () {
-            _ if !self.query.is_empty() => "Nada coincide. Prueba con otra palabra.",
-            _ if self.snap.apps.is_empty() => "Buscando los ajustes del equipo…",
-            _ => "Esta página está vacía.",
+            _ if !self.query.is_empty() => tr!("Nada coincide. Prueba con otra palabra."),
+            _ if self.snap.apps.is_empty() => tr!("Buscando los ajustes del equipo…"),
+            _ => tr!("Esta página está vacía."),
         };
         self.win.set_empty_text(text.into());
     }
@@ -639,7 +647,7 @@ impl Ui {
         if self.editing {
             let hidden = self.snap.hidden_on(&t.id, &p.title);
             let block = hidden.into_iter().map(|at| single(at, true, false)).collect();
-            push_block(&mut out, Some("Ocultos".into()), block);
+            push_block(&mut out, Some(tr!("Ocultos")), block);
         }
         if advanced > 0 {
             out.push(Line::More(advanced));
@@ -706,8 +714,8 @@ impl Ui {
             }
             Line::More(n) => {
                 let title = match n {
-                    1 => "Mostrar un ajuste avanzado".into(),
-                    n => format!("Mostrar {n} ajustes avanzados"),
+                    1 => tr!("Mostrar un ajuste avanzado"),
+                    n => tr!("Mostrar {} ajustes avanzados", n),
                 };
                 return Row {
                     kind: "more".into(),
@@ -739,17 +747,22 @@ impl Ui {
             row.context = self.place_of(&it.at).into();
         }
         let mut notes: Vec<String> = Vec::new();
-        let root = app.merged.source_for(s).is_some_and(|x| x.root);
-        row.auth = root || s.auth;
-        if row.auth {
-            notes.push("Pide la contraseña".into());
+        if let Some(l) = &s.lock {
+            row.locked = true;
+            notes.push(l.to_string());
+            row.exit = match l {
+                Lock::Undescribed => "allow",
+                _ if self.module(&it.at).is_some() => "kde",
+                _ => "",
+            }
+            .into();
         }
         use dial_core::descriptor::TakesEffect as T;
         match s.takes_effect {
             T::Now => {}
-            T::App => notes.push(format!("Se aplica al reiniciar {}", app.merged.app.name)),
-            T::Session => notes.push("Se aplica al volver a iniciar sesión".into()),
-            T::Reboot => notes.push("Se aplica al reiniciar el equipo".into()),
+            T::App => notes.push(tr!("Se aplica al reiniciar {}", app.merged.app.name)),
+            T::Session => notes.push(tr!("Se aplica al volver a iniciar sesión")),
+            T::Reboot => notes.push(tr!("Se aplica al reiniciar el equipo")),
         }
         if let Some((_, o)) = s
             .related
@@ -757,18 +770,18 @@ impl Ui {
             .filter_map(|x| snap.setting(&Ref::parse(x)?).ok())
             .next()
         {
-            row.related = format!("Ver también: {}", o.title).into();
+            row.related = tr!("Ver también: {}", o.title).into();
         }
 
         if s.kind == Kind::Action {
             row.kind = "action".into();
-            row.text = "Abrir".into();
+            row.text = tr!("Abrir").into();
             row.notes = notes.join(" · ").into();
             return row;
         }
         if s.looks_secret() {
             row.kind = "info".into();
-            row.text = "Oculto por seguridad".into();
+            row.text = tr!("Oculto por seguridad").into();
             return row;
         }
         let reading = match self.values.get(&it.at) {
@@ -786,19 +799,19 @@ impl Ui {
         row.modified = reading.is_some_and(Reading::modified);
         if reading.is_some_and(|r| r.locked) {
             row.locked = true;
-            notes.push("Fijado por el sistema".into());
+            notes.push(tr!("Fijado por el sistema"));
         }
         let known = reading.is_some();
         self.fill(&mut row, &it.at, s, &value);
         // An empty control would look like "off" or "zero".
         if known && value.is_null() && matches!(s.kind, Kind::Bool | Kind::Int | Kind::Float) {
-            notes.push("Sin definir: lo decide el programa".into());
+            notes.push(tr!("Sin definir: lo decide el programa"));
         }
         if row.modified
             && let Some(d) = reading_default(self.values.get(&it.at))
             && let Some(t) = self.describe(&it.at, s, &d)
         {
-            notes.push(format!("De fábrica: {t}"));
+            notes.push(tr!("De fábrica: {}", t));
         }
         row.notes = notes.join(" · ").into();
         row
@@ -848,7 +861,7 @@ impl Ui {
                     row.kind = "select".into();
                     row.text = match current {
                         Some(l) => l.into(),
-                        None if text.is_empty() => "Sin definir".into(),
+                        None if text.is_empty() => tr!("Sin definir").into(),
                         None => text.as_str().into(),
                     };
                 }
@@ -863,7 +876,7 @@ impl Ui {
                 let family = p.next().unwrap_or("").to_string();
                 row.number = p.next().and_then(|x| x.trim().parse().ok()).unwrap_or(0.0);
                 row.text = match family.is_empty() {
-                    true => "Sin definir".into(),
+                    true => tr!("Sin definir").into(),
                     false => family.into(),
                 };
             }
@@ -871,7 +884,7 @@ impl Ui {
             Kind::Info => {
                 row.kind = "info".into();
                 if text.is_empty() {
-                    row.text = "Sin datos".into();
+                    row.text = tr!("Sin datos").into();
                 }
             }
             Kind::String | Kind::List | Kind::Raw | Kind::Action => row.kind = "text".into(),
@@ -929,6 +942,44 @@ impl Ui {
     fn run_action(&mut self, i: i32) {
         if let Some(r) = self.item(i) {
             self.service.send(Request::Write(r, None));
+        }
+    }
+
+    /// The way out of a locked setting: KDE's page, or permission to edit.
+    fn leave(&mut self, i: i32) {
+        let Some(r) = self.item(i) else { return };
+        let snap = self.snap.clone();
+        let Ok((app, s)) = snap.setting(&r) else { return };
+        if s.lock != Some(Lock::Undescribed) {
+            return self.open_kde(Some(&r));
+        }
+        let mut ov = app.overlay.clone();
+        ov.app.editable = Some(true);
+        self.service.send(Request::SaveOverlay(r.app.clone(), Box::new(ov)));
+        self.say(&tr!("Ya puedes cambiar «{}». Antes de cada cambio se guarda una copia", app.merged.app.name), false, false);
+    }
+
+    /// KDE's own page for a setting, if it is installed.
+    fn module(&self, r: &Ref) -> Option<String> {
+        let (t, p) = self.snap.nav.locate(r)?;
+        self.module_at(t, p)
+    }
+
+    fn module_at(&self, t: usize, p: usize) -> Option<String> {
+        self.snap.plasma?;
+        let topic = self.snap.nav.topics.get(t)?;
+        let id = topic.module(&topic.pages.get(p)?.title)?;
+        modules::exists(id).then(|| id.to_string())
+    }
+
+    fn open_kde(&mut self, r: Option<&Ref>) {
+        let id = match r {
+            Some(r) => self.module(r),
+            None => self.module_at(self.topic, self.page),
+        };
+        let started = modules::open(id.as_deref()).map(|argv| command::launch(&argv));
+        if !matches!(started, Some(Ok(()))) {
+            self.say(&tr!("No se pudo abrir Preferencias del sistema"), true, false);
         }
     }
 
@@ -1208,8 +1259,8 @@ impl Ui {
         self.patch(&r, |p| {
             p.title = diff(&d.title, &s.title).filter(|t| !t.is_empty());
             p.description = diff(&d.description, s.description.as_deref().unwrap_or(""));
-            p.section = diff(&d.section, was.section.as_deref().unwrap_or(""));
-            p.page = diff(&d.page, &was.page).filter(|t| !t.is_empty());
+            p.section = diff(&d.section, was.section.as_deref().unwrap_or("")).map(|t| lang::source(&t));
+            p.page = diff(&d.page, &was.page).filter(|t| !t.is_empty()).map(|t| lang::source(&t));
             p.topic = diff(&topic, &was.topic);
             p.advanced = (d.advanced != s.advanced).then_some(d.advanced);
             p.hidden = (d.hidden != shipped.hidden.contains(&s.id)).then_some(d.hidden);
@@ -1270,7 +1321,7 @@ impl Ui {
     /// A value the way its control shows it. None if it's too long to help.
     fn describe(&self, r: &Ref, s: &Setting, v: &Value) -> Option<String> {
         let t = match (s.kind, v) {
-            (Kind::Bool, Value::Bool(b)) => if *b { "activado" } else { "desactivado" }.into(),
+            (Kind::Bool, Value::Bool(b)) => if *b { tr!("activado") } else { tr!("desactivado") },
             (Kind::Enum, _) => {
                 find_option(&options_of_known(self, r, s), v).map_or_else(|| plain(v), |o| o.label.clone())
             }
@@ -1282,7 +1333,7 @@ impl Ui {
             _ => plain(v),
         };
         Some(match t.trim() {
-            "" => "vacío".to_string(),
+            "" => tr!("vacío"),
             t => t.to_string(),
         })
         .filter(|t| t.chars().count() <= 40)
@@ -1301,7 +1352,7 @@ impl Ui {
     fn copy(&mut self, text: String) {
         match crate::add::copy(&text) {
             Ok(()) => {}
-            Err(e) => self.say(&format!("No se pudo copiar: {e}"), true, false),
+            Err(e) => self.say(&tr!("No se pudo copiar: {}", e), true, false),
         }
     }
 }

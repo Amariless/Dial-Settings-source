@@ -1036,6 +1036,7 @@ version = "0.2.0"
 dependencies = [
  "include_dir",
  "jsonc-parser",
+ "memchr",
  "notify",
  "regex-lite",
  "roxmltree",
@@ -1044,15 +1045,10 @@ dependencies = [
  "serde_json",
  "serde_yaml_ng",
  "tempfile",
- "thiserror 2.0.21",
  "toml 0.9.12+spec-1.1.0",
  "toml_edit",
  "zbus",
 ]
-
-[[package]]
-name = "dial-helper"
-version = "0.2.0"
 
 [[package]]
 name = "dispatch"

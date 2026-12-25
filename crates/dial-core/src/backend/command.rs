@@ -5,6 +5,9 @@ use std::io::Read;
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 
+use super::dbus;
+use crate::tr;
+
 pub const PLACEHOLDER: &str = "{value}";
 pub const READ_TIMEOUT: Duration = Duration::from_secs(4);
 /// Long enough for a polkit password prompt.
@@ -13,7 +16,20 @@ pub const WRITE_TIMEOUT: Duration = Duration::from_secs(120);
 /// Trimmed stdout, or stderr as the error. Killed after `timeout`.
 pub fn run(argv: &[String], timeout: Duration) -> Result<String, String> {
     let (prog, args) = argv.split_first().ok_or("empty command")?;
-    let mut child = Command::new(prog)
+    match (prog.as_str(), args) {
+        ("@dbus", [service, path, method, rest @ ..]) => {
+            return dbus::call(service, path, method, rest).map(|()| String::new());
+        }
+        ("@signal", [path, name, rest @ ..]) => {
+            return dbus::signal(path, name, rest).map(|()| String::new());
+        }
+        // "@when true ...": only for one of the two values of a switch.
+        ("@when", [want, got, rest @ ..]) => {
+            return if want == got { run(rest, timeout) } else { Ok(String::new()) };
+        }
+        _ => {}
+    }
+    let mut child = Command::new(program(prog))
         .args(args)
         // Output is parsed, so it can't depend on the user's language.
         .env("LC_ALL", "C.UTF-8")
@@ -27,7 +43,7 @@ pub fn run(argv: &[String], timeout: Duration) -> Result<String, String> {
     let out = drain(child.stdout.take());
     let err = drain(child.stderr.take());
     let status =
-        wait(&mut child, timeout).ok_or_else(|| format!("{prog}: sin respuesta en {} s", timeout.as_secs()))?;
+        wait(&mut child, timeout).ok_or_else(|| tr!("{}: sin respuesta en {} s", prog, timeout.as_secs()))?;
     if status.success() {
         return Ok(plain_text(&out.join().unwrap_or_default()).trim().to_string());
     }
@@ -37,6 +53,13 @@ pub fn run(argv: &[String], timeout: Duration) -> Result<String, String> {
     } else {
         msg
     })
+}
+
+fn program(name: &str) -> std::path::PathBuf {
+    match name.starts_with("libexec:") {
+        true => crate::fsutil::which(name).unwrap_or_else(|| name.into()),
+        false => name.into(),
+    }
 }
 
 /// Some tools print colors even into a pipe.
@@ -80,7 +103,7 @@ fn wait(child: &mut Child, timeout: Duration) -> Option<std::process::ExitStatus
 /// Starts a program detached from us (actions such as opening another app).
 pub fn launch(argv: &[String]) -> Result<(), String> {
     let (prog, args) = argv.split_first().ok_or("empty command")?;
-    let mut child = Command::new(prog)
+    let mut child = Command::new(program(prog))
         .args(args)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
@@ -88,6 +111,17 @@ pub fn launch(argv: &[String]) -> Result<(), String> {
         .spawn()
         .map_err(|e| format!("{prog}: {e}"))?;
     // Reap it when it ends so it doesn't stay as a zombie.
+    std::thread::spawn(move || child.wait());
+    Ok(())
+}
+
+/// Like `launch`, in a group of its own: it outlives us and our terminal.
+pub fn launch_apart(argv: &[String]) -> Result<(), String> {
+    use std::os::unix::process::CommandExt;
+    let (prog, args) = argv.split_first().ok_or("empty command")?;
+    let mut cmd = Command::new(prog);
+    cmd.args(args).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+    let mut child = cmd.process_group(0).spawn().map_err(|e| e.to_string())?;
     std::thread::spawn(move || child.wait());
     Ok(())
 }

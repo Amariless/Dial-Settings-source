@@ -32,9 +32,52 @@ pub fn write(target: &str, path: &str, prop: &str, value: &Value) -> Result<(), 
     let (service, iface) = split(target);
     let p = Proxy::new(bus()?, service, path, PROPS).map_err(|e| e.to_string())?;
     let cur: OwnedValue = p.call("Get", &(iface, prop)).map_err(|e| e.to_string())?;
-    let new = like(&cur, value).ok_or_else(|| format!("{value} no encaja en esta propiedad"))?;
+    let new = like(&cur, value).ok_or_else(|| crate::tr!("{} no encaja en esta propiedad", value))?;
     p.call::<_, _, ()>("Set", &(iface, prop, new))
         .map_err(|e| e.to_string())
+}
+
+/// Turns "int32:5" and plain text into arguments.
+fn arguments(args: &[String]) -> Result<Option<zbus::zvariant::Structure<'static>>, String> {
+    if args.is_empty() {
+        return Ok(None);
+    }
+    let mut b = zbus::zvariant::StructureBuilder::new();
+    for a in args {
+        b = match a.strip_prefix("int32:").map(str::parse::<i32>) {
+            Some(Ok(n)) => b.add_field(n),
+            _ => b.add_field(a.clone()),
+        };
+    }
+    b.build().map(Some).map_err(|e| e.to_string())
+}
+
+/// Calls "interface.method". The same everywhere, unlike qdbus, which every
+/// distribution names its own way.
+pub fn call(service: &str, path: &str, method: &str, args: &[String]) -> Result<(), String> {
+    let (iface, name) = method.rsplit_once('.').ok_or("missing interface")?;
+    let conn = bus()?;
+    let to = Some(service);
+    let reply = match arguments(args)? {
+        Some(body) => conn.call_method(to, path, Some(iface), name, &body),
+        None => conn.call_method(to, path, Some(iface), name, &()),
+    };
+    match reply {
+        // Whoever would react isn't running: it will read the file later.
+        Err(zbus::Error::MethodError(n, ..)) if n.as_str().ends_with("ServiceUnknown") => Ok(()),
+        r => r.map(drop).map_err(|e| e.to_string()),
+    }
+}
+
+pub fn signal(path: &str, signal: &str, args: &[String]) -> Result<(), String> {
+    let (iface, name) = signal.rsplit_once('.').ok_or("missing interface")?;
+    let conn = bus()?;
+    let none = None::<&str>;
+    match arguments(args)? {
+        Some(body) => conn.emit_signal(none, path, iface, name, &body),
+        None => conn.emit_signal(none, path, iface, name, &()),
+    }
+    .map_err(|e| e.to_string())
 }
 
 fn to_json(v: &Z) -> Value {

@@ -5,10 +5,11 @@ mod caelestia;
 mod devices;
 pub mod discover;
 mod gsettings;
-mod kcfg;
+pub(crate) mod kcfg;
 mod kwin;
-mod modules;
+pub mod modules;
 
+use std::path::Path;
 use std::sync::LazyLock;
 
 use crate::descriptor::Descriptor;
@@ -46,32 +47,35 @@ static KDE: LazyLock<Catalog> = LazyLock::new(|| {
     Catalog::load(|n| PREFIXES.iter().any(|p| n.starts_with(p)) || NAMES.contains(&n))
 });
 
-type Provider = fn() -> Vec<Descriptor>;
+type Provider = fn(&Path) -> Vec<Descriptor>;
 
-const ALL: &[(&str, Provider)] = &[
-    ("kde", kcfg::generate),
-    ("kwin", kwin::generate),
-    ("gsettings", gsettings::generate),
-    ("caelestia", caelestia::generate),
-    ("screens", devices::screens),
-    ("input", devices::input),
-    ("autostart", devices::autostart),
-    ("default-apps", devices::default_apps),
-    ("services", devices::services),
-    ("kde-modules", modules::generate),
+/// The flag marks the ones that read `root`; the rest ask the running
+/// system and make no sense for another one.
+const ALL: &[(&str, bool, Provider)] = &[
+    ("kde", true, kcfg::generate),
+    ("kwin", true, kwin::generate),
+    ("gsettings", false, |_| gsettings::generate()),
+    ("caelestia", false, |_| caelestia::generate()),
+    ("screens", false, |_| devices::screens()),
+    ("input", false, |_| devices::input()),
+    ("autostart", false, |_| devices::autostart()),
+    ("default-apps", false, |_| devices::default_apps()),
+    ("services", false, |_| devices::services()),
+    ("kde-modules", true, modules::generate),
 ];
 
 /// Runs every provider in parallel. Output order follows `ALL`.
-pub fn run_all() -> Vec<Descriptor> {
+pub fn run_all(root: &Path) -> Vec<Descriptor> {
     std::thread::scope(|s| {
         let hs: Vec<_> = ALL
             .iter()
-            .map(|(name, f)| {
+            .filter(|(_, disk, _)| *disk || root == Path::new("/"))
+            .map(|(name, _, f)| {
                 (
                     name,
                     std::thread::Builder::new()
                         .name(format!("provider-{name}"))
-                        .spawn_scoped(s, f),
+                        .spawn_scoped(s, move || f(root)),
                 )
             })
             .collect();

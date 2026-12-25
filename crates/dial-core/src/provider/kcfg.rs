@@ -2,7 +2,8 @@
 //! `data/kde.toml` says which file each schema writes and where it belongs;
 //! schemas it doesn't know still show up, under the app that ships them.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
+use std::path::{Path, PathBuf};
 
 use roxmltree::{Document, Node};
 use serde::Deserialize;
@@ -10,9 +11,10 @@ use serde_json::Value;
 
 use super::KDE;
 use crate::descriptor::*;
+use crate::guard::{Known, Lock};
 use crate::i18n::humanize;
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Default)]
 struct Table {
     schema: HashMap<String, Schema>,
 }
@@ -32,56 +34,132 @@ struct Schema {
     category: Option<Category>,
     #[serde(default)]
     advanced: bool,
+    /// Ships with a program that may simply not be installed.
+    #[serde(default)]
+    optional: bool,
     #[serde(default)]
     apply: Vec<Vec<String>>,
 }
 
-pub fn generate() -> Vec<Descriptor> {
-    let table: Table = toml::from_str(crate::data::text("kde.toml").as_deref().unwrap_or("schema = {}"))
-        .expect("data/kde.toml is valid");
-    let mut files: Vec<_> = std::fs::read_dir("/usr/share/config.kcfg")
-        .into_iter()
-        .flatten()
-        .flatten()
-        .map(|e| e.path())
-        .collect();
-    files.sort();
+/// Every folder that may hold schemas. A test root stands for the whole disk.
+fn folders(root: &Path) -> Vec<PathBuf> {
+    let dirs = std::env::var("XDG_DATA_DIRS").unwrap_or_default();
+    let extra = std::env::split_paths(&dirs).filter(|_| root == Path::new("/"));
+    let mut out: Vec<PathBuf> = Vec::new();
+    for d in extra.chain([root.join("usr/local/share"), root.join("usr/share")]) {
+        let d = d.join("config.kcfg");
+        if d.is_absolute() && !out.contains(&d) {
+            out.push(d);
+        }
+    }
+    out
+}
+
+pub fn generate(root: &Path) -> Vec<Descriptor> {
+    let table: Table = toml::from_str(&crate::data::text("kde.toml").unwrap_or_default()).unwrap_or_default();
+    let mut files: BTreeMap<String, PathBuf> = BTreeMap::new();
+    for e in folders(root).iter().flat_map(|d| std::fs::read_dir(d).into_iter().flatten().flatten()) {
+        let p = e.path();
+        if p.extension().is_some_and(|x| x == "kcfg")
+            && let Some(stem) = p.file_stem().and_then(|s| s.to_str())
+        {
+            files.entry(stem.to_string()).or_insert(p);
+        }
+    }
     files
         .iter()
-        .filter_map(|p| {
-            let stem = p.file_stem()?.to_str()?;
+        .filter_map(|(stem, p)| {
             let schema = table.schema.get(stem).cloned().unwrap_or_default();
-            if p.extension()? != "kcfg" || schema.skip {
+            if schema.skip {
                 return None;
             }
             let mut parsed = parse(&std::fs::read_to_string(p).ok()?, None)?;
-            let rc = schema.rc.or(parsed.file)?;
-            parsed.settings.iter_mut().for_each(|s| s.advanced |= schema.advanced);
+            // What the schema says today wins over what we wrote down.
+            let rc = parsed.file.take().or(schema.rc.clone())?;
+            // A name is expected; a path could point anywhere.
+            if rc.contains("..") || rc.starts_with('/') {
+                return None;
+            }
+            for s in &mut parsed.settings {
+                s.advanced |= schema.advanced;
+                s.schema = Some(p.to_string_lossy().into_owned());
+            }
             let known = table.schema.contains_key(stem);
-            let id = stem.trim_end_matches("settings").trim_end_matches(['-', '_']);
-            (!parsed.settings.is_empty()).then(|| Descriptor {
-                app: AppInfo {
-                    id: format!("kde.{id}"),
-                    name: schema.name.unwrap_or_else(|| humanize(id)),
-                    category: schema
-                        .category
-                        .unwrap_or(if known { Category::System } else { Category::Discovered }),
-                    icon: schema.icon,
-                    topic: schema.topic,
-                    page: schema.page,
-                    ..Default::default()
-                },
-                source: vec![Source {
-                    id: "rc".into(),
-                    format: Format::Kconfig,
-                    path: Some(format!("$XDG_CONFIG_HOME/{rc}")),
-                    apply: schema.apply,
-                    ..Default::default()
-                }],
-                setting: parsed.settings,
-            })
+            (!parsed.settings.is_empty()).then(|| describe(stem, schema, known, rc, parsed.settings))
         })
         .collect()
+}
+
+fn describe(stem: &str, schema: Schema, known: bool, rc: String, setting: Vec<Setting>) -> Descriptor {
+    let id = app_id(stem);
+    let category = if known { Category::System } else { Category::Discovered };
+    Descriptor {
+        app: AppInfo {
+            name: schema.name.map_or_else(|| humanize(&id[4..]), |n| crate::lang::t(&n)),
+            id,
+            category: schema.category.unwrap_or(category),
+            icon: schema.icon,
+            topic: schema.topic,
+            page: schema.page,
+            ..Default::default()
+        },
+        source: vec![Source {
+            id: "rc".into(),
+            format: Format::Kconfig,
+            path: Some(format!("$XDG_CONFIG_HOME/{rc}")),
+            apply: schema.apply,
+            ..Default::default()
+        }],
+        setting,
+    }
+}
+
+fn app_id(stem: &str) -> String {
+    let id = stem.trim_end_matches("settings").trim_end_matches(['-', '_']);
+    format!("kde.{id}")
+}
+
+/// Settings that the newest version Dial knows had and this one, newer
+/// still, doesn't. They stay in their place, locked, instead of vanishing.
+pub fn ghosts(bases: &mut Vec<Descriptor>, known: &Known, titled: impl Fn(&str, &str) -> bool) {
+    let table: Table = toml::from_str(&crate::data::text("kde.toml").unwrap_or_default()).unwrap_or_default();
+    for (stem, schema) in table.schema.into_iter().filter(|(_, s)| !s.skip) {
+        let id = app_id(&stem);
+        let at = bases.iter().position(|d| d.app.id == id);
+        if at.is_none() && schema.optional {
+            continue;
+        }
+        let here = |s: &str| at.is_some_and(|i| bases[i].setting(s).is_some());
+        let mut gone: Vec<Setting> = known
+            .latest(&id)
+            .filter(|(s, _)| titled(&id, s) && !here(s))
+            .map(|(s, seen)| Setting {
+                id: s.into(),
+                title: s.into(),
+                kind: seen.kind,
+                key: Some(s.rsplit('.').next().unwrap_or(s).into()),
+                lock: Some(Lock::Gone),
+                ..Default::default()
+            })
+            .collect();
+        gone.sort_by(|a, b| a.id.cmp(&b.id));
+        match at {
+            _ if gone.is_empty() => {}
+            Some(i) => bases[i].setting.extend(gone),
+            None => {
+                let rc = schema.rc.clone().unwrap_or_else(|| "kdeglobals".into());
+                bases.push(describe(&stem, schema, true, rc, gone));
+            }
+        }
+    }
+}
+
+/// The setting as `text`, its schema, declares it now.
+pub fn find(text: &str, s: &Setting, plugin: bool) -> Option<Setting> {
+    let group = s.group_parts();
+    let name = plugin.then(|| group.concat());
+    let all = parse(text, name.as_deref())?.settings;
+    all.into_iter().find(|x| x.key == s.key && x.group_parts() == group)
 }
 
 pub struct Parsed {
@@ -165,7 +243,7 @@ fn entry(e: Node, group: &[String], bare_id: bool) -> Option<Setting> {
         .flat_map(|c| c.children())
         .filter(|c| c.tag_name().name() == "choice")
     {
-        let name = c.attribute("name")?;
+        let Some(name) = c.attribute("name") else { continue };
         let label = text(c, "label").map_or_else(|| humanize(name), |l| KDE.tr(&l));
         names.push(name);
         options.push(EnumOption {

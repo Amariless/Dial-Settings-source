@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/dial-core", "crates/dial", "crates/dial-helper"]
+members = ["crates/dial-core", "crates/dial"]
 
 [workspace.package]
 version = "0.2.0"

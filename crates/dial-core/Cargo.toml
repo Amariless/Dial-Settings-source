@@ -11,13 +11,13 @@ toml.workspace = true
 toml_edit = "0.25"
 jsonc-parser = { version = "0.34", features = ["cst", "serde"] }
 serde_yaml_ng = "0.10"
+memchr = "2"
 roxmltree = "0.21"
 regex-lite = "0.1"
 include_dir = "0.7"
 notify = "8"
 zbus = { version = "5", default-features = false, features = ["async-io", "blocking-api"] }
 schemars = "1"
-thiserror = "2"
 
 [dev-dependencies]
 tempfile = "3"

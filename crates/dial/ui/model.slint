@@ -38,8 +38,8 @@ export struct Row {
     swatch: color,
     modified: bool,
     locked: bool,
-    // Asks for the password when changed.
-    auth: bool,
+    // What the button of a locked setting does: "" | kde | allow
+    exit: string,
     // The setting it depends on is off.
     disabled: bool,
     loading: bool,
@@ -85,6 +85,8 @@ export global Actions {
     callback set-index(int, int);
     callback reset(int);
     callback run(int);
+    callback leave(int);
+    callback open-kde();
     callback expand(int);
     callback go-to(int);
     callback go-related(int);

@@ -13,6 +13,7 @@ use serde_json::Value;
 
 use crate::error::{Error, Result};
 use crate::fsutil;
+use crate::nav::Ref;
 
 const KEEP_SNAPSHOTS: usize = 500;
 
@@ -33,6 +34,9 @@ pub struct Entry {
     /// Set when this entry reverts an earlier one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub undo_of: Option<u128>,
+    /// Values of the other settings that this change overwrites.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub bundle: Vec<(Ref, Option<Value>)>,
 }
 
 /// Kept in memory and appended to disk. Reloaded when another process (the
