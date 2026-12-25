@@ -48,14 +48,19 @@ pub(super) fn welcomed() -> std::path::PathBuf {
 
 impl Ui {
     pub(super) fn dress(&self) {
-        let own = self.prefs.titlebar != "system";
-        let maximized = self.win.window().is_maximized();
         let [l, r] = buttons();
         self.win.set_bar_left(ModelRc::new(VecModel::from(l)));
         self.win.set_bar_right(ModelRc::new(VecModel::from(r)));
-        self.win.set_own_bar(own);
+        self.win.set_own_bar(self.prefs.titlebar != "system");
+        self.round();
+    }
+
+    /// Corners, only while nothing else frames the window. Runs at every
+    /// step of a resize.
+    pub(super) fn round(&self) {
+        let own = self.win.get_own_bar() && !self.win.window().is_maximized();
         let theme = self.win.global::<crate::Theme>();
-        theme.set_corner(if own && !maximized { theme.get_radius() } else { 0.0 });
+        theme.set_corner(if own { theme.get_radius() } else { 0.0 });
     }
 
     pub(super) fn window(&mut self, button: &str) {
@@ -90,7 +95,7 @@ impl Ui {
 
     fn welcome_themes() -> Vec<String> {
         let from = OptionsFrom::Builtin("dial-themes".into());
-        let all = dial_core::options::resolve(&from).unwrap_or_default();
+        let all = dial_core::options::cached(&from);
         let mut ids: Vec<String> = all.iter().map(|o| plain(&o.value)).collect();
         // Without Caelestia its theme is only one more dark one.
         ids.retain(|id| id != "caelestia" || theme::caelestia_scheme().exists());

@@ -310,6 +310,15 @@ export component MainWindow inherits Window {
             query <=> root.query;
         }
 
+        if welcoming: Welcome {
+            themes: welcome-themes;
+            theme: welcome-theme;
+            languages: root.languages;
+            language: root.language;
+            own-bar: root.own-bar;
+            summary: root.summary;
+            top: root.top;
+        }
         if own-bar: TitleBar {
             x: 0;
             y: 0;
@@ -360,24 +369,6 @@ export component MainWindow inherits Window {
             close => { root.overlay = ""; }
         }
         if confirm-seconds > 0: ConfirmBar { what: root.confirm-what; seconds: root.confirm-seconds; }
-        if welcoming: Welcome {
-            themes: welcome-themes;
-            theme: welcome-theme;
-            languages: root.languages;
-            language: root.language;
-            own-bar: root.own-bar;
-            summary: root.summary;
-            top: root.top;
-        }
-        if welcoming && own-bar: TitleBar {
-            x: 0;
-            y: 0;
-            width: parent.width;
-            height: root.top;
-            lefts: bar-left;
-            rights: bar-right;
-            maximized: root.maximized;
-        }
         // KWin draws no border around a window without its frame.
         if own-bar && !root.maximized: Rectangle {
             border-radius: Theme.corner;

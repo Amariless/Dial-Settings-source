@@ -224,7 +224,7 @@ fn connect(win: &MainWindow) {
             if !u.fitted {
                 u.fitted = u.fit();
             }
-            u.dress();
+            u.round();
         })
     });
     a.on_welcome(|what, i| with(move |u| u.welcome(&what, i.max(0) as usize)));

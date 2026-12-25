@@ -572,37 +572,36 @@ pub fn services() -> Vec<Descriptor> {
             .map(|(n, about)| {
                 // Turned on for every user: one alone can only mask it.
                 let shared = user && for_everyone(&n);
-                (n, about, shared)
-            })
-            .map(|(n, about, shared)| Setting {
-                description: about.filter(|d| *d != n),
-                kind: Kind::Bool,
-                read: Some(list.clone()),
-                pattern: Some(format!(
-                    r#""unit_file":"{}\.service","state":"(enabled|disabled|masked)"#,
-                    n.replace('.', r"\.").replace('+', r"\+")
-                )),
-                write: Some(ctl(&["{value}", "--now", &format!("{n}.service")])),
-                on: Some(if shared { "enabled|unmask" } else { "enabled|enable" }.into()),
-                off: Some(if shared { "masked|mask" } else { "disabled|disable" }.into()),
-                auth: !user,
-                // Before systemd 256 or so, unmask doesn't mind --now.
-                apply: if shared {
-                    vec![
-                        [
-                            argv(&["@when", "true", "{value}"]),
-                            ctl(&["start", &format!("{n}.service")]),
+                Setting {
+                    description: about.filter(|d| *d != n),
+                    kind: Kind::Bool,
+                    read: Some(list.clone()),
+                    pattern: Some(format!(
+                        r#""unit_file":"{}\.service","state":"(enabled|disabled|masked)"#,
+                        n.replace('.', r"\.").replace('+', r"\+")
+                    )),
+                    write: Some(ctl(&["{value}", "--now", &format!("{n}.service")])),
+                    on: Some(if shared { "enabled|unmask" } else { "enabled|enable" }.into()),
+                    off: Some(if shared { "masked|mask" } else { "disabled|disable" }.into()),
+                    auth: !user,
+                    // Older versions of systemd ignore --now with unmask.
+                    apply: if shared {
+                        vec![
+                            [
+                                argv(&["@when", "true", "{value}"]),
+                                ctl(&["start", &format!("{n}.service")]),
+                            ]
+                            .concat(),
                         ]
-                        .concat(),
-                    ]
-                } else {
-                    Vec::new()
-                },
-                // Losing these mid-session is hard to recover from.
-                confirm: matches!(n.as_str(), "NetworkManager" | "iwd"),
-                title: n.clone(),
-                id: n,
-                ..Default::default()
+                    } else {
+                        Vec::new()
+                    },
+                    // Losing these mid-session is hard to recover from.
+                    confirm: matches!(n.as_str(), "NetworkManager" | "iwd"),
+                    title: n.clone(),
+                    id: n,
+                    ..Default::default()
+                }
             })
             .collect();
         if setting.is_empty() {

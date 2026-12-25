@@ -193,7 +193,7 @@ mod tests {
                 continue;
             }
             for m in 0..32 {
-                let c = (key | (m << 25));
+                let c = key | (m << 25);
                 assert_eq!(code(&name(c)), Some(c), "{}", name(c));
             }
         }
