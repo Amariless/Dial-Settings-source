@@ -10,7 +10,7 @@ use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use dial_core::backend::command;
 use dial_core::engine::{fold, options_of};
@@ -21,6 +21,7 @@ use dial_core::{
     EnumOption, Event, Kind, Lock, Paths, Reading, Ref, Request, Service, Setting, Snapshot, data, lang, tr,
 };
 use serde_json::Value;
+use slint::winit_030::{EventResult, WinitWindowAccessor, winit::event::WindowEvent};
 use slint::{Color, ComponentHandle, Model, ModelRc, SharedString, Timer, TimerMode, VecModel};
 
 use crate::theme::{self, Prefs};
@@ -96,6 +97,8 @@ struct Ui {
     soon: Timer,
     limit: Timer,
     fitted: bool,
+    /// When the values on screen were last asked for.
+    asked: Instant,
 }
 
 thread_local! {
@@ -130,6 +133,12 @@ pub fn run(start: Start) -> Result<(), Box<dyn std::error::Error>> {
     let theme_error = theme::apply(&win, &prefs).err();
     win.set_version(env!("CARGO_PKG_VERSION").into());
     connect(&win);
+    win.window().on_winit_window_event(|_, e| {
+        if matches!(e, WindowEvent::Focused(true) | WindowEvent::CursorEntered { .. }) {
+            with(|u| u.look_again());
+        }
+        EventResult::Propagate
+    });
 
     let mut paths = Paths::from_env();
     if let Some(me) = crate::cli::myself() {
@@ -177,6 +186,7 @@ pub fn run(start: Start) -> Result<(), Box<dyn std::error::Error>> {
         soon: Timer::default(),
         limit: Timer::default(),
         fitted: false,
+        asked: Instant::now(),
     }));
     with(move |u| {
         u.win.set_advanced(u.advanced);
@@ -776,7 +786,16 @@ impl Ui {
 
     /// Asks for the values on screen, the ones they depend on and the option
     /// lists of this machine.
+    /// Files say when they change; commands and D-Bus don't, so coming back
+    /// from another window asks again.
+    fn look_again(&mut self) {
+        if self.asked.elapsed() > Duration::from_secs(2) {
+            self.load();
+        }
+    }
+
     fn load(&mut self) {
+        self.asked = Instant::now();
         let mut refs: Vec<Ref> = Vec::new();
         let mut seen: HashSet<Ref> = HashSet::new();
         let shown: Vec<Ref> = self.items().cloned().collect();
