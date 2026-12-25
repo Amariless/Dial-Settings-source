@@ -114,7 +114,11 @@ impl History {
         fsutil::private_dir(&dir).map_err(|e| Error::io(&dir, e))?;
         let name = file.file_name().and_then(|n| n.to_str()).unwrap_or("file");
         let dest = dir.join(format!("{id}-{name}"));
-        fs::copy(file, &dest).map_err(|e| Error::io(file, e))?;
+        if let Err(e) = fs::copy(file, &dest) {
+            // Half a copy would look like a good one.
+            let _ = fs::remove_file(&dest);
+            return Err(Error::io(file, e));
+        }
         self.prune();
         Ok(Some(dest))
     }
