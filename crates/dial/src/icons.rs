@@ -3,7 +3,6 @@
 
 use std::path::PathBuf;
 
-use dial_core::backend::kconfig;
 use dial_core::data;
 use dial_core::fsutil::expand;
 use dial_core::options::data_dirs;
@@ -38,8 +37,7 @@ fn find(name: &str) -> Option<PathBuf> {
     if name.is_empty() {
         return None;
     }
-    let globals = std::fs::read_to_string(expand("$XDG_CONFIG_HOME/kdeglobals")).unwrap_or_default();
-    let current = kconfig::parse(&globals)
+    let current = dial_core::reader::kde_file("kdeglobals")
         .get(&["Icons".to_string()], "Theme")
         .unwrap_or("breeze")
         .to_string();

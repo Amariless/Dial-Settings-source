@@ -611,6 +611,7 @@ impl Engine {
         }
         // What applies now, for hooks that need it.
         let now = value::plain(new.as_ref().or(reading.fallback.as_ref()).unwrap_or(&Value::Null));
+        let before = reading.effective().cloned();
         let entry = Entry {
             id,
             app: r.app.clone(),
@@ -629,20 +630,31 @@ impl Engine {
             // whole session down with it.
             self.arm(&entry)?;
         }
+        let mut warnings = Vec::new();
         let stored = store(s, src, file.as_deref(), new.as_ref(), by_command).or_else(|e| {
+            let now = read_with(&mut Reader::default(), app, s).ok();
+            let same = |a: Option<&Value>, b: Option<&Value>| match (a, b) {
+                (Some(a), Some(b)) => value::same(a, b),
+                (a, b) => a.is_none() && b.is_none(),
+            };
+            let is = |v: Option<&Value>| now.as_ref().is_some_and(|n| same(n.effective(), v));
             // Some KDE tools fail when the value is already the one in use.
-            let now = read_with(&mut Reader::default(), app, s)?;
-            let same = by_command && matches!((now.effective(), &new), (Some(a), Some(b)) if value::same(a, b));
-            if same {
+            if by_command && new.is_some() && is(new.as_ref()) {
                 return Ok(());
             }
             // Its default may be a name the tool doesn't take ("default").
             let remove = by_command && resetting && src.format == Format::Kconfig;
             if remove {
-                store(s, src, file.as_deref(), None, false)
-            } else {
-                Err(e)
+                return store(s, src, file.as_deref(), None, false);
             }
+            // It failed after changing something, or nobody knows: with an
+            // entry it can still go back, by itself if it was a risky one.
+            let moved = now.is_some() && !is(before.as_ref());
+            if by_command && (moved || (confirm && now.is_none())) {
+                warnings.push(e.to_string());
+                return Ok(());
+            }
+            Err(e)
         });
         if let Err(e) = stored {
             if confirm {
@@ -651,7 +663,6 @@ impl Engine {
             return Err(e);
         }
         self.history.record(entry)?;
-        let mut warnings = Vec::new();
         for argv in src.apply.iter().chain(&s.apply) {
             let argv = command::prepare(argv, Some(&now));
             if let Err(e) = command::run(&argv, command::READ_TIMEOUT * 2) {

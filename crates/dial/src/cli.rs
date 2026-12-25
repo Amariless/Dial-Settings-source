@@ -17,9 +17,12 @@ pub const HOLD_SECONDS: u64 = 20;
 
 /// This program, for the processes that outlive the window. The files inside
 /// an AppImage go away when it closes, so there it is the AppImage.
+/// The variables may also come from another AppImage that opened this one.
 pub fn myself() -> Option<String> {
-    let me = std::env::var_os("APPIMAGE").or_else(|| Some(std::env::current_exe().ok()?.into()));
-    Some(me?.to_string_lossy().into_owned())
+    let me = std::env::current_exe().ok()?;
+    let inside = std::env::var_os("APPDIR").is_some_and(|d| !d.is_empty() && me.starts_with(d));
+    let image = std::env::var_os("APPIMAGE").filter(|_| inside);
+    Some(image.unwrap_or(me.into()).to_string_lossy().into_owned())
 }
 
 /// Stops KDE from acting on shortcuts while new keys are being pressed. If

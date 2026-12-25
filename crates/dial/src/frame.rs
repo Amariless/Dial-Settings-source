@@ -1,7 +1,6 @@
 //! What surrounds the settings: the title bar, the size of the window, the
 //! welcome, the language and the notice of a new version.
 
-use dial_core::backend::kconfig;
 use dial_core::descriptor::OptionsFrom;
 use dial_core::fsutil::expand;
 use slint::winit_030::WinitWindowAccessor;
@@ -14,7 +13,7 @@ const RELEASES: &str = "Amariless/Dial-Settings";
 
 /// The user's buttons in KDE's order. Only the ones this window can have.
 fn buttons() -> [Vec<SharedString>; 2] {
-    let doc = kconfig::parse(&std::fs::read_to_string(expand("$XDG_CONFIG_HOME/kwinrc")).unwrap_or_default());
+    let doc = dial_core::reader::kde_file("kwinrc");
     let group = ["org.kde.kdecoration2".to_string()];
     let side = |key: &str, default: &str| {
         let letters = doc.get(&group, key).unwrap_or(default);
@@ -40,6 +39,11 @@ pub(super) fn speak(code: &str) {
         format!("dial-{code}")
     };
     let _ = slint::select_bundled_translation(&name);
+}
+
+/// Its presence says that the welcome was already seen.
+pub(super) fn welcomed() -> std::path::PathBuf {
+    expand("$DIAL_STATE_DIR/welcomed")
 }
 
 impl Ui {
@@ -145,11 +149,8 @@ impl Ui {
             "titlebar" => set("titlebar", if i == 0 { "own" } else { "system" }),
             _ => {
                 self.win.set_welcoming(false);
-                let file = expand("$DIAL_CONFIG_DIR/dial.toml");
-                let text = std::fs::read_to_string(&file).unwrap_or_default();
-                // First, so that no table of the file swallows it.
-                let _ = dial_core::fsutil::atomic_write(&file, format!("welcomed = true\n{text}").as_bytes());
-                self.prefs.welcomed = true;
+                // Not in dial.toml: the service may be writing there now.
+                let _ = dial_core::fsutil::atomic_write(&welcomed(), b"");
             }
         }
     }
@@ -178,9 +179,10 @@ impl Ui {
                     dial_core::backend::command::run(&argv, Duration::from_secs(12)).ok()
                 });
                 let doc: Option<Value> = answer.and_then(|t| serde_json::from_str(&t).ok());
-                let tag = doc.as_ref().and_then(|d| d["tag_name"].as_str()).unwrap_or_default();
-                let _ = std::fs::create_dir_all(expand("$DIAL_CACHE_DIR"));
-                let _ = std::fs::write(&file, tag);
+                // Without an answer, what was known stays and it asks again.
+                if let Some(tag) = doc.as_ref().and_then(|d| d["tag_name"].as_str()) {
+                    let _ = dial_core::fsutil::atomic_write(&file, tag.as_bytes());
+                }
             }
             let tag = std::fs::read_to_string(&file).unwrap_or_default();
             if newer(&tag, env!("CARGO_PKG_VERSION")) {

@@ -850,3 +850,40 @@ fn autostart_switch_says_what_the_script_asks() {
         }
     }
 }
+
+/// A tool that changes the value and then fails must leave a way back.
+#[test]
+fn a_command_that_fails_halfway_can_be_undone() {
+    let env = Env::new();
+    env.descriptor(
+        "x",
+        r#"
+[app]
+id = "x"
+name = "X"
+[[source]]
+id = "c"
+format = "command"
+[[setting]]
+id = "half"
+title = "V"
+type = "string"
+read = ["cat", "@/v"]
+write = ["sh", "-c", "printf %s \"$1\" | cut -c1-3 > @/v; test \"$1\" = uno", "_", "{value}"]
+[[setting]]
+id = "none"
+title = "N"
+type = "string"
+read = ["cat", "@/v"]
+write = ["false", "{value}"]
+"#,
+    );
+    std::fs::write(env.path("v"), "uno").unwrap();
+    let mut e = env.engine();
+    assert!(e.write(&at("x/none"), Some(json!("dos"))).is_err());
+    let w = e.write(&at("x/half"), Some(json!("cuatro"))).unwrap();
+    assert!(w.entry.is_some() && !w.warnings.is_empty());
+    assert_eq!(read(&env.path("v")).trim(), "cua");
+    e.undo().unwrap();
+    assert_eq!(read(&env.path("v")).trim(), "uno");
+}

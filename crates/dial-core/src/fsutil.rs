@@ -61,6 +61,8 @@ fn var_or_default(name: &str, home: &str) -> String {
             "XDG_STATE_HOME" => format!("{home}/.local/state"),
             "XDG_CACHE_HOME" => format!("{home}/.cache"),
             "DIAL_CONFIG_DIR" => format!("{}/dial", var_or_default("XDG_CONFIG_HOME", home)),
+            "DIAL_CACHE_DIR" => format!("{}/dial", var_or_default("XDG_CACHE_HOME", home)),
+            "DIAL_STATE_DIR" => format!("{}/dial", var_or_default("XDG_STATE_HOME", home)),
             "XDG_PICTURES_DIR" => pictures_dir(home),
             _ => String::new(),
         },
@@ -170,4 +172,16 @@ pub fn atomic_write(path: &Path, data: &[u8]) -> io::Result<()> {
 pub fn private_dir(dir: &Path) -> std::io::Result<()> {
     use std::os::unix::fs::DirBuilderExt;
     std::fs::DirBuilder::new().recursive(true).mode(0o700).create(dir)
+}
+
+#[cfg(test)]
+mod tests {
+    /// Unset, a variable becomes nothing and the path starts at the root.
+    #[test]
+    fn dial_folders_have_a_default() {
+        for v in ["DIAL_CONFIG_DIR", "DIAL_CACHE_DIR", "DIAL_STATE_DIR"] {
+            let p = super::var_or_default(v, "/home/x");
+            assert!(std::env::var_os(v).is_some() || p.ends_with("/dial"), "{v}: {p}");
+        }
+    }
 }

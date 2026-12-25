@@ -72,7 +72,7 @@ fn commands(d: &Descriptor) -> BTreeSet<String> {
     let mut all: Vec<&Vec<String>> = d.app.requires.probe.iter().collect();
     all.extend(d.source.iter().flat_map(|s| &s.apply));
     for s in &d.setting {
-        all.extend(s.read.iter().chain(&s.write).chain(&s.apply));
+        all.extend(s.read.iter().chain(&s.write).chain(&s.unset).chain(&s.apply));
         if let Some(dial_core::descriptor::OptionsFrom::Command(c)) = &s.options_from {
             all.push(c);
         }
@@ -107,14 +107,14 @@ pub fn copy(text: &str) -> Result<(), String> {
 mod tests {
     use super::*;
 
-    const GOOD: &str = "Claro:\n```toml\n[app]\nid = \"x\"\nname = \"X\"\n[[source]]\nid = \"f\"\nformat = \"command\"\n[[setting]]\nid = \"a\"\ntitle = \"A\"\ntype = \"string\"\nread = [\"cat\", \"/x\"]\n```\nListo.";
+    const GOOD: &str = "Claro:\n```toml\n[app]\nid = \"x\"\nname = \"X\"\n[[source]]\nid = \"f\"\nformat = \"command\"\n[[setting]]\nid = \"a\"\ntitle = \"A\"\ntype = \"string\"\nread = [\"cat\", \"/x\"]\nunset = [\"rm\", \"/y\"]\n```\nListo.";
 
     #[test]
     fn commands_are_announced() {
         dial_core::lang::select(Some("es"));
         let (t, ok) = check(GOOD);
         assert!(ok, "{t}");
-        assert!(t.contains("Ejecuta: cat /x"), "{t}");
+        assert!(t.contains("Ejecuta: cat /x · rm /y"), "{t}");
     }
 
     #[test]

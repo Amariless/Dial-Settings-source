@@ -519,8 +519,6 @@ fn unit_files(dirs: &[&str]) -> BTreeMap<String, Option<String>> {
     out
 }
 
-/// Services that can be turned on and off. Anything the session or the boot
-/// depends on is left out.
 /// Whether /etc turns on a user service for everybody.
 fn for_everyone(name: &str) -> bool {
     let file = format!("{name}.service");
@@ -528,6 +526,8 @@ fn for_everyone(name: &str) -> bool {
     folders.map(|d| d.path().join(&file)).any(|l| l.is_symlink())
 }
 
+/// Services that can be turned on and off. Anything the session or the boot
+/// depends on is left out.
 pub fn services() -> Vec<Descriptor> {
     const CORE: [&str; 13] = [
         "systemd-",
@@ -586,6 +586,18 @@ pub fn services() -> Vec<Descriptor> {
                 on: Some(if shared { "enabled|unmask" } else { "enabled|enable" }.into()),
                 off: Some(if shared { "masked|mask" } else { "disabled|disable" }.into()),
                 auth: !user,
+                // Before systemd 256 or so, unmask doesn't mind --now.
+                apply: if shared {
+                    vec![
+                        [
+                            argv(&["@when", "true", "{value}"]),
+                            ctl(&["start", &format!("{n}.service")]),
+                        ]
+                        .concat(),
+                    ]
+                } else {
+                    Vec::new()
+                },
                 // Losing these mid-session is hard to recover from.
                 confirm: matches!(n.as_str(), "NetworkManager" | "iwd"),
                 title: n.clone(),

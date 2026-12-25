@@ -101,5 +101,9 @@ chmod 755 dist/Dial-Settings-x86_64.AppImage
 T=$W/dial-settings-$V; cp -a $R $T; cp LICENSE CREDITS.md $T/
 tar -C $W --owner=0 --group=0 -czf dist/dial-settings-$V-x86_64.tar.gz dial-settings-$V
 
+# The recipe for Arch, with the sum of what it downloads.
+sum=$(sha256sum dist/dial-settings-$V-x86_64.tar.gz | cut -d' ' -f1)
+sed "s/^pkgver=.*/pkgver=$V/; s/^sha256sums=.*/sha256sums=('$sum')/" packaging/linux/PKGBUILD > dist/PKGBUILD
+
 (cd dist && sha256sum -- * > /cache/SHA256SUMS && mv /cache/SHA256SUMS .)
 echo "Needs $need"; ls -lh dist

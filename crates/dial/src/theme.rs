@@ -6,6 +6,7 @@ use std::path::PathBuf;
 
 use dial_core::backend::kconfig;
 use dial_core::fsutil::expand;
+use dial_core::reader::kde_file;
 use dial_core::{data, tr, value};
 use serde::Deserialize;
 use slint::{Color, ComponentHandle};
@@ -32,8 +33,6 @@ pub struct Prefs {
     /// "own" or "system".
     pub titlebar: String,
     pub language: String,
-    /// The welcome was already seen.
-    pub welcomed: bool,
     pub updates: bool,
 }
 
@@ -51,7 +50,6 @@ impl Default for Prefs {
             advanced: false,
             titlebar: "own".into(),
             language: "auto".into(),
-            welcomed: false,
             updates: true,
         }
     }
@@ -296,15 +294,9 @@ fn qt_font(t: &str) -> Option<(String, f32)> {
     Some((family, (points * 96.0 / 72.0).round()))
 }
 
-fn kdeglobals() -> kconfig::KDoc {
-    let texts = ["/etc/xdg/kdeglobals", "$XDG_CONFIG_HOME/kdeglobals"]
-        .map(|p| std::fs::read_to_string(expand(p)).unwrap_or_default());
-    kconfig::parse(&texts.join("\n"))
-}
-
 /// By the window color; Plasma leaves it out while its first theme is in use.
 fn desktop_is_dark() -> bool {
-    let kde = kdeglobals();
+    let kde = kde_file("kdeglobals");
     let window = kde
         .get(&["Colors:Window".to_string()], "BackgroundNormal")
         .and_then(parse);
@@ -330,7 +322,7 @@ fn palette(defs: BTreeMap<String, String>) -> Palette {
         .collect();
     Palette {
         defs,
-        kde: kdeglobals(),
+        kde: kde_file("kdeglobals"),
         caelestia,
     }
 }

@@ -1,6 +1,6 @@
 # Maintainer: Amariless <179225926+Amariless@users.noreply.github.com>
-# Installs the program of the public releases. With a new version: change
-# pkgver and run updpkgsums.
+# Installs the program of the public releases. Use the copy that build.sh
+# leaves in dist/: it has the version and the sum filled in.
 pkgname=dial-settings-bin
 pkgver=1.0.0
 pkgrel=1
@@ -18,7 +18,7 @@ provides=('dial-settings')
 conflicts=('dial-settings')
 options=('!strip' '!debug')
 source=("$url/releases/download/v$pkgver/dial-settings-$pkgver-x86_64.tar.gz")
-sha256sums=('SKIP')
+sha256sums=('filled in by build.sh')
 
 package() {
     cd "dial-settings-$pkgver"

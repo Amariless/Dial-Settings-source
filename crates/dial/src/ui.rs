@@ -181,7 +181,7 @@ pub fn run(start: Start) -> Result<(), Box<dyn std::error::Error>> {
     with(move |u| {
         u.win.set_advanced(u.advanced);
         u.dress();
-        if !u.prefs.welcomed && u.goto.is_none() && u.query.is_empty() {
+        if !frame::welcomed().exists() && u.goto.is_none() && u.query.is_empty() {
             u.show_welcome();
         }
         u.look_for_update();

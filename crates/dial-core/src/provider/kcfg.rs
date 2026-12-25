@@ -199,10 +199,10 @@ pub fn parse(text: &str, group: Option<&str>) -> Option<Parsed> {
             _ => name.split("][").map(str::to_string).collect(),
         };
         for e in g.children().filter(|n| n.tag_name().name() == "entry") {
-            if let Some(s) = entry(e, &parts, group.is_some()) {
-                if !settings.iter().any(|o: &Setting| o.id == s.id) {
-                    settings.push(s);
-                }
+            if let Some(s) = entry(e, &parts, group.is_some())
+                && !settings.iter().any(|o: &Setting| o.id == s.id)
+            {
+                settings.push(s);
             }
         }
     }

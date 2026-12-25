@@ -29,7 +29,7 @@ pub fn generate() -> Vec<Descriptor> {
         return Vec::new();
     };
 
-    let tr = translations(&root, &languages());
+    let tr = translations(&root, languages());
     // The names of its pages are known in Spanish, like the rest of Dial's
     // own texts: that is what puts them in order in any language.
     let pages = translations(&root, &["es".into()]);

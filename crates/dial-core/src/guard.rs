@@ -220,7 +220,7 @@ impl Context {
         }
         let src = src?;
         let asks = |w: &String| w.split_whitespace().any(|w| w == "pkexec" || w == "sudo");
-        if src.root || s.auth || s.write.iter().flatten().any(asks) {
+        if src.root || s.auth || s.write.iter().chain(&s.unset).flatten().any(asks) {
             return Some(Lock::Admin);
         }
         let kde =
