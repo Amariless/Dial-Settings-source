@@ -1587,5 +1587,8 @@
 "Índice": "Index",
 "Tres columnas, líneas finas y todo a la vista. Para encontrar rápido.": "Three columns, thin lines and everything in view. For finding things fast.",
 "Verde casi negro, para trabajar con poca luz.": "Almost black green, for working in low light.",
-"Claro u oscuro, como el escritorio.": "Light or dark, like the desktop."
+"Claro u oscuro, como el escritorio.": "Light or dark, like the desktop.",
+"Plasma aún no tiene ninguna pantalla preparada": "Plasma has no screen ready yet",
+"sigue en «{}»": "it’s still “{}”",
+"no es un archivo normal": "not a regular file"
 }

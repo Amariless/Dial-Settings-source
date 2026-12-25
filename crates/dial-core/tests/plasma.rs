@@ -674,11 +674,11 @@ fn an_unconfirmed_change_goes_back_after_a_crash() {
     // Someone else starts within the time: it isn't theirs to revert.
     assert!(env.engine().recover().is_none());
     let note = env.tmp.path().join("state/pending.json");
-    let mut v: Value = serde_json::from_slice(&fs::read(&note).unwrap()).unwrap();
-    v["id"] = json!(1_700_000_000_000_000_000u64);
-    fs::write(&note, v.to_string()).unwrap();
+    let f = fs::File::options().write(true).open(&note).unwrap();
+    f.set_modified(std::time::UNIX_EPOCH).unwrap();
     let mut e = env.engine();
-    assert_eq!(e.recover(), Some(at("s/hz")));
+    let (what, done) = e.recover().unwrap();
+    assert!(what == at("s/hz") && done.is_ok());
     assert_eq!(fs::read_to_string(&state).unwrap().trim(), "60");
     assert!(!note.exists() && e.recover().is_none());
 }

@@ -31,3 +31,10 @@
 - **Paquetes hechos en Ubuntu 22.04** (glibc 2.35), con las licencias de todas las bibliotecas dentro.
 - **El aviso de versión nueva usa `curl` o `wget`**: meter TLS en el programa para una pregunta al día no compensa. No descarga ni instala nada, solo avisa.
 - **La marca de «ya vi la bienvenida» va aparte de `dial.toml`**, para que dos escrituras a la vez no pierdan el tema recién elegido.
+- **Si un cambio no se puede anotar en el historial, se deshace** y se dice. Al deshacer es al revés: volver importa más que anotarlo.
+- **La nota de un cambio arriesgado se queda si volver atrás falla** (por ejemplo, con la sesión ya caída) y se intenta otra vez al abrir Dial. El tiempo para responder cuenta desde que el cambio está hecho, no desde que se pidió la contraseña.
+- **Un cambio arriesgado hecho desde la terminal no espera respuesta**: nadie la da, y antes la siguiente ventana lo revertía. Se vuelve con `dial undo`.
+- **Nada espera para siempre**: 8 s para KDE y D-Bus, 120 s si puede haber una contraseña. Al rendirse se cierra también lo que ese programa abrió.
+- **Dial comprueba que el valor cambió**: hay herramientas (`kscreen-doctor`) que dicen que sí sin hacer nada. En ese caso avisa.
+- **Los valores de programas y D-Bus se vuelven a leer al regresar a la ventana**, no cada pocos segundos: quieta sigue sin gastar.
+- **Solo se leen archivos normales de hasta 16 MB**: una tubería o un dispositivo pueden no terminar nunca.

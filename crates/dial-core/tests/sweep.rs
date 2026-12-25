@@ -91,6 +91,9 @@ fn every_setting_of_a_real_plasma() {
                 Ok((_, now, _)) if !now.effective().is_some_and(|v| dial_core::value::same(v, &new)) => {
                     bad.push(format!("{name} = {new}: reads {now:?}"))
                 }
+                Ok((w, ..)) if w.warnings.iter().any(|w| w.contains("still")) => {
+                    bad.push(format!("{name}: changed, and said it didn't"))
+                }
                 Ok((.., after)) if after.stored != before.stored => {
                     bad.push(format!("{name}: was {before:?}, undone {after:?}"))
                 }

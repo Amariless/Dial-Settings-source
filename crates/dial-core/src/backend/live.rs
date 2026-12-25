@@ -194,6 +194,9 @@ fn screens() -> Result<Vec<Map<String, Value>>, String> {
             Err(_) => break,
         }
     }
+    if out.is_empty() {
+        return Err(tr!("Plasma aún no tiene ninguna pantalla preparada"));
+    }
     Ok(out)
 }
 
@@ -232,10 +235,12 @@ fn set_wallpaper(value: &str) -> Result<(), String> {
         return Ok(());
     }
     let file = crate::fsutil::expand(value);
-    if !file.exists() {
-        return Err(tr!("No existe «{}»", value));
-    }
-    let url = format!("file://{}", file.display());
+    // Until the first change it has none, and that has to be a way back too.
+    let url = match value {
+        "" => String::new(),
+        _ if !file.exists() => return Err(tr!("No existe «{}»", value)),
+        _ => format!("file://{}", file.display()),
+    };
     for i in 0..screens()?.len() {
         set(i, PICTURE, HashMap::from([("Image", Z::from(url.clone()))]))?;
     }
@@ -250,7 +255,29 @@ fn variant(v: &Value) -> Option<Z<'static>> {
             None => Z::F64(n.as_f64()?),
         },
         Value::String(s) => Z::from(s.clone()),
+        // A color is a structure with one number.
+        Value::Array(a) if a.len() == 1 && a[0].is_u64() => {
+            let n = u32::try_from(a[0].as_u64()?).ok()?;
+            Z::from(zbus::zvariant::StructureBuilder::new().add_field(n).build().ok()?)
+        }
         Value::Array(a) => Z::from(a.iter().map(crate::value::plain).collect::<Vec<String>>()),
         _ => return None,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// As a list, Plasma took a plain color for black when undoing.
+    #[test]
+    fn a_color_goes_back_as_it_came() {
+        let same = |z: Z| variant(&to_json(&z)).unwrap().value_signature() == z.value_signature();
+        let color = zbus::zvariant::StructureBuilder::new()
+            .add_field(4280130035u32)
+            .build()
+            .unwrap();
+        assert!(same(Z::from(color)));
+        assert!(same(Z::from(vec!["a".to_string()])) && same(Z::I32(2)) && same(Z::Bool(true)));
+    }
 }

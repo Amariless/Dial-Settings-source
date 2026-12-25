@@ -32,11 +32,19 @@ fn alone() -> &'static Path {
             .spawn()
             .expect("dbus-daemon is installed");
         let mut address = String::new();
-        BufReader::new(bus.stdout.take().unwrap()).read_line(&mut address).unwrap();
+        BufReader::new(bus.stdout.take().unwrap())
+            .read_line(&mut address)
+            .unwrap();
         // The bus must not outlive a test that panics.
         let (me, it) = (std::process::id(), bus.id());
         let watch = format!("while kill -0 {me} 2>/dev/null; do sleep 1; done; kill {it}");
-        Command::new("sh").args(["-c", &watch]).stdout(Stdio::null()).stderr(Stdio::null()).spawn().unwrap();
+        #[allow(clippy::zombie_processes)] // it ends after us
+        Command::new("sh")
+            .args(["-c", &watch])
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .unwrap();
         let path = format!("{}:{}", bin.display(), std::env::var("PATH").unwrap());
         unsafe {
             std::env::set_var("PATH", path);
@@ -131,7 +139,12 @@ key = "Level"
 fn a_service_that_never_answers_is_given_up() {
     let at = alone().join("mute");
     // Owns the name and reads nothing.
-    let _mute = zbus::blocking::connection::Builder::session().unwrap().name("test.Mute").unwrap().build().unwrap();
+    let _mute = zbus::blocking::connection::Builder::session()
+        .unwrap()
+        .name("test.Mute")
+        .unwrap()
+        .build()
+        .unwrap();
     let e = engine(&at, "test.Mute test.Mute");
     let start = Instant::now();
     assert!(soon(25, move || e.read(&Ref::new("x", "v"))).is_err());

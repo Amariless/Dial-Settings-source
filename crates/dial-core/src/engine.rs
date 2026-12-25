@@ -634,15 +634,20 @@ impl Engine {
         // session down with it.
         let note = if confirm { Some(self.arm(&entry)?) } else { None };
         let mut warnings = Vec::new();
+        let same = |a: Option<&Value>, b: Option<&Value>| match (a, b) {
+            (Some(a), Some(b)) => value::same(a, b),
+            (a, b) => a.is_none() && b.is_none(),
+        };
         let stored = store(s, src, file.as_deref(), new.as_ref(), by_command).or_else(|e| {
             let now = read_with(&mut Reader::default(), app, s).ok();
-            let same = |a: Option<&Value>, b: Option<&Value>| match (a, b) {
-                (Some(a), Some(b)) => value::same(a, b),
-                (a, b) => a.is_none() && b.is_none(),
-            };
             let is = |v: Option<&Value>| now.as_ref().is_some_and(|n| same(n.effective(), v));
             // Some KDE tools fail when the value is already the one in use.
             if by_command && new.is_some() && is(new.as_ref()) {
+                if !is(before.as_ref()) {
+                    // Saved, but something else went wrong: a service that
+                    // is on from now on and didn't start.
+                    warnings.push(e.to_string());
+                }
                 return Ok(());
             }
             // Its default may be a name the tool doesn't take ("default").
@@ -664,6 +669,20 @@ impl Engine {
                 self.settle();
             }
             return Err(e);
+        }
+        // Files are proven when written. A tool may say yes and do nothing.
+        if (by_command || src.format == Format::Dbus) && new.is_some() && !same(before.as_ref(), new.as_ref()) {
+            let start = std::time::Instant::now();
+            while let Ok(now) = read_with(&mut Reader::default(), app, s)
+                && same(now.effective(), before.as_ref())
+            {
+                if start.elapsed().as_millis() > 1000 {
+                    let old = before.as_ref().map(value::plain).unwrap_or_default();
+                    warnings.push(tr!("sigue en «{}»", old));
+                    break;
+                }
+                std::thread::sleep(std::time::Duration::from_millis(50));
+            }
         }
         if let Err(e) = self.history.record(entry.clone()) {
             // Nothing stays changed without a way back.
@@ -704,7 +723,9 @@ impl Engine {
         let text = serde_json::to_vec(e).expect("entry serializes");
         fsutil::atomic_write(&path, &text).map_err(|x| Error::io(&path, x))?;
         let note = fs::File::options().write(true).open(&path);
-        let note = note.and_then(|f| f.lock().map(|()| f)).map_err(|x| Error::io(&path, x))?;
+        let note = note
+            .and_then(|f| f.lock().map(|()| f))
+            .map_err(|x| Error::io(&path, x))?;
         if !self.paths.guardian.is_empty() {
             // Without it the change still goes back while Dial is alive.
             let _ = command::launch_apart(&self.paths.guardian);

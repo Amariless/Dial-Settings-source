@@ -146,7 +146,11 @@ fn wait(child: &mut Child, timeout: Duration) -> Option<std::process::ExitStatus
         if start.elapsed() > timeout {
             // Only what runs as the user: something already made root goes on.
             let all = family(child.id());
-            let _ = Command::new("kill").arg("-KILL").args(all).stderr(Stdio::null()).status();
+            let _ = Command::new("kill")
+                .arg("-KILL")
+                .args(all)
+                .stderr(Stdio::null())
+                .status();
             let _ = child.kill();
             let _ = child.wait();
             return None;

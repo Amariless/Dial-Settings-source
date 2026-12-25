@@ -1011,7 +1011,8 @@ fn long_ago(note: &Path) {
     e["id"] = json!(1_700_000_000_000_000_000u64);
     fs::write(note, e.to_string()).unwrap();
     let f = fs::File::options().write(true).open(note).unwrap();
-    f.set_modified(std::time::UNIX_EPOCH + Duration::from_secs(1_700_000_000)).unwrap();
+    f.set_modified(std::time::UNIX_EPOCH + Duration::from_secs(1_700_000_000))
+        .unwrap();
 }
 
 /// Someone still typing the password: the change isn't on yet, so there is
@@ -1111,11 +1112,62 @@ fn what_is_not_a_file_is_refused() {
 #[test]
 fn huge_files_are_not_loaded() {
     let env = json_env();
-    let hole = |p: &Path| fs::File::options().write(true).open(p).unwrap().set_len(200 << 20).unwrap();
+    let hole = |p: &Path| {
+        fs::File::options()
+            .write(true)
+            .open(p)
+            .unwrap()
+            .set_len(200 << 20)
+            .unwrap()
+    };
     hole(&env.path("shell.json"));
     let mut e = env.engine();
     let said = e.read(&at("shell/icon")).unwrap_err().to_string();
     assert!(said.contains("grande"), "{said}");
     assert!(set(&mut e, "shell/icon", json!(70)).is_err());
     assert!(!env.path("state/snapshots").exists(), "copied it");
+}
+
+/// A service that is on for the next start but failed to start now.
+#[test]
+fn a_complaint_of_a_tool_that_did_save_is_told() {
+    let env = Env::new();
+    env.file("v", "uno");
+    env.descriptor(
+        "x",
+        r#"
+[app]
+id = "x"
+name = "X"
+[[source]]
+id = "c"
+format = "command"
+[[setting]]
+id = "v"
+title = "V"
+type = "string"
+read = ["cat", "@/v"]
+write = ["sh", "-c", "printf %s \"$1\" > @/v; echo did not start >&2; exit 1", "_", "{value}"]
+"#,
+    );
+    let rep = set(&mut env.engine(), "x/v", json!("dos")).unwrap();
+    assert!(rep.entry.is_some());
+    assert!(
+        rep.warnings.iter().any(|w| w.contains("did not start")),
+        "{:?}",
+        rep.warnings
+    );
+}
+
+/// kscreen-doctor says yes to a screen that isn't there.
+#[test]
+fn a_tool_that_does_nothing_is_told() {
+    let env = Env::new();
+    env.file("v", "uno");
+    env.descriptor(
+        "x",
+        "[app]\nid = \"x\"\nname = \"X\"\n[[source]]\nid = \"c\"\nformat = \"command\"\n[[setting]]\nid = \"v\"\ntitle = \"V\"\ntype = \"string\"\nread = [\"cat\", \"@/v\"]\nwrite = [\"true\", \"{value}\"]\n",
+    );
+    let rep = set(&mut env.engine(), "x/v", json!("dos")).unwrap();
+    assert!(rep.warnings.iter().any(|w| w.contains("uno")), "{:?}", rep.warnings);
 }

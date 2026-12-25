@@ -145,12 +145,12 @@ impl History {
             .mode(0o600)
             .open(path)?;
         let before = f.metadata()?.len();
-        let mut last = [b'\n'];
+        let mut last = *b"\n";
         if before > 0 {
             f.seek(SeekFrom::End(-1))?;
             f.read_exact(&mut last)?;
         }
-        if last != [b'\n'] {
+        if last != *b"\n" {
             line.insert(0, '\n'); // the one before was cut
         }
         let done = f.write_all(line.as_bytes());
