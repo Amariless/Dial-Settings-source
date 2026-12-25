@@ -20,3 +20,14 @@
 - **Las pruebas usan los esquemas reales** de Plasma 5.27.12 (Ubuntu 24.04), 6.3.6 (Debian 13), 6.4.5 (Fedora 43), 6.6.4 (Fedora 42) y 6.8.4 (openSUSE Tumbleweed), no imitaciones.
 - **Deshacer un tema global deshace también lo que ese tema cambió** (colores, iconos, puntero, estilo…).
 - `qdbus` y `dbus-send` se cambiaron por llamadas propias: cada distribución los llama de otra forma.
+- **La ventana la dibuja el procesador, no la tarjeta gráfica.** Se compararon los dos con la misma página: se ve igual; memoria propia 61 MB contra 100 MB (total 83 contra 184); al desplazar, 28 contra 23 unidades de procesador a 1120x760 y 21 contra 20 a 2560x1440. Gasta mucho menos, abre sin controlador gráfico y en máquinas virtuales. A cambio no gira dibujos, así que el mando y las flechas son trazos.
+- **Abre en unos 0,17 s y lo muestra todo en unos 0,26 s**; quieta no usa procesador. Medido en el PC de Alejo; falta un equipo modesto.
+- **Cada ajuste se cambia y se deshace en Plasma de verdad** (`plasma-real.sh`): 315 en Debian 13 (6.3.6), 456 en Tumbleweed (6.8.4), 497 en Fedora 44 (6.8.4), sin fallos; en Ubuntu 24.04 (5.27) los 260 de KDE quedan bloqueados. Esa prueba encontró fallos que las de archivos no veían, como el inicio automático escrito al revés.
+- **`unset` en los ajustes por comando**: hay programas (Git, el color de acento) sin un valor que signifique «ninguno». Restablecer debe quitar, no escribir algo inventado.
+- **Si una herramienta falla después de cambiar algo, el cambio se anota igual**, con su aviso: así se puede deshacer y, si era arriesgado, vuelve solo.
+- **La versión de Plasma se lee de sus archivos** (sesión o ficha de la aplicación) y solo se pregunta al programa si faltan los dos: preguntar abre media biblioteca de Qt.
+- **Los colores «del sistema» se buscan en el esquema** cuando `kdeglobals` no los tiene: un Plasma recién instalado los deja fuera hasta que se elige otro.
+- **AppImage sin bibliotecas dentro**: las que usa (Wayland, X11, xkbcommon, fontconfig) están en cualquier escritorio KDE, y así las herramientas de KDE que abre Dial no reciben bibliotecas ajenas. Pesa 12 MB. En un sistema sin escritorio hay que instalar `libxkbcommon-x11`.
+- **Paquetes hechos en Ubuntu 22.04** (glibc 2.35), con las licencias de todas las bibliotecas dentro.
+- **El aviso de versión nueva usa `curl` o `wget`**: meter TLS en el programa para una pregunta al día no compensa. No descarga ni instala nada, solo avisa.
+- **La marca de «ya vi la bienvenida» va aparte de `dial.toml`**, para que dos escrituras a la vez no pierdan el tema recién elegido.
