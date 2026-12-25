@@ -784,8 +784,6 @@ impl Ui {
         out
     }
 
-    /// Asks for the values on screen, the ones they depend on and the option
-    /// lists of this machine.
     /// Files say when they change; commands and D-Bus don't, so coming back
     /// from another window asks again.
     fn look_again(&mut self) {
@@ -794,6 +792,8 @@ impl Ui {
         }
     }
 
+    /// Asks for the values on screen, the ones they depend on and the option
+    /// lists of this machine.
     fn load(&mut self) {
         self.asked = Instant::now();
         let mut refs: Vec<Ref> = Vec::new();

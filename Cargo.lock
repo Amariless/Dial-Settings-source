@@ -1018,7 +1018,7 @@ dependencies = [
 
 [[package]]
 name = "dial"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "clap",
  "dial-core",
@@ -1035,7 +1035,7 @@ dependencies = [
 
 [[package]]
 name = "dial-core"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "include_dir",
  "jsonc-parser",

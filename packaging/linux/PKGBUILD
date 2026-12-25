@@ -2,7 +2,7 @@
 # Installs the program of the public releases. Use the copy that build.sh
 # leaves in dist/: it has the version and the sum filled in.
 pkgname=dial-settings-bin
-pkgver=1.0.0
+pkgver=1.0.1
 pkgrel=1
 pkgdesc="All your KDE Plasma settings in one place"
 arch=('x86_64')

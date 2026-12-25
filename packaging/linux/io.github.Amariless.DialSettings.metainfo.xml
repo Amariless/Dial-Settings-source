@@ -16,5 +16,5 @@
   <url type="bugtracker">https://github.com/Amariless/Dial-Settings/issues</url>
   <provides><binary>dial</binary></provides>
   <content_rating type="oars-1.1"/>
-  <releases><release version="1.0.0" date="2026-12-25"/></releases>
+  <releases><release version="1.0.1" date="2026-12-25"/><release version="1.0.0" date="2026-12-25"/></releases>
 </component>

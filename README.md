@@ -53,9 +53,9 @@ Get the file for your system from
 | System | File |
 |---|---|
 | Any, without installing | `Dial-Settings-x86_64.AppImage` |
-| Debian, Ubuntu, KDE neon | `dial-settings_1.0.0_amd64.deb` |
-| Fedora, openSUSE | `dial-settings-1.0.0-1.x86_64.rpm` |
-| Arch, CachyOS | `dial-settings-bin-1.0.0-1-x86_64.pkg.tar.zst`, or `PKGBUILD` with `makepkg -si` |
+| Debian, Ubuntu, KDE neon | `dial-settings_1.0.1_amd64.deb` |
+| Fedora, openSUSE | `dial-settings-1.0.1-1.x86_64.rpm` |
+| Arch, CachyOS | `dial-settings-bin-1.0.1-1-x86_64.pkg.tar.zst`, or `PKGBUILD` with `makepkg -si` |
 
 Once a day it asks GitHub whether there is a new version; that can be turned
 off in its own section. It sends nothing else anywhere.
