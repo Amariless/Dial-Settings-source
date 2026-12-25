@@ -6,6 +6,7 @@ cd "$(dirname "$0")/../.."
 if [ "${1:-}" != --inside ]; then
     docker build -q -t dial-build packaging/linux >/dev/null
     mkdir -p target/portable/home dist "$HOME/.cargo/registry"
+    tools/licencias.py > target/portable/THIRD-PARTY.txt
     # Inside, paths are /src and /cache: no personal path reaches the program.
     docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/src" -v "$PWD/target/portable:/cache" \
         -v "$HOME/.cargo/registry:/cache/cargo/registry" \
@@ -32,13 +33,14 @@ install -Dm644 -t $R/usr/share/icons/hicolor/256x256/apps packaging/linux/$ID.pn
 install -Dm644 -t $R/usr/share/metainfo packaging/linux/$ID.metainfo.xml
 desktop-file-validate $R/usr/share/applications/$ID.desktop
 appstreamcli validate --no-net $R/usr/share/metainfo/$ID.metainfo.xml
+LEGAL="LICENSE CREDITS.md /cache/THIRD-PARTY.txt"
 SUM="All your KDE Plasma settings in one place"
 LONG="Finds the settings of Plasma, of your programs and of projects such as Caelestia,
  groups them by what they do, and saves a copy before every change."
 
 D=$W/deb; cp -a $R $D; mkdir -p $D/DEBIAN
 install -Dm644 LICENSE $D/usr/share/doc/dial-settings/copyright
-install -Dm644 CREDITS.md $D/usr/share/doc/dial-settings/CREDITS.md
+install -Dm644 -t $D/usr/share/doc/dial-settings CREDITS.md /cache/THIRD-PARTY.txt
 # The window system's libraries are loaded while running, so no tool finds them.
 cat > $D/DEBIAN/control <<C
 Package: dial-settings
@@ -74,8 +76,7 @@ Requires: libwayland-client.so.0()(64bit), libX11.so.6()(64bit), libX11-xcb.so.1
 $LONG
 %install
 cp -a $R/. %{buildroot}/
-install -Dm644 /src/LICENSE %{buildroot}/usr/share/licenses/dial-settings/LICENSE
-install -Dm644 /src/CREDITS.md %{buildroot}/usr/share/licenses/dial-settings/CREDITS.md
+cd /src && install -Dm644 -t %{buildroot}/usr/share/licenses/dial-settings $LEGAL
 %files
 /usr/bin/dial
 /usr/share/applications/$ID.desktop
@@ -90,7 +91,7 @@ cp $W/rpm/RPMS/x86_64/*.rpm dist/dial-settings-$V-1.x86_64.rpm
 # The AppImage carries only the program: what it needs is in every desktop.
 # No LD_LIBRARY_PATH either, so KDE's own tools run as always.
 A=$W/AppDir; cp -a $R $A
-install -Dm644 -t $A/usr/share/doc/dial-settings LICENSE CREDITS.md
+install -Dm644 -t $A/usr/share/doc/dial-settings $LEGAL
 ln -s usr/bin/dial $A/AppRun
 cp $A/usr/share/applications/$ID.desktop $A/usr/share/icons/hicolor/256x256/apps/$ID.png $A/
 ln -s $ID.png $A/.DirIcon
@@ -98,7 +99,7 @@ mksquashfs $A $W/app.squashfs -root-owned -noappend -quiet -no-progress -comp zs
 cat /opt/appimage-runtime $W/app.squashfs > dist/Dial-Settings-x86_64.AppImage
 chmod 755 dist/Dial-Settings-x86_64.AppImage
 
-T=$W/dial-settings-$V; cp -a $R $T; cp LICENSE CREDITS.md $T/
+T=$W/dial-settings-$V; cp -a $R $T; cp $LEGAL $T/
 tar -C $W --owner=0 --group=0 -czf dist/dial-settings-$V-x86_64.tar.gz dial-settings-$V
 
 # The recipe for Arch, with the sum of what it downloads.

@@ -119,6 +119,9 @@ off = "no|false"
 auth = true                  # el comando pide la contraseña por su cuenta
 ```
 
+Restablecer escribe el `default`. Si el programa no tiene un valor que signifique
+«ninguno», di cómo se quita: `unset = ["git", "config", "--global", "--unset", "user.name"]`.
+
 `pattern = "Volume: ([0-9.]+)"` saca el valor de una salida larga (grupo 1) y
 `factor = 100` multiplica el número guardado para mostrarlo (0.5 → 50).
 

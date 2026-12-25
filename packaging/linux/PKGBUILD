@@ -23,5 +23,5 @@ sha256sums=('filled in by build.sh')
 package() {
     cd "dial-settings-$pkgver"
     cp -r usr "$pkgdir/"
-    install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" LICENSE CREDITS.md
+    install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" LICENSE CREDITS.md THIRD-PARTY.txt
 }

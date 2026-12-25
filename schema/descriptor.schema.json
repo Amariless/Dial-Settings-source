@@ -172,7 +172,7 @@
           }
         },
         "root": {
-          "description": "The file belongs to root: writes go through the polkit helper.",
+          "description": "The file belongs to root: Dial shows it but never writes it.",
           "type": "boolean"
         },
         "interface": {
@@ -340,6 +340,16 @@
             "type": "string"
           }
         },
+        "unset": {
+          "description": "argv that removes a value set with `write`, when the program has no\nvalue that means \"none\".",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
         "pattern": {
           "description": "command: regex applied to the output; capture group 1 is the value.",
           "type": [
@@ -440,7 +450,7 @@
           "type": "boolean"
         },
         "auth": {
-          "description": "The command asks for authorization by itself (polkit).",
+          "description": "The command needs the administrator: Dial shows the value only.",
           "type": "boolean"
         },
         "apply": {
@@ -452,6 +462,34 @@
               "type": "string"
             }
           }
+        },
+        "bundle": {
+          "description": "\"app/setting\" ids that writing this one also changes, so that undoing\nit brings them back too.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "view": {
+          "description": "Shows it with a visual editor instead of a plain control: gallery,\ntitlebar, edges, screens, desktops or layouts.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "with": {
+          "description": "\"app/setting\" ids that the visual editor also handles, so they don't\ntake a row of their own.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "proof": {
+          "description": "Library whose code must mention `key`. For KDE parts that install no\nschema: without the proof the setting is shown but not editable.",
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "additionalProperties": false,
@@ -488,6 +526,11 @@
           "description": "KDE/Qt font description.",
           "type": "string",
           "const": "font"
+        },
+        {
+          "description": "Keyboard shortcuts, as KDE writes them; a tab between several.",
+          "type": "string",
+          "const": "keys"
         },
         {
           "description": "Read-only text.",
