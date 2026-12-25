@@ -69,10 +69,14 @@ pub fn plasma_version(root: &Path) -> Option<Version> {
         .filter(|e| e.file_name().to_string_lossy().starts_with("plasma"))
         .filter_map(|e| std::fs::read_to_string(e.path()).ok())
         .find_map(|t| Version::parse(t.lines().find_map(|l| l.strip_prefix("X-KDE-PluginInfo-Version="))?));
+    // Some distributions ship the session file apart from the desktop.
+    let found = found.or_else(|| {
+        let t = std::fs::read_to_string(root.join("usr/share/metainfo/org.kde.plasmashell.metainfo.xml")).ok()?;
+        Version::parse(t.split_once("<release version=\"")?.1.split('"').next()?)
+    });
     found.or_else(|| {
-        // Some distributions ship the session file apart from the desktop.
         let real = root == Path::new("/") && fsutil::which("plasmashell").is_some();
-        let argv = ["plasmashell".to_string(), "--version".into()];
+        let argv = ["env", "QT_QPA_PLATFORM=offscreen", "plasmashell", "--version"].map(str::to_string);
         let out = real.then(|| crate::backend::command::run(&argv, crate::backend::command::READ_TIMEOUT));
         Version::parse(out?.ok()?.rsplit(' ').next()?)
     })
@@ -116,7 +120,12 @@ impl Known {
                 options: options.map(str::to_string).collect(),
                 until,
             };
-            k.seen.entry(app.into()).or_default().entry(id.into()).or_default().push(seen);
+            k.seen
+                .entry(app.into())
+                .or_default()
+                .entry(id.into())
+                .or_default()
+                .push(seen);
         }
         k
     }
@@ -214,7 +223,8 @@ impl Context {
         if src.root || s.auth || s.write.iter().flatten().any(asks) {
             return Some(Lock::Admin);
         }
-        let kde = src.format == Format::Kconfig || (d.app.category == Category::System && src.format != Format::Gsettings);
+        let kde =
+            src.format == Format::Kconfig || (d.app.category == Category::System && src.format != Format::Gsettings);
         if let Some(v) = self.plasma.filter(|v| kde && v.0 != 6) {
             return Some(Lock::Plasma(v.0));
         }
@@ -314,16 +324,27 @@ pub fn fits(base: &Setting, text: &str) -> bool {
 pub fn fingerprint(root: &Path) -> u64 {
     use std::hash::{DefaultHasher, Hash, Hasher};
     let mut h = DefaultHasher::new();
-    let mut dirs: Vec<PathBuf> = ["config.kcfg", "kwin", "kwin-wayland", "kwin/effects", "kwin/scripts", "wayland-sessions"]
-        .iter()
-        .map(|d| root.join("usr/share").join(d))
-        .collect();
+    let mut dirs: Vec<PathBuf> = [
+        "config.kcfg",
+        "kwin",
+        "kwin-wayland",
+        "kwin/effects",
+        "kwin/scripts",
+        "wayland-sessions",
+    ]
+    .iter()
+    .map(|d| root.join("usr/share").join(d))
+    .collect();
     dirs.push(root.join("usr/share/applications"));
     for d in dirs {
         d.metadata().and_then(|m| m.modified()).ok().hash(&mut h);
     }
     // Packages can keep the date of a folder when they replace a file.
-    for e in std::fs::read_dir(root.join("usr/share/config.kcfg")).into_iter().flatten().flatten() {
+    for e in std::fs::read_dir(root.join("usr/share/config.kcfg"))
+        .into_iter()
+        .flatten()
+        .flatten()
+    {
         if let Ok(m) = e.metadata() {
             (e.file_name(), m.len(), m.modified().ok()).hash(&mut h);
         }

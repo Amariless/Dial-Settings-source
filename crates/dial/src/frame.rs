@@ -34,7 +34,11 @@ pub(super) fn speak(code: &str) {
     let code = lang::select(Some(code));
     // Option lists carry translated labels.
     dial_core::options::clear_cache();
-    let name = if code == "es" { String::new() } else { format!("dial-{code}") };
+    let name = if code == "es" {
+        String::new()
+    } else {
+        format!("dial-{code}")
+    };
     let _ = slint::select_bundled_translation(&name);
 }
 
@@ -98,7 +102,10 @@ impl Ui {
             .iter()
             .enumerate()
             .map(|(i, id)| {
-                let label = names.iter().find(|o| plain(&o.value) == *id).map_or(id.as_str(), |o| &o.label);
+                let label = names
+                    .iter()
+                    .find(|o| plain(&o.value) == *id)
+                    .map_or(id.as_str(), |o| &o.label);
                 let mut t = crate::Tile {
                     label: label.into(),
                     index: i as i32,
@@ -157,7 +164,10 @@ impl Ui {
         std::thread::spawn(|| {
             let file = expand("$DIAL_CACHE_DIR/latest");
             let day = Duration::from_secs(24 * 3600);
-            let fresh = file.metadata().and_then(|m| m.modified()).is_ok_and(|t| t.elapsed().is_ok_and(|e| e < day));
+            let fresh = file
+                .metadata()
+                .and_then(|m| m.modified())
+                .is_ok_and(|t| t.elapsed().is_ok_and(|e| e < day));
             if !fresh {
                 let url = format!("https://api.github.com/repos/{RELEASES}/releases/latest");
                 // Any of the two is in every distribution; carrying a whole

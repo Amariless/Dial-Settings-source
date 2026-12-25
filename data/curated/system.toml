@@ -83,7 +83,7 @@
 "Mouse.MouseKeys" = { t = "Mover el puntero con el teclado numérico", d = "" }
 "Mouse.MKDelay" = { t = "Espera antes de moverse", d = "", unit = "ms", min = 1, max = 1000, depends = "Mouse.MouseKeys" }
 "Mouse.MKInterval" = { t = "Intervalo entre movimientos", d = "", unit = "ms", min = 1, max = 1000, depends = "Mouse.MouseKeys" }
-"Mouse.MKTimeToMax" = { t = "Tiempo hasta la velocidad máxima", d = "", min = 100, max = 10000, depends = "Mouse.MouseKeys" }
+"Mouse.MKTimeToMax" = { t = "Tiempo hasta la velocidad máxima", d = "", min = 1, max = 10000, depends = "Mouse.MouseKeys" }
 "Mouse.MKMaxSpeed" = { t = "Velocidad máxima", d = "", unit = "px/s", min = 1, max = 2000, depends = "Mouse.MouseKeys" }
 "Mouse.MKCurve" = { t = "Curva de aceleración", d = "", min = -1000, max = 1000, depends = "Mouse.MouseKeys" }
 

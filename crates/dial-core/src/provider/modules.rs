@@ -15,9 +15,14 @@ use crate::options::ini_name;
 pub fn exists(page: &str) -> bool {
     static SEEN: Mutex<BTreeMap<String, bool>> = Mutex::new(BTreeMap::new());
     let look = || {
-        let plugin = |d: &str| crate::fsutil::library(Path::new("/"), &format!("qt6/plugins/plasma/kcms/{d}/{page}.so"));
-        Path::new("/usr/share/applications").join(format!("{page}.desktop")).exists()
-            || ["systemsettings", "systemsettings_qwidgets"].iter().any(|d| plugin(d).is_some())
+        let plugin =
+            |d: &str| crate::fsutil::library(Path::new("/"), &format!("qt6/plugins/plasma/kcms/{d}/{page}.so"));
+        Path::new("/usr/share/applications")
+            .join(format!("{page}.desktop"))
+            .exists()
+            || ["systemsettings", "systemsettings_qwidgets"]
+                .iter()
+                .any(|d| plugin(d).is_some())
     };
     *SEEN.lock().unwrap().entry(page.into()).or_insert_with(look)
 }

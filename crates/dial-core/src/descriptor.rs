@@ -186,6 +186,10 @@ pub struct Setting {
     /// action: the command to launch.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub write: Option<Vec<String>>,
+    /// argv that removes a value set with `write`, when the program has no
+    /// value that means "none".
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unset: Option<Vec<String>>,
     /// command: regex applied to the output; capture group 1 is the value.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pattern: Option<String>,

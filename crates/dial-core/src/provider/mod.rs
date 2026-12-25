@@ -2,7 +2,7 @@
 //! independent and read-only; a provider that fails only loses its own apps.
 
 mod caelestia;
-mod devices;
+pub mod devices;
 pub mod discover;
 mod gsettings;
 pub(crate) mod kcfg;

@@ -807,3 +807,46 @@ fn shipped_data_is_valid() {
         }
     }
 }
+
+/// A command that can only set: going back runs `unset`, not the default.
+#[test]
+fn a_command_can_take_its_value_away() {
+    let env = Env::new();
+    env.descriptor(
+        "x",
+        r#"
+[app]
+id = "x"
+name = "X"
+[[source]]
+id = "c"
+format = "command"
+[[setting]]
+id = "v"
+title = "V"
+type = "string"
+default = "nada"
+read = ["sh", "-c", "cat @/v 2>/dev/null || true"]
+write = ["sh", "-c", "printf %s \"$1\" > @/v", "_", "{value}"]
+unset = ["rm", "@/v"]
+"#,
+    );
+    let mut e = env.engine();
+    e.write(&at("x/v"), Some(json!("algo"))).unwrap();
+    assert_eq!(read(&env.path("v")), "algo");
+    e.undo().unwrap();
+    assert!(!env.path("v").exists());
+}
+
+/// Turning a program off at startup once wrote the opposite.
+#[test]
+fn autostart_switch_says_what_the_script_asks() {
+    for d in dial_core::provider::devices::autostart() {
+        for s in &d.setting {
+            assert_eq!(
+                (s.on.as_deref(), s.off.as_deref()),
+                (Some("false|true"), Some("true|false"))
+            );
+        }
+    }
+}

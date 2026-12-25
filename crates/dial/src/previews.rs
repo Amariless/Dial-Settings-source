@@ -63,7 +63,15 @@ fn make(list: &str, value: &str) -> Option<Look> {
         }
         "global-themes" => {
             let dir = package("plasma/look-and-feel")?.join("contents/previews");
-            first_picture(&dir, &["preview.png", "preview.jpg", "fullscreenpreview.jpg", "fullscreenpreview.png"])
+            first_picture(
+                &dir,
+                &[
+                    "preview.png",
+                    "preview.jpg",
+                    "fullscreenpreview.jpg",
+                    "fullscreenpreview.png",
+                ],
+            )
         }
         "splash-screens" => {
             let dir = package("plasma/look-and-feel")?.join("contents/previews");
@@ -96,7 +104,11 @@ fn find_file(sub: &str) -> Option<PathBuf> {
 }
 
 fn first_picture(dir: &Path, names: &[&str]) -> Option<Look> {
-    names.iter().map(|n| dir.join(n)).filter(|p| p.exists()).find_map(|p| picture(&p))
+    names
+        .iter()
+        .map(|n| dir.join(n))
+        .filter(|p| p.exists())
+        .find_map(|p| picture(&p))
 }
 
 /// The smallest picture of a wallpaper package that is still big enough.
@@ -109,8 +121,15 @@ fn packaged(dir: &Path) -> Option<PathBuf> {
         let name = p.file_stem()?.to_str()?;
         name.split_once('x')?.0.parse::<u32>().ok()
     };
-    let all: Vec<PathBuf> = std::fs::read_dir(dir.join("contents/images")).ok()?.flatten().map(|e| e.path()).collect();
-    let fitting = all.iter().filter(|p| width(p).is_some_and(|w| w >= 400)).min_by_key(|p| width(p));
+    let all: Vec<PathBuf> = std::fs::read_dir(dir.join("contents/images"))
+        .ok()?
+        .flatten()
+        .map(|e| e.path())
+        .collect();
+    let fitting = all
+        .iter()
+        .filter(|p| width(p).is_some_and(|w| w >= 400))
+        .min_by_key(|p| width(p));
     fitting.or(all.first()).cloned()
 }
 
@@ -118,7 +137,12 @@ fn picture(file: &Path) -> Option<Look> {
     if file.metadata().ok()?.len() > 80 << 20 {
         return None;
     }
-    let img = image::ImageReader::open(file).ok()?.with_guessed_format().ok()?.decode().ok()?;
+    let img = image::ImageReader::open(file)
+        .ok()?
+        .with_guessed_format()
+        .ok()?
+        .decode()
+        .ok()?;
     let small = img.thumbnail(420, 280).into_rgba8();
     Some(Look::Picture(SharedPixelBuffer::clone_from_slice(
         small.as_raw(),
@@ -180,15 +204,21 @@ pub fn icon(theme: &str, name: &str) -> Option<PathBuf> {
                     format!("{size}x{size}/{kind}"),
                     format!("{size}/{kind}"),
                 ] {
-                    let found = ["svg", "png"].iter().map(|x| base.join(&sub).join(format!("{name}.{x}")));
+                    let found = ["svg", "png"]
+                        .iter()
+                        .map(|x| base.join(&sub).join(format!("{name}.{x}")));
                     if let Some(p) = found.into_iter().find(|p| p.exists()) {
                         return Some(p);
                     }
                 }
             }
         }
-        let index = dirs.iter().find_map(|d| std::fs::read_to_string(d.join(&chain[i]).join("index.theme")).ok());
-        let parents = index.and_then(|t| ini_name(&t, "[Icon Theme]", "Inherits")).unwrap_or_default();
+        let index = dirs
+            .iter()
+            .find_map(|d| std::fs::read_to_string(d.join(&chain[i]).join("index.theme")).ok());
+        let parents = index
+            .and_then(|t| ini_name(&t, "[Icon Theme]", "Inherits"))
+            .unwrap_or_default();
         for p in parents.split(',').map(str::trim).filter(|p| !p.is_empty()) {
             if !chain.iter().any(|c| c == p) {
                 chain.push(p.into());
@@ -209,7 +239,10 @@ fn icons(theme: &str) -> Option<Look> {
     const SIDE: u32 = 72;
     let mut out = Pixmap::new(SIDE * 4 + 36, SIDE)?;
     let mut x = 0;
-    for one in SHOW.iter().filter_map(|names| drawn(&names.iter().find_map(|n| icon(theme, n))?, SIDE)) {
+    for one in SHOW
+        .iter()
+        .filter_map(|names| drawn(&names.iter().find_map(|n| icon(theme, n))?, SIDE))
+    {
         out.draw_pixmap(x, 0, one.as_ref(), &Default::default(), Transform::identity(), None);
         x += SIDE as i32 + 12;
     }
@@ -219,7 +252,9 @@ fn icons(theme: &str) -> Option<Look> {
 fn drawn(file: &Path, side: u32) -> Option<Pixmap> {
     if file.extension().is_some_and(|x| x == "png") {
         let img = image::open(file).ok()?;
-        let img = img.resize(side, side, image::imageops::FilterType::Triangle).into_rgba8();
+        let img = img
+            .resize(side, side, image::imageops::FilterType::Triangle)
+            .into_rgba8();
         let (w, h) = img.dimensions();
         return premultiplied(img.into_raw(), w, h);
     }
@@ -256,12 +291,17 @@ fn cursors(theme: &str) -> Option<Look> {
     const SIDE: u32 = 56;
     let mut dirs: Vec<PathBuf> = data_dirs().into_iter().map(|d| d.join("icons")).collect();
     dirs.insert(0, expand("~/.icons"));
-    let dir = dirs.iter().map(|d| d.join(theme).join("cursors")).find(|d| d.is_dir())?;
+    let dir = dirs
+        .iter()
+        .map(|d| d.join(theme).join("cursors"))
+        .find(|d| d.is_dir())?;
     let mut out = Pixmap::new(SIDE * 4 + 60, SIDE)?;
     let mut any = false;
     for (i, names) in SHOW.iter().enumerate() {
         let found = names.iter().find_map(|n| std::fs::read(dir.join(n)).ok());
-        let Some(one) = found.and_then(|b| cursor(&b)) else { continue };
+        let Some(one) = found.and_then(|b| cursor(&b)) else {
+            continue;
+        };
         let k = (SIDE as f32 / one.width().max(one.height()) as f32).min(1.5);
         let (x, y) = (
             i as f32 * (SIDE as f32 + 20.0) + (SIDE as f32 - one.width() as f32 * k) / 2.0,
@@ -271,7 +311,14 @@ fn cursors(theme: &str) -> Option<Look> {
             quality: tiny_skia::FilterQuality::Bilinear,
             ..Default::default()
         };
-        out.draw_pixmap(0, 0, one.as_ref(), &paint, Transform::from_row(k, 0.0, 0.0, k, x, y), None);
+        out.draw_pixmap(
+            0,
+            0,
+            one.as_ref(),
+            &paint,
+            Transform::from_row(k, 0.0, 0.0, k, x, y),
+            None,
+        );
         any = true;
     }
     any.then(|| from_pixmap(out))
@@ -329,21 +376,36 @@ fn frame(value: &str) -> Option<Look> {
     let put = |out: &mut Pixmap, tree: &usvg::Tree, id: &str, at: [f32; 4]| -> Option<()> {
         let node = tree.node_by_id(id)?;
         let own = node.abs_layer_bounding_box()?;
-        let t = Transform::from_row(at[2] / own.width() * K, 0.0, 0.0, at[3] / own.height() * K, at[0] * K, at[1] * K);
+        let t = Transform::from_row(
+            at[2] / own.width() * K,
+            0.0,
+            0.0,
+            at[3] / own.height() * K,
+            at[0] * K,
+            at[1] * K,
+        );
         // resvg leaves out the transform of whatever holds the piece.
         let outer = match node {
             usvg::Node::Group(g) => node.abs_transform().pre_concat(g.transform().invert()?),
             _ => node.abs_transform(),
         };
-        let t = t.pre_translate(-own.x(), -own.y()).pre_concat(outer).pre_translate(own.x(), own.y());
+        let t = t
+            .pre_translate(-own.x(), -own.y())
+            .pre_concat(outer)
+            .pre_translate(own.x(), own.y());
         resvg::render_node(node, t, &mut out.as_mut())
     };
     let natural = |id: &str| {
-        let b = deco.node_by_id(&format!("decoration-{id}")).and_then(|n| n.abs_layer_bounding_box());
+        let b = deco
+            .node_by_id(&format!("decoration-{id}"))
+            .and_then(|n| n.abs_layer_bounding_box());
         b.map_or((0.0, 0.0), |b| (b.width(), b.height()))
     };
     // The drawing also holds the shadow, outside the window.
-    let (x0, x1) = (MARGIN - size("PaddingLeft", 0.0), w - MARGIN + size("PaddingRight", 0.0));
+    let (x0, x1) = (
+        MARGIN - size("PaddingLeft", 0.0),
+        w - MARGIN + size("PaddingRight", 0.0),
+    );
     let y0 = MARGIN - size("PaddingTop", 0.0);
     let (left, right, top) = (natural("left").0, natural("right").0, natural("top").1);
     let (inner, below) = (x1 - x0 - left - right, h - y0 - top);
@@ -360,13 +422,19 @@ fn frame(value: &str) -> Option<Look> {
     let bar = size("TitleHeight", 20.0);
     // What a program would paint inside.
     if let Some(Look::Scheme([_, view, ..])) = system() {
-        let (x, y) = (MARGIN + size("BorderLeft", 5.0), MARGIN + size("TitleEdgeTop", 5.0) + bar + size("TitleEdgeBottom", 5.0));
+        let (x, y) = (
+            MARGIN + size("BorderLeft", 5.0),
+            MARGIN + size("TitleEdgeTop", 5.0) + bar + size("TitleEdgeBottom", 5.0),
+        );
         let inside = tiny_skia::Rect::from_ltrb(x, y, w - MARGIN - size("BorderRight", 5.0), h)?;
         let mut paint = tiny_skia::Paint::default();
         paint.set_color_rgba8(view.red(), view.green(), view.blue(), 255);
         out.fill_rect(inside, &paint, Transform::from_scale(K, K), None);
     }
-    let (bw, bh) = (size("ButtonWidth", 20.0), size("ButtonHeight", size("ButtonWidth", 20.0)));
+    let (bw, bh) = (
+        size("ButtonWidth", 20.0),
+        size("ButtonHeight", size("ButtonWidth", 20.0)),
+    );
     let y = MARGIN + size("TitleEdgeTop", 5.0) + size("ButtonMarginTop", 0.0) + (bar - bh).max(0.0) / 2.0;
     let mut x = w - MARGIN - size("TitleEdgeRight", 5.0);
     for b in ["close", "maximize", "minimize"] {
@@ -387,7 +455,13 @@ mod tests {
     #[ignore]
     fn pictures_of_this_machine() {
         let to = PathBuf::from(std::env::var("DIAL_PICTURES").unwrap());
-        for list in ["window-frames", "plasma-themes", "splash-screens", "icon-themes", "cursor-themes"] {
+        for list in [
+            "window-frames",
+            "plasma-themes",
+            "splash-screens",
+            "icon-themes",
+            "cursor-themes",
+        ] {
             let from = dial_core::descriptor::OptionsFrom::Builtin(list.into());
             for o in dial_core::options::resolve(&from).unwrap() {
                 let id = dial_core::value::plain(&o.value);

@@ -93,7 +93,11 @@ pub fn library(root: &Path, name: &str) -> Option<PathBuf> {
             let at = root.join(d).join(name);
             let want = format!("{}.", at.file_name()?.to_str()?);
             let mut found: Vec<_> = fs::read_dir(at.parent()?).ok()?.flatten().map(|e| e.path()).collect();
-            found.retain(|p| p.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with(&want)));
+            found.retain(|p| {
+                p.file_name()
+                    .and_then(|n| n.to_str())
+                    .is_some_and(|n| n.starts_with(&want))
+            });
             found.sort();
             found.into_iter().find(|p| p.is_file())
         })
@@ -102,8 +106,12 @@ pub fn library(root: &Path, name: &str) -> Option<PathBuf> {
 
 /// Finds a helper program that distributions keep out of PATH.
 fn libexec(root: &Path, name: &str) -> Option<PathBuf> {
-    let dirs = LIB_DIRS.iter().flat_map(|d| [root.join(d), root.join(d).join("libexec")]);
-    dirs.chain([root.join("usr/libexec")]).map(|d| d.join(name)).find(|p| is_executable(p))
+    let dirs = LIB_DIRS
+        .iter()
+        .flat_map(|d| [root.join(d), root.join(d).join("libexec")]);
+    dirs.chain([root.join("usr/libexec")])
+        .map(|d| d.join(name))
+        .find(|p| is_executable(p))
 }
 
 /// Finds a program in PATH (or accepts an absolute/relative path to one).

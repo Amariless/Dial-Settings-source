@@ -36,7 +36,11 @@ pub fn system() -> &'static str {
     };
     let wanted = list.split(':').chain([raw.as_str()]);
     wanted
-        .filter_map(|l| LANGUAGES.iter().find(|(c, _)| l.split(['_', '.', '@']).next() == Some(c)))
+        .filter_map(|l| {
+            LANGUAGES
+                .iter()
+                .find(|(c, _)| l.split(['_', '.', '@']).next() == Some(c))
+        })
         .map(|(c, _)| *c)
         .next()
         .unwrap_or("en")
@@ -52,8 +56,7 @@ fn load(code: &str) -> HashMap<String, String> {
 pub fn select(code: Option<&str>) -> &'static str {
     let known = LANGUAGES.iter().find(|(c, _)| Some(*c) == code);
     crate::i18n::select(known.map(|(c, _)| *c));
-    let code = known
-        .map_or_else(system, |(c, _)| c);
+    let code = known.map_or_else(system, |(c, _)| c);
     let mut texts = HashMap::new();
     if code != "es" {
         texts = load("en");
@@ -123,7 +126,10 @@ mod tests {
             let texts = load(code);
             assert!(texts.len() > 1500, "{code}: {} texts", texts.len());
             for (es, t) in texts {
-                assert!(!t.is_empty() && t.matches("{}").count() == es.matches("{}").count(), "{code}: {es}");
+                assert!(
+                    !t.is_empty() && t.matches("{}").count() == es.matches("{}").count(),
+                    "{code}: {es}"
+                );
             }
         }
     }

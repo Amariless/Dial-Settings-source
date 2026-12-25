@@ -26,7 +26,10 @@ struct Env {
 
 fn tool(name: &str) -> PathBuf {
     let path = std::env::var("DIAL_TEST_PATH").unwrap();
-    std::env::split_paths(&path).map(|d| d.join(name)).find(|p| p.exists()).unwrap()
+    std::env::split_paths(&path)
+        .map(|d| d.join(name))
+        .find(|p| p.exists())
+        .unwrap()
 }
 
 impl Env {
@@ -58,7 +61,11 @@ impl Env {
             symlink(tool(t), r.join("bin").join(t)).unwrap();
         }
         let e = Env { tmp, _turn: turn };
-        for t in ["plasma-apply-colorscheme", "plasma-apply-lookandfeel", "plasma-apply-cursortheme"] {
+        for t in [
+            "plasma-apply-colorscheme",
+            "plasma-apply-lookandfeel",
+            "plasma-apply-cursortheme",
+        ] {
             e.program(t, "exit 0");
         }
         let file = Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("tests/plasma/{version}.tar.xz"));
@@ -149,7 +156,11 @@ fn labels(s: &Setting) -> Vec<String> {
 fn all(e: &Engine) -> Vec<(Ref, Setting)> {
     let snap = e.snapshot();
     let mut out = Vec::new();
-    for a in snap.apps.iter().filter(|a| a.id().starts_with("kde.") || a.id().starts_with("kwin")) {
+    for a in snap
+        .apps
+        .iter()
+        .filter(|a| a.id().starts_with("kde.") || a.id().starts_with("kwin"))
+    {
         out.extend(a.merged.setting.iter().map(|s| (Ref::new(a.id(), &s.id), s.clone())));
     }
     out
@@ -179,9 +190,16 @@ fn every_tested_version_is_fully_usable() {
         // Whatever we wrote about a choice, only real ones are offered.
         for a in &snap.apps {
             for s in &a.merged.setting {
-                let Some(b) = a.base.setting(&s.id).filter(|b| !b.options.is_empty()) else { continue };
+                let Some(b) = a.base.setting(&s.id).filter(|b| !b.options.is_empty()) else {
+                    continue;
+                };
                 let real = labels(b);
-                assert!(labels(s).iter().all(|o| real.contains(o)), "{v}: {} {:?}", s.id, labels(s));
+                assert!(
+                    labels(s).iter().all(|o| real.contains(o)),
+                    "{v}: {} {:?}",
+                    s.id,
+                    labels(s)
+                );
                 assert!(!s.options.is_empty() || s.options_from.is_some(), "{v}: {}", s.id);
             }
         }
@@ -199,7 +217,10 @@ fn choices_follow_the_installed_version() {
     let mut e = new.engine();
     let s = setting(&e, "kde.nightlight/NightColor.Mode");
     assert_eq!(labels(&s), ["Constant", "DarkLight"]);
-    assert!(matches!(set(&mut e, "kde.nightlight/NightColor.Mode", json!("Times")), Err(Error::Invalid(_))));
+    assert!(matches!(
+        set(&mut e, "kde.nightlight/NightColor.Mode", json!("Times")),
+        Err(Error::Invalid(_))
+    ));
 }
 
 /// Writes every setting of the oldest and the newest version, checks what
@@ -248,10 +269,21 @@ fn every_setting_goes_and_comes_back() {
                 continue; // it already was that way
             }
             let got = e.read(&r).unwrap().stored.unwrap();
-            assert!(dial_core::value::same(&got, &new) || plain(&got).trim() == plain(&new).trim(), "{v} {}/{}: {got} != {new}", r.app, r.setting);
+            assert!(
+                dial_core::value::same(&got, &new) || plain(&got).trim() == plain(&new).trim(),
+                "{v} {}/{}: {got} != {new}",
+                r.app,
+                r.setting
+            );
             e.undo().unwrap();
             let after = String::from_utf8(fs::read(&file).unwrap()).unwrap();
-            assert_eq!(after.trim(), String::from_utf8(before).unwrap().trim(), "{v} {}/{}", r.app, r.setting);
+            assert_eq!(
+                after.trim(),
+                String::from_utf8(before).unwrap().trim(),
+                "{v} {}/{}",
+                r.app,
+                r.setting
+            );
             written += 1;
         }
         assert!(written > 300, "{v}: only {written} were tried");
@@ -263,7 +295,10 @@ fn a_type_that_changed_is_locked() {
     let env = Env::new("6.8.4");
     env.version("6.9.0");
     env.change("kwin.kcfg", |t| {
-        t.replace(r#"name="BorderSnapZone" type="Int""#, r#"name="BorderSnapZone" type="String""#)
+        t.replace(
+            r#"name="BorderSnapZone" type="Int""#,
+            r#"name="BorderSnapZone" type="String""#,
+        )
     });
     let mut e = env.engine();
     let s = "kde.kwin/Windows.BorderSnapZone";
@@ -280,7 +315,9 @@ fn a_removed_setting_stays_in_its_place_but_locked() {
     let e = env.engine();
     let was = setting(&e, "kde.kwin/Windows.FocusPolicy");
     env.version("6.9.0");
-    env.change("kwin.kcfg", |t| t.replace(r#"name="FocusPolicy""#, r#"name="FocusPolicyNext""#));
+    env.change("kwin.kcfg", |t| {
+        t.replace(r#"name="FocusPolicy""#, r#"name="FocusPolicyNext""#)
+    });
     let mut e = env.engine();
     let s = "kde.kwin/Windows.FocusPolicy";
     assert_eq!(lock(&e, s), Some(Lock::Gone));
@@ -289,7 +326,10 @@ fn a_removed_setting_stays_in_its_place_but_locked() {
     assert_eq!(now.title, was.title);
     let p = place(&app.merged.app, now);
     assert_eq!((p.topic.as_str(), p.page.as_str()), ("windows", "Foco"));
-    assert!(matches!(set(&mut e, s, json!("ClickToFocus")), Err(Error::Locked(Lock::Gone))));
+    assert!(matches!(
+        set(&mut e, s, json!("ClickToFocus")),
+        Err(Error::Locked(Lock::Gone))
+    ));
     // What replaced it works, described by KDE itself.
     assert_eq!(lock(&e, "kde.kwin/Windows.FocusPolicyNext"), None);
     // An older version never had it: nothing is said about that.
@@ -314,7 +354,11 @@ fn new_choices_modules_and_files_show_up_alone() {
     let env = Env::new("6.8.4");
     env.version("6.9.0");
     env.change("kwin.kcfg", |t| {
-        t.replacen(r#"<choice name="PlacementSmart""#, r#"<choice name="PlacementSpiral" value="Spiral"/><choice name="PlacementSmart""#, 1)
+        t.replacen(
+            r#"<choice name="PlacementSmart""#,
+            r#"<choice name="PlacementSpiral" value="Spiral"/><choice name="PlacementSmart""#,
+            1,
+        )
     });
     fs::write(
         env.schema("holograms.kcfg"),
@@ -332,7 +376,10 @@ fn new_choices_modules_and_files_show_up_alone() {
     assert_eq!(setting(&e, "kde.holograms/Main.Depth").title, "Depth of the hologram");
     set(&mut e, "kde.holograms/Main.Depth", json!(5)).unwrap();
     assert!(set(&mut e, "kde.holograms/Main.Depth", json!(50)).is_err());
-    assert_eq!(fs::read_to_string(env.config("hologramsrc")).unwrap(), "[Main]\nDepth=5\n");
+    assert_eq!(
+        fs::read_to_string(env.config("hologramsrc")).unwrap(),
+        "[Main]\nDepth=5\n"
+    );
     assert_eq!(setting(&e, "kde-modules/holograms").kind, Kind::Action);
 }
 
@@ -340,15 +387,27 @@ fn new_choices_modules_and_files_show_up_alone() {
 fn limits_and_defaults_come_from_kde() {
     let env = Env::new("6.8.4");
     env.version("6.9.0");
-    env.change("kscreenlockersettings.kcfg", |t| t.replace("<default>5</default>", "<default>7</default>"));
+    env.change("kscreenlockersettings.kcfg", |t| {
+        t.replace("<default>5</default>", "<default>7</default>")
+    });
     env.change("nightlightsettings.kcfg", |t| {
-        t.replacen(r#"key="NightTemperature" type="Int">"#, r#"key="NightTemperature" type="Int"><max>5000</max>"#, 1)
-            .replacen(r#"name="NightTemperature" type="Int">"#, r#"name="NightTemperature" type="Int"><max>5000</max>"#, 1)
+        t.replacen(
+            r#"key="NightTemperature" type="Int">"#,
+            r#"key="NightTemperature" type="Int"><max>5000</max>"#,
+            1,
+        )
+        .replacen(
+            r#"name="NightTemperature" type="Int">"#,
+            r#"name="NightTemperature" type="Int"><max>5000</max>"#,
+            1,
+        )
     });
     let e = env.engine();
     let max = setting(&e, "kde.nightlight/NightColor.NightTemperature").max;
     assert_eq!(max, Some(5000.0));
-    let changed = all(&e).into_iter().any(|(r, s)| r.app == "kde.kscreenlocker" && s.default == Some(json!(7)));
+    let changed = all(&e)
+        .into_iter()
+        .any(|(r, s)| r.app == "kde.kscreenlocker" && s.default == Some(json!(7)));
     assert!(changed);
 }
 
@@ -356,7 +415,9 @@ fn limits_and_defaults_come_from_kde() {
 fn a_file_that_moved_is_followed() {
     let env = Env::new("6.8.4");
     env.version("6.9.0");
-    env.change("kwin.kcfg", |t| t.replace(r#"<kcfgfile arg="true" />"#, r#"<kcfgfile name="kwinnextrc"/>"#));
+    env.change("kwin.kcfg", |t| {
+        t.replace(r#"<kcfgfile arg="true" />"#, r#"<kcfgfile name="kwinnextrc"/>"#)
+    });
     let mut e = env.engine();
     set(&mut e, "kde.kwin/Windows.BorderSnapZone", json!(22)).unwrap();
     assert!(env.config("kwinnextrc").exists() && !env.config("kwinrc").exists());
@@ -370,7 +431,10 @@ fn kde_updated_while_dial_is_open() {
     first.rescan(true);
     let mut e = Engine::load_cached(env.paths());
     env.change("kwin.kcfg", |t| {
-        t.replace(r#"name="BorderSnapZone" type="Int""#, r#"name="BorderSnapZone" type="Bool""#)
+        t.replace(
+            r#"name="BorderSnapZone" type="Int""#,
+            r#"name="BorderSnapZone" type="Bool""#,
+        )
     });
     // The catalog in memory still says it is a number.
     assert_eq!(lock(&e, "kde.kwin/Windows.BorderSnapZone"), None);
@@ -425,7 +489,10 @@ fn a_missing_tool_locks_instead_of_failing() {
     fs::remove_file(env.tmp.path().join("bin/kwriteconfig6")).unwrap();
     fs::remove_file(env.tmp.path().join("bin/plasma-apply-colorscheme")).unwrap();
     let e = env.engine();
-    assert_eq!(lock(&e, "kde.kwin/Windows.BorderSnapZone"), Some(Lock::Tool("kwriteconfig6".into())));
+    assert_eq!(
+        lock(&e, "kde.kwin/Windows.BorderSnapZone"),
+        Some(Lock::Tool("kwriteconfig6".into()))
+    );
     let color = lock(&e, "kde.colors/General.ColorScheme");
     assert_eq!(color, Some(Lock::Tool("plasma-apply-colorscheme".into())));
 }
@@ -453,7 +520,11 @@ fn odd_values_are_shown_and_come_back() {
         e.read(&at(&s)).unwrap();
         set(&mut e, &s, new).unwrap();
         e.undo().unwrap();
-        assert_eq!(sorted(&fs::read_to_string(env.config("kwinrc")).unwrap()), sorted(odd), "{s}");
+        assert_eq!(
+            sorted(&fs::read_to_string(env.config("kwinrc")).unwrap()),
+            sorted(odd),
+            "{s}"
+        );
     }
 }
 
@@ -462,13 +533,21 @@ fn damaged_files_are_never_touched() {
     let env = Env::new("6.8.4");
     let mut e = env.engine();
     let s = "kde.kwin/Windows.BorderSnapZone";
-    for bad in [&b"[Windows]\nA=1\0\0\0\n"[..], b"[Windows\nBorderSnapZone=4\n[Otro]\nB=2\n"] {
+    for bad in [
+        &b"[Windows]\nA=1\0\0\0\n"[..],
+        b"[Windows\nBorderSnapZone=4\n[Otro]\nB=2\n",
+    ] {
         fs::write(env.config("kwinrc"), bad).unwrap();
         assert!(set(&mut e, s, json!(20)).is_err());
         assert_eq!(fs::read(env.config("kwinrc")).unwrap(), bad);
     }
     // Strange, but KDE understands it.
-    for fine in ["", "\n\n", "\u{feff}[Windows]\r\nBorderSnapZone=4\r\n", "[Windows]\n[Windows]\nBorderSnapZone=1\nBorderSnapZone=2\n"] {
+    for fine in [
+        "",
+        "\n\n",
+        "\u{feff}[Windows]\r\nBorderSnapZone=4\r\n",
+        "[Windows]\n[Windows]\nBorderSnapZone=1\nBorderSnapZone=2\n",
+    ] {
         fs::write(env.config("kwinrc"), fine).unwrap();
         set(&mut e, s, json!(20)).unwrap();
         assert_eq!(e.read(&at(s)).unwrap().stored, Some(json!(20)));
@@ -486,8 +565,14 @@ fn a_file_it_cannot_write_is_reported() {
     let mut e = env.engine();
     let r = set(&mut e, "kde.kwin/Windows.BorderSnapZone", json!(20));
     assert!(r.is_err());
-    assert_eq!(e.read(&at("kde.kwin/Windows.BorderSnapZone")).unwrap().stored, Some(json!(4)));
-    assert!(e.history.last_undoable().is_none(), "nothing changed, so nothing to undo");
+    assert_eq!(
+        e.read(&at("kde.kwin/Windows.BorderSnapZone")).unwrap().stored,
+        Some(json!(4))
+    );
+    assert!(
+        e.history.last_undoable().is_none(),
+        "nothing changed, so nothing to undo"
+    );
 }
 
 /// If KDE's own tool lies, breaks the file or dies halfway, the file goes
@@ -507,7 +592,10 @@ fn a_bad_write_is_taken_back() {
         env.program("kwriteconfig6", bad);
         // "rm" is not in the test's PATH on purpose: give it.
         let _ = symlink(tool("rm"), env.tmp.path().join("bin/rm"));
-        assert!(set(&mut e, "kde.kwin/Windows.BorderSnapZone", json!(20)).is_err(), "{bad}");
+        assert!(
+            set(&mut e, "kde.kwin/Windows.BorderSnapZone", json!(20)).is_err(),
+            "{bad}"
+        );
         assert_eq!(fs::read_to_string(env.config("kwinrc")).unwrap(), good, "{bad}");
     }
 }
@@ -515,7 +603,11 @@ fn a_bad_write_is_taken_back() {
 #[test]
 fn home_in_a_value_is_not_broken() {
     let env = Env::new("6.8.4");
-    fs::write(env.config("kwinrc"), "[Wayland]\nInputMethod[$e]=$HOME/teclado.desktop\n").unwrap();
+    fs::write(
+        env.config("kwinrc"),
+        "[Wayland]\nInputMethod[$e]=$HOME/teclado.desktop\n",
+    )
+    .unwrap();
     let mut e = env.engine();
     set(&mut e, "kde.kwin/Wayland.InputMethod", json!("$HOME/otro.desktop")).unwrap();
     let home = env.tmp.path().join("home");
@@ -558,7 +650,9 @@ fn undescribed_files_need_permission() {
 
 fn all_ids(e: &Engine, app: &str) -> Vec<String> {
     let snap = e.snapshot();
-    snap.app(app).map(|a| a.merged.setting.iter().map(|s| s.id.clone()).collect()).unwrap_or_default()
+    snap.app(app)
+        .map(|a| a.merged.setting.iter().map(|s| s.id.clone()).collect())
+        .unwrap_or_default()
 }
 
 /// The change killed the session, and Dial with it, before the answer.
@@ -594,13 +688,25 @@ fn an_unconfirmed_change_goes_back_after_a_crash() {
 #[test]
 fn undoing_a_theme_restores_what_it_replaced() {
     let env = Env::new("6.8.4");
-    fs::write(env.config("kdeglobals"), "[General]\nColorScheme=MisColores\n\n[KDE]\nLookAndFeelPackage=viejo\nwidgetStyle=Fusion\n").unwrap();
+    fs::write(
+        env.config("kdeglobals"),
+        "[General]\nColorScheme=MisColores\n\n[KDE]\nLookAndFeelPackage=viejo\nwidgetStyle=Fusion\n",
+    )
+    .unwrap();
     let k = |g: &str, k: &str| format!("kwriteconfig6 --file kdeglobals --group {g} --key {k}");
     env.program(
         "plasma-apply-lookandfeel",
-        &format!("{} \"$2\"; {} DelTema; {} Breeze", k("KDE", "LookAndFeelPackage"), k("General", "ColorScheme"), k("KDE", "widgetStyle")),
+        &format!(
+            "{} \"$2\"; {} DelTema; {} Breeze",
+            k("KDE", "LookAndFeelPackage"),
+            k("General", "ColorScheme"),
+            k("KDE", "widgetStyle")
+        ),
     );
-    env.program("plasma-apply-colorscheme", &format!("{} \"$1\"", k("General", "ColorScheme")));
+    env.program(
+        "plasma-apply-colorscheme",
+        &format!("{} \"$1\"", k("General", "ColorScheme")),
+    );
     fs::create_dir_all(env.tmp.path().join("home/.local/share/plasma/look-and-feel/nuevo")).unwrap();
     let mut e = env.engine();
     let theme = "kde.landingpage_kdeglobals/KDE.LookAndFeelPackage";
@@ -609,10 +715,18 @@ fn undoing_a_theme_restores_what_it_replaced() {
     ov.settings.entry("KDE.LookAndFeelPackage".into()).or_default().kind = Some(Kind::String);
     e.save_overlay("kde.landingpage_kdeglobals", ov).unwrap();
     set(&mut e, theme, json!("nuevo")).unwrap();
-    assert!(fs::read_to_string(env.config("kdeglobals")).unwrap().contains("DelTema"));
+    assert!(
+        fs::read_to_string(env.config("kdeglobals"))
+            .unwrap()
+            .contains("DelTema")
+    );
     e.undo().unwrap();
     let text = fs::read_to_string(env.config("kdeglobals")).unwrap();
-    for want in ["ColorScheme=MisColores", "LookAndFeelPackage=viejo", "widgetStyle=Fusion"] {
+    for want in [
+        "ColorScheme=MisColores",
+        "LookAndFeelPackage=viejo",
+        "widgetStyle=Fusion",
+    ] {
         assert!(text.contains(want), "{want}\n{text}");
     }
 }

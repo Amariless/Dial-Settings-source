@@ -5,8 +5,8 @@ use std::io::Write;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 
-use dial_core::{Descriptor, tr};
 use dial_core::fsutil::{atomic_write, expand};
+use dial_core::{Descriptor, tr};
 
 fn file(id: &str) -> PathBuf {
     expand("$DIAL_CONFIG_DIR/descriptors").join(format!("{id}.toml"))
@@ -53,11 +53,17 @@ pub fn check(text: &str) -> (String, bool) {
     }
     let files: BTreeSet<&str> = d.source.iter().filter_map(|s| s.path.as_deref()).collect();
     if !files.is_empty() {
-        out += &format!("\n{}", tr!("Archivos: {}", files.into_iter().collect::<Vec<_>>().join(", ")));
+        out += &format!(
+            "\n{}",
+            tr!("Archivos: {}", files.into_iter().collect::<Vec<_>>().join(", "))
+        );
     }
     let commands = commands(&d);
     if !commands.is_empty() {
-        out += &format!("\n{}", tr!("Ejecuta: {}", commands.into_iter().collect::<Vec<_>>().join(" · ")));
+        out += &format!(
+            "\n{}",
+            tr!("Ejecuta: {}", commands.into_iter().collect::<Vec<_>>().join(" · "))
+        );
     }
     (out, true)
 }

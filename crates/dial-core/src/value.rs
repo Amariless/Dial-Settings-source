@@ -4,8 +4,8 @@
 
 use serde_json::{Number, Value};
 
-use crate::tr;
 use crate::descriptor::{EnumOption, Format, Kind, Setting};
+use crate::tr;
 
 /// Stored value -> value to show.
 pub fn decode(s: &Setting, format: Format, raw: Value) -> Value {
@@ -51,7 +51,12 @@ fn from_text(s: &Setting, format: Format, text: &str) -> Value {
             .map(Value::from)
             .ok()
             // Out of range stays as text, to be able to put it back.
-            .or_else(|| t.parse::<f64>().ok().filter(|f| f.abs() < 9e15).map(|f| (f.round() as i64).into()))
+            .or_else(|| {
+                t.parse::<f64>()
+                    .ok()
+                    .filter(|f| f.abs() < 9e15)
+                    .map(|f| (f.round() as i64).into())
+            })
             .unwrap_or_else(|| text.into()),
         Kind::Float => t
             .parse::<f64>()

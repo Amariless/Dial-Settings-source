@@ -22,8 +22,8 @@ pub mod value;
 
 pub use descriptor::{Category, Descriptor, EnumOption, Format, Kind, Setting};
 pub use engine::{App, Engine, Paths, Snapshot, WriteReport};
-pub use guard::Lock;
 pub use error::{Error, Result};
+pub use guard::Lock;
 pub use nav::{Nav, Ref};
 pub use overlay::{Overlay, SettingPatch};
 pub use reader::Reading;

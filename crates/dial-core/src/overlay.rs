@@ -7,10 +7,10 @@ use std::collections::{BTreeMap, HashSet};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+use crate::descriptor::{Category, Descriptor, EnumOption, Kind, OptionsFrom, Setting, Source, TakesEffect};
 use crate::guard::{Known, Seen};
 use crate::lang::t;
 use crate::value::plain;
-use crate::descriptor::{Category, Descriptor, EnumOption, Kind, OptionsFrom, Setting, Source, TakesEffect};
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -116,6 +116,8 @@ pub struct SettingPatch {
     pub apply: Option<Vec<Vec<String>>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub write: Option<Vec<String>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unset: Option<Vec<String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub bundle: Option<Vec<String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -199,6 +201,7 @@ impl SettingPatch {
             options_from,
             depends,
             write,
+            unset,
             proof,
             view
         );
@@ -258,7 +261,13 @@ impl Overlay {
         let a = &mut self.app;
         let mut texts = vec![&mut a.name, &mut a.page, &mut a.description];
         for p in self.settings.values_mut() {
-            texts.extend([&mut p.title, &mut p.description, &mut p.page, &mut p.section, &mut p.unit]);
+            texts.extend([
+                &mut p.title,
+                &mut p.description,
+                &mut p.page,
+                &mut p.section,
+                &mut p.unit,
+            ]);
             p.options.iter_mut().flatten().for_each(EnumOption::translate);
             for (_, l) in p.labels.iter_mut().flatten() {
                 if let Some(x) = l.as_str().map(t) {

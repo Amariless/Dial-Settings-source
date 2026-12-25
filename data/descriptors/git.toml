@@ -17,6 +17,7 @@ title = "Nombre"
 type = "string"
 read = ["sh", "-c", "git config --global --get user.name || true"]
 write = ["git", "config", "--global", "user.name", "{value}"]
+unset = ["git", "config", "--global", "--unset", "user.name"]
 section = "Autor de los cambios"
 default = ""
 
@@ -26,6 +27,7 @@ title = "Correo"
 type = "string"
 read = ["sh", "-c", "git config --global --get user.email || true"]
 write = ["git", "config", "--global", "user.email", "{value}"]
+unset = ["git", "config", "--global", "--unset", "user.email"]
 section = "Autor de los cambios"
 default = ""
 
@@ -35,6 +37,7 @@ title = "Rama inicial"
 type = "string"
 read = ["sh", "-c", "git config --global --get init.defaultBranch || true"]
 write = ["git", "config", "--global", "init.defaultBranch", "{value}"]
+unset = ["git", "config", "--global", "--unset", "init.defaultBranch"]
 default = "master"
 
 [[setting]]
@@ -43,6 +46,7 @@ title = "Editor"
 type = "string"
 read = ["sh", "-c", "git config --global --get core.editor || true"]
 write = ["git", "config", "--global", "core.editor", "{value}"]
+unset = ["git", "config", "--global", "--unset", "core.editor"]
 default = ""
 
 [[setting]]
@@ -51,6 +55,7 @@ title = "Reorganizar los cambios propios al hacer pull"
 type = "bool"
 read = ["sh", "-c", "git config --global --get pull.rebase || true"]
 write = ["git", "config", "--global", "pull.rebase", "{value}"]
+unset = ["git", "config", "--global", "--unset", "pull.rebase"]
 default = false
 
 [[setting]]
@@ -59,6 +64,7 @@ title = "Crear la rama remota al hacer push"
 type = "bool"
 read = ["sh", "-c", "git config --global --get push.autoSetupRemote || true"]
 write = ["git", "config", "--global", "push.autoSetupRemote", "{value}"]
+unset = ["git", "config", "--global", "--unset", "push.autoSetupRemote"]
 default = false
 
 [[setting]]
@@ -67,6 +73,7 @@ title = "Olvidar ramas borradas en el servidor"
 type = "bool"
 read = ["sh", "-c", "git config --global --get fetch.prune || true"]
 write = ["git", "config", "--global", "fetch.prune", "{value}"]
+unset = ["git", "config", "--global", "--unset", "fetch.prune"]
 default = false
 
 [[setting]]
@@ -75,6 +82,7 @@ title = "Finales de línea"
 type = "enum"
 read = ["sh", "-c", "git config --global --get core.autocrlf || true"]
 write = ["git", "config", "--global", "core.autocrlf", "{value}"]
+unset = ["git", "config", "--global", "--unset", "core.autocrlf"]
 default = "false"
 options = [
   { value = "false", label = "No tocarlos" },

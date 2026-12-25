@@ -217,7 +217,10 @@ pub fn write(path: &Path, group: &[String], key: &str, value: Option<&str>) -> R
             (None, _) => true,
         };
         let target = KDoc::key(group, key);
-        let lost = old.entries.keys().find(|k| **k != target && !now.entries.contains_key(*k));
+        let lost = old
+            .entries
+            .keys()
+            .find(|k| **k != target && !now.entries.contains_key(*k));
         match (kept, lost) {
             (true, None) => Ok(()),
             (false, _) => Err(tr!("KDE no guardó el valor")),

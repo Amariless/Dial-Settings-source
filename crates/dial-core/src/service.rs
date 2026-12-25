@@ -183,7 +183,9 @@ fn run(paths: Paths, rx: Receiver<Request>, tx: Sender<Request>, sink: Sink) {
                 report(&engine, &sink, target, res.map(|r| r.warnings), false);
             }
             Request::WriteAll(list) => {
-                let Some((target, _)) = list.first().cloned() else { continue };
+                let Some((target, _)) = list.first().cloned() else {
+                    continue;
+                };
                 let res = engine.write_all(list).map(|r| r.warnings);
                 report(&engine, &sink, target, res, false);
             }

@@ -390,8 +390,9 @@ pub fn autostart() -> Vec<Descriptor> {
             source: Some(id.clone()),
             group: Some(GroupPath::One(g[0].clone())),
             key: Some("Hidden".into()),
-            on: Some("false".into()),
-            off: Some("true".into()),
+            // The file says "hidden", the script asks "on?".
+            on: Some("false|true".into()),
+            off: Some("true|false".into()),
             default: Some("false".into()),
             write: Some(argv(&["sh", "-c", script, "_", "{value}", &id])),
             takes_effect: TakesEffect::Session,
@@ -520,6 +521,13 @@ fn unit_files(dirs: &[&str]) -> BTreeMap<String, Option<String>> {
 
 /// Services that can be turned on and off. Anything the session or the boot
 /// depends on is left out.
+/// Whether /etc turns on a user service for everybody.
+fn for_everyone(name: &str) -> bool {
+    let file = format!("{name}.service");
+    let folders = std::fs::read_dir("/etc/systemd/user").into_iter().flatten().flatten();
+    folders.map(|d| d.path().join(&file)).any(|l| l.is_symlink())
+}
+
 pub fn services() -> Vec<Descriptor> {
     const CORE: [&str; 13] = [
         "systemd-",
@@ -561,17 +569,22 @@ pub fn services() -> Vec<Descriptor> {
         let setting: Vec<Setting> = unit_files(if user { USER } else { SYSTEM })
             .into_iter()
             .filter(|(n, _)| !CORE.iter().any(|c| n.starts_with(c)))
-            .map(|(n, about)| Setting {
+            .map(|(n, about)| {
+                // Turned on for every user: one alone can only mask it.
+                let shared = user && for_everyone(&n);
+                (n, about, shared)
+            })
+            .map(|(n, about, shared)| Setting {
                 description: about.filter(|d| *d != n),
                 kind: Kind::Bool,
                 read: Some(list.clone()),
                 pattern: Some(format!(
-                    r#""unit_file":"{}\.service","state":"(enabled|disabled)"#,
+                    r#""unit_file":"{}\.service","state":"(enabled|disabled|masked)"#,
                     n.replace('.', r"\.").replace('+', r"\+")
                 )),
                 write: Some(ctl(&["{value}", "--now", &format!("{n}.service")])),
-                on: Some("enabled|enable".into()),
-                off: Some("disabled|disable".into()),
+                on: Some(if shared { "enabled|unmask" } else { "enabled|enable" }.into()),
+                off: Some(if shared { "masked|mask" } else { "disabled|disable" }.into()),
                 auth: !user,
                 // Losing these mid-session is hard to recover from.
                 confirm: matches!(n.as_str(), "NetworkManager" | "iwd"),

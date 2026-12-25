@@ -7,7 +7,7 @@ use std::sync::OnceLock;
 
 use serde_json::Value;
 
-use crate::backend::{command, dbus, gsettings, json, kconfig, lines, toml as tomlb, yaml, screens};
+use crate::backend::{command, dbus, gsettings, json, kconfig, lines, screens, toml as tomlb, yaml};
 use crate::descriptor::{Descriptor, Format, Kind, Setting, Source};
 use crate::error::{Error, Result};
 use crate::fsutil::expand;

@@ -107,7 +107,11 @@ impl App {
         let known = &self.context.known;
         let mut m = overlay::merge(&self.base, self.curated.as_deref(), Some(&self.overlay), known);
         if self.overlay.app.editable == Some(true) {
-            let open = m.descriptor.setting.iter_mut().filter(|s| s.lock == Some(Lock::Undescribed));
+            let open = m
+                .descriptor
+                .setting
+                .iter_mut()
+                .filter(|s| s.lock == Some(Lock::Undescribed));
             open.for_each(|s| s.lock = None);
         }
         let base: HashMap<&str, &Setting> = self.base.setting.iter().map(|s| (s.id.as_str(), s)).collect();
@@ -115,7 +119,10 @@ impl App {
         let locks: Vec<Option<Lock>> = d
             .setting
             .iter()
-            .map(|s| self.context.lock(d, d.source_for(s), base.get(s.id.as_str()).copied(), s))
+            .map(|s| {
+                self.context
+                    .lock(d, d.source_for(s), base.get(s.id.as_str()).copied(), s)
+            })
             .collect();
         for (s, l) in m.descriptor.setting.iter_mut().zip(locks) {
             s.lock = l;
@@ -421,11 +428,23 @@ impl Engine {
         let mut problems = scan.problems;
         let curated = load_curated(&mut problems);
         // Without providers there is no KDE to compare with.
-        let known = if self.paths.providers { Known::shipped() } else { Known::default() };
+        let known = if self.paths.providers {
+            Known::shipped()
+        } else {
+            Known::default()
+        };
         let mut context = Context::new(scan.plasma, known, scan.unproven);
         let extra = curated.values().flat_map(|o| &o.setting);
-        let kconfig = scan.bases.iter().flat_map(|b| &b.source).any(|s| s.format == Format::Kconfig);
-        let tools: Vec<Setting> = curated.values().flat_map(|o| o.settings.values()).filter_map(as_tool).collect();
+        let kconfig = scan
+            .bases
+            .iter()
+            .flat_map(|b| &b.source)
+            .any(|s| s.format == Format::Kconfig);
+        let tools: Vec<Setting> = curated
+            .values()
+            .flat_map(|o| o.settings.values())
+            .filter_map(as_tool)
+            .collect();
         context.look_for_tools(
             scan.bases.iter().flat_map(|b| &b.setting).chain(extra).chain(&tools),
             kconfig,
@@ -537,15 +556,18 @@ impl Engine {
             Some(v) => Some(value::validate(s, &options_of(s), v).map_err(Error::Invalid)?),
             None => None,
         };
+        let resetting = new.is_none();
         // Commands and D-Bus properties have no key to remove: resetting
         // means writing the default.
         let by_command = s.write.is_some() || src.format == Format::Command;
         if new.is_none() && (by_command || src.format == Format::Dbus) {
-            let d = reading
-                .fallback
-                .clone()
-                .ok_or_else(|| Error::Invalid(tr!("no se conoce su valor de fábrica")))?;
-            new = Some(d);
+            if s.unset.is_none() {
+                new = reading.fallback.clone();
+            }
+            // With no default known, only what has a way to go can be removed.
+            if new.is_none() && s.unset.is_none() && src.format != Format::Kconfig {
+                return Err(Error::Invalid(tr!("no se conoce su valor de fábrica")));
+            }
         }
         let unchanged = match (&reading.stored, &new) {
             (Some(a), Some(b)) => value::same(a, b),
@@ -577,7 +599,10 @@ impl Engine {
             Mode::Write | Mode::Part => {
                 let refs: Vec<Ref> = s.bundle.iter().filter_map(|b| Ref::parse(b)).collect();
                 let now = snap.read(&refs);
-                refs.into_iter().zip(now).filter_map(|(r, v)| Some((r, v.ok()?.stored))).collect()
+                refs.into_iter()
+                    .zip(now)
+                    .filter_map(|(r, v)| Some((r, v.ok()?.stored)))
+                    .collect()
             }
             _ => Vec::new(),
         };
@@ -604,7 +629,22 @@ impl Engine {
             // whole session down with it.
             self.arm(&entry)?;
         }
-        if let Err(e) = store(s, src, file.as_deref(), new.as_ref(), by_command) {
+        let stored = store(s, src, file.as_deref(), new.as_ref(), by_command).or_else(|e| {
+            // Some KDE tools fail when the value is already the one in use.
+            let now = read_with(&mut Reader::default(), app, s)?;
+            let same = by_command && matches!((now.effective(), &new), (Some(a), Some(b)) if value::same(a, b));
+            if same {
+                return Ok(());
+            }
+            // Its default may be a name the tool doesn't take ("default").
+            let remove = by_command && resetting && src.format == Format::Kconfig;
+            if remove {
+                store(s, src, file.as_deref(), None, false)
+            } else {
+                Err(e)
+            }
+        });
+        if let Err(e) = stored {
             if confirm {
                 self.settle();
             }
@@ -944,9 +984,9 @@ fn store(s: &Setting, src: &Source, file: Option<&Path>, new: Option<&Value>, by
         let cmd = cmd.to_string();
         move |msg| Error::Command { cmd, msg }
     };
-    if by_command {
-        let template = s
-            .write
+    if by_command && (new.is_some() || s.unset.is_some()) {
+        let template = if new.is_some() { &s.write } else { &s.unset };
+        let template = template
             .as_deref()
             .ok_or_else(|| Error::Invalid(tr!("«{}» es de solo lectura", s.title)))?;
         let text = new
@@ -968,8 +1008,9 @@ fn store(s: &Setting, src: &Source, file: Option<&Path>, new: Option<&Value>, by
             dbus::write(target, path, key, raw.as_ref().unwrap_or(&Value::Null)).map_err(failed("D-Bus"))
         }
         Format::Gsettings => gsettings::write(&group.concat(), key, raw.as_ref()).map_err(failed("gsettings")),
-        Format::Kconfig => kconfig::write(file.expect("file source"), &group, key, text.as_deref())
-            .map_err(failed("kwriteconfig6")),
+        Format::Kconfig => {
+            kconfig::write(file.expect("file source"), &group, key, text.as_deref()).map_err(failed("kwriteconfig6"))
+        }
         format => {
             let path = file.expect("file source");
             let before = match fs::read_to_string(path) {

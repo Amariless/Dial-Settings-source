@@ -21,7 +21,7 @@
 
 ["kde.colors".settings]
 "General.ColorScheme" = { t = "Esquema de colores", options_from = "color-schemes", write = ["plasma-apply-colorscheme", "{value}"], view = "gallery" }
-"General.AccentColor" = { t = "Color de acento", d = "Color de los elementos seleccionados y enlaces.", write = ["plasma-apply-colorscheme", "--accent-color", "{value}"], view = "swatches" }
+"General.AccentColor" = { t = "Color de acento", d = "Color de los elementos seleccionados y enlaces.", write = ["sh", "-c", "# KDE's tool paints the accent, but doesn't note down which one it is.\nkwriteconfig6 --file kdeglobals --group General --key AccentColor \"$1\" && plasma-apply-colorscheme --accent-color \"$1\"", "_", "{value}"], unset = ["sh", "-c", "g=\"--file kdeglobals --group General\"\nnow=$(kreadconfig6 $g --key ColorScheme); now=${now:-BreezeLight}\nkwriteconfig6 $g --key AccentColor --delete\nother=BreezeDark; [ \"$now\" = BreezeDark ] && other=BreezeLight\n# The scheme in use is not applied again unless another one goes first.\nplasma-apply-colorscheme \"$other\" && plasma-apply-colorscheme \"$now\""], view = "swatches" }
 "General.accentColorFromWallpaper" = { t = "Tomar el acento del fondo de pantalla" }
 "General.LastUsedCustomAccentColor" = { hidden = true }
 
@@ -50,7 +50,7 @@
 
 ["kde.kwindecoration".settings]
 "org.kde.kdecoration2.library" = { t = "Motor del marco", d = "Complemento que dibuja el borde y la barra de título.", advanced = true }
-"org.kde.kdecoration2.theme" = { t = "Marco", d = "Cómo se dibujan el borde y la barra de título de todas las ventanas.", advanced = false, order = -20, options_from = "window-frames", write = ["libexec:kwin-applywindowdecoration", "{value}"], bundle = ["kde.kwindecoration/org.kde.kdecoration2.library"], view = "gallery", with = ["kde.kwindecoration/org.kde.kdecoration2.library"] }
+"org.kde.kdecoration2.theme" = { t = "Marco", d = "Cómo se dibujan el borde y la barra de título de todas las ventanas.", advanced = false, order = -20, options_from = "window-frames", default = "Breeze", write = ["libexec:kwin-applywindowdecoration", "{value}"], bundle = ["kde.kwindecoration/org.kde.kdecoration2.library"], view = "gallery", with = ["kde.kwindecoration/org.kde.kdecoration2.library"] }
 "org.kde.kdecoration2.BorderSizeAuto" = { t = "Usar el borde que trae el tema", s = "Bordes", advanced = false }
 "org.kde.kdecoration2.BorderSize" = { t = "Grosor del borde", s = "Bordes", labels = { None = "Sin borde", NoSides = "Sin laterales", Tiny = "Mínimo", Normal = "Normal", Large = "Grande", VeryLarge = "Muy grande", Huge = "Enorme", VeryHuge = "Muy enorme", Oversized = "Gigante" } }
 "org.kde.kdecoration2.ButtonsOnLeft" = { t = "Botones de la barra de título", d = "Arrastra cada botón a su lugar.", s = "Botones", advanced = false, order = -10, view = "titlebar", with = ["kde.kwindecoration/org.kde.kdecoration2.ButtonsOnRight"] }

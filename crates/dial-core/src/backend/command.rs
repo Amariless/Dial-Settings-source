@@ -26,7 +26,11 @@ pub fn run(argv: &[String], timeout: Duration) -> Result<String, String> {
         ("@screens", [want]) => return run(&super::screens::arguments(want)?, timeout),
         // "@when true ...": only for one of the two values of a switch.
         ("@when", [want, got, rest @ ..]) => {
-            return if want == got { run(rest, timeout) } else { Ok(String::new()) };
+            return if want == got {
+                run(rest, timeout)
+            } else {
+                Ok(String::new())
+            };
         }
         _ => {}
     }
@@ -43,12 +47,12 @@ pub fn run(argv: &[String], timeout: Duration) -> Result<String, String> {
     // Drain both pipes on threads so a chatty program can't block on them.
     let out = drain(child.stdout.take());
     let err = drain(child.stderr.take());
-    let status =
-        wait(&mut child, timeout).ok_or_else(|| tr!("{}: sin respuesta en {} s", prog, timeout.as_secs()))?;
+    let status = wait(&mut child, timeout).ok_or_else(|| tr!("{}: sin respuesta en {} s", prog, timeout.as_secs()))?;
     if status.success() {
         return Ok(plain_text(&out.join().unwrap_or_default()).trim().to_string());
     }
-    let msg = err.join().unwrap_or_default().trim().to_string();
+    let said = |h: std::thread::JoinHandle<String>| h.join().unwrap_or_default().trim().to_string();
+    let msg = Some(said(err)).filter(|m| !m.is_empty()).unwrap_or_else(|| said(out));
     Err(if msg.is_empty() {
         format!("{prog}: {status}")
     } else {
@@ -121,7 +125,10 @@ pub fn launch_apart(argv: &[String]) -> Result<(), String> {
     use std::os::unix::process::CommandExt;
     let (prog, args) = argv.split_first().ok_or("empty command")?;
     let mut cmd = Command::new(prog);
-    cmd.args(args).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+    cmd.args(args)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
     let mut child = cmd.process_group(0).spawn().map_err(|e| e.to_string())?;
     std::thread::spawn(move || child.wait());
     Ok(())

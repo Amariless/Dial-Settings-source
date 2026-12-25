@@ -7,17 +7,29 @@ use crate::tr;
 
 #[derive(Debug)]
 pub enum Error {
-    Io { path: PathBuf, source: std::io::Error },
-    Parse { path: PathBuf, msg: String },
+    Io {
+        path: PathBuf,
+        source: std::io::Error,
+    },
+    Parse {
+        path: PathBuf,
+        msg: String,
+    },
     UnknownApp(String),
     UnknownSetting(String),
     NoSource(String),
-    Edit { path: PathBuf, msg: String },
+    Edit {
+        path: PathBuf,
+        msg: String,
+    },
     /// Fixed by the administrator in the file itself.
     Immutable(String),
     /// Dial won't change it on this machine.
     Locked(Lock),
-    Command { cmd: String, msg: String },
+    Command {
+        cmd: String,
+        msg: String,
+    },
     Invalid(String),
     NothingToUndo,
 }

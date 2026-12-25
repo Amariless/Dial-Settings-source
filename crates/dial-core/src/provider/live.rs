@@ -24,7 +24,13 @@ pub fn shortcuts() -> Vec<Descriptor> {
     // KWin holds the ones people look for; then the ones already in use.
     all.sort_by_cached_key(|s| {
         let used = s.keys.iter().any(|k| *k != 0);
-        (s.program != "kwin", s.program_name.to_lowercase(), !used, s.action_name.to_lowercase(), s.id())
+        (
+            s.program != "kwin",
+            s.program_name.to_lowercase(),
+            !used,
+            s.action_name.to_lowercase(),
+            s.id(),
+        )
     });
     let setting = all
         .iter()

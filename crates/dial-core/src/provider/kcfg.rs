@@ -58,7 +58,10 @@ fn folders(root: &Path) -> Vec<PathBuf> {
 pub fn generate(root: &Path) -> Vec<Descriptor> {
     let table: Table = toml::from_str(&crate::data::text("kde.toml").unwrap_or_default()).unwrap_or_default();
     let mut files: BTreeMap<String, PathBuf> = BTreeMap::new();
-    for e in folders(root).iter().flat_map(|d| std::fs::read_dir(d).into_iter().flatten().flatten()) {
+    for e in folders(root)
+        .iter()
+        .flat_map(|d| std::fs::read_dir(d).into_iter().flatten().flatten())
+    {
         let p = e.path();
         if p.extension().is_some_and(|x| x == "kcfg")
             && let Some(stem) = p.file_stem().and_then(|s| s.to_str())

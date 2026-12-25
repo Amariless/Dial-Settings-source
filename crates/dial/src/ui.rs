@@ -17,7 +17,9 @@ use dial_core::engine::{fold, options_of};
 use dial_core::nav::place;
 use dial_core::provider::modules;
 use dial_core::value::{find_option, plain};
-use dial_core::{EnumOption, Event, Kind, Lock, Paths, Reading, Ref, Request, Service, Setting, Snapshot, data, lang, tr};
+use dial_core::{
+    EnumOption, Event, Kind, Lock, Paths, Reading, Ref, Request, Service, Setting, Snapshot, data, lang, tr,
+};
 use serde_json::Value;
 use slint::{Color, ComponentHandle, Model, ModelRc, SharedString, Timer, TimerMode, VecModel};
 
@@ -515,7 +517,10 @@ impl Ui {
         let size = |p: &dial_core::nav::Page| p.items().count();
         let (block, start) = self.snap.nav.block(self.topic, self.page).unwrap_or((0, 0));
         let within = t.blocks.get(block).map_or(t.pages.len(), |b| b.pages.len());
-        let pages: Vec<Page> = t.pages[start..start + within].iter().map(|p| entry(&p.title, size(p))).collect();
+        let pages: Vec<Page> = t.pages[start..start + within]
+            .iter()
+            .map(|p| entry(&p.title, size(p)))
+            .collect();
         let mut from = 0;
         let mut blocks = Vec::new();
         for b in &t.blocks {
@@ -655,7 +660,12 @@ impl Ui {
         }
         self.refresh();
         // Counted without the filter, or it would take itself away.
-        let size = self.snap.nav.topics.get(self.topic).and_then(|t| t.pages.get(self.page));
+        let size = self
+            .snap
+            .nav
+            .topics
+            .get(self.topic)
+            .and_then(|t| t.pages.get(self.page));
         let long = self.query.is_empty() && size.is_some_and(|p| p.items().count() > 60);
         self.win.set_filterable(long);
         let text = match () {
@@ -1092,7 +1102,14 @@ impl Ui {
         let mut ov = app.overlay.clone();
         ov.app.editable = Some(true);
         self.service.send(Request::SaveOverlay(r.app.clone(), Box::new(ov)));
-        self.say(&tr!("Ya puedes cambiar «{}». Antes de cada cambio se guarda una copia", app.merged.app.name), false, false);
+        self.say(
+            &tr!(
+                "Ya puedes cambiar «{}». Antes de cada cambio se guarda una copia",
+                app.merged.app.name
+            ),
+            false,
+            false,
+        );
     }
 
     /// KDE's own page for a setting, if it is installed.
@@ -1414,7 +1431,9 @@ impl Ui {
             p.title = diff(&d.title, &s.title).filter(|t| !t.is_empty());
             p.description = diff(&d.description, s.description.as_deref().unwrap_or(""));
             p.section = diff(&d.section, was.section.as_deref().unwrap_or("")).map(|t| lang::source(&t));
-            p.page = diff(&d.page, &was.page).filter(|t| !t.is_empty()).map(|t| lang::source(&t));
+            p.page = diff(&d.page, &was.page)
+                .filter(|t| !t.is_empty())
+                .map(|t| lang::source(&t));
             p.topic = diff(&topic, &was.topic);
             p.advanced = (d.advanced != s.advanced).then_some(d.advanced);
             p.hidden = (d.hidden != shipped.hidden.contains(&s.id)).then_some(d.hidden);
@@ -1475,7 +1494,13 @@ impl Ui {
     /// A value the way its control shows it. None if it's too long to help.
     fn describe(&self, r: &Ref, s: &Setting, v: &Value) -> Option<String> {
         let t = match (s.kind, v) {
-            (Kind::Bool, Value::Bool(b)) => if *b { tr!("activado") } else { tr!("desactivado") },
+            (Kind::Bool, Value::Bool(b)) => {
+                if *b {
+                    tr!("activado")
+                } else {
+                    tr!("desactivado")
+                }
+            }
             (Kind::Keys, _) => plain(v).replace(dial_core::keys::BETWEEN, ", "),
             (Kind::Enum, _) => {
                 find_option(&options_of_known(self, r, s), v).map_or_else(|| plain(v), |o| o.label.clone())

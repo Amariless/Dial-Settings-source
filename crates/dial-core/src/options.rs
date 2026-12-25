@@ -173,8 +173,11 @@ fn builtin(name: &str, arg: &str, out: &mut BTreeMap<String, String>) -> Result<
         "icon-themes" | "cursor-themes" => {
             for p in entries("icons").filter(|p| p.is_dir()) {
                 let cursors = p.join("cursors").is_dir() || p.join("cursors_scalable").is_dir();
-                let icons = fs::read_to_string(p.join("index.theme")).is_ok_and(|t| t.contains("\nDirectories="));
-                let hidden = matches!(stem(&p).as_str(), "default" | "hicolor" | "locolor");
+                let index = fs::read_to_string(p.join("index.theme")).unwrap_or_default();
+                let icons = index.contains("\nDirectories=");
+                // KDE's tools don't take the hidden ones either.
+                let hidden = matches!(stem(&p).as_str(), "default" | "hicolor" | "locolor")
+                    || index.lines().any(|l| l.trim() == "Hidden=true");
                 if !hidden && if name == "icon-themes" { icons } else { cursors } {
                     add(stem(&p), themed(&p, "[Icon Theme]").unwrap_or_else(|| stem(&p)));
                 }
@@ -215,7 +218,11 @@ fn builtin(name: &str, arg: &str, out: &mut BTreeMap<String, String>) -> Result<
             add("Fusion".into(), "Fusion".into());
             let dirs = crate::fsutil::LIB_DIRS.iter();
             for p in dirs
-                .flat_map(|d| fs::read_dir(PathBuf::from("/").join(d).join("qt6/plugins/styles")).into_iter().flatten())
+                .flat_map(|d| {
+                    fs::read_dir(PathBuf::from("/").join(d).join("qt6/plugins/styles"))
+                        .into_iter()
+                        .flatten()
+                })
                 .flatten()
             {
                 let n = p
@@ -244,7 +251,10 @@ fn builtin(name: &str, arg: &str, out: &mut BTreeMap<String, String>) -> Result<
             for p in entries("wallpapers") {
                 // A package: the shell picks the size on its own.
                 if p.join("contents/images").is_dir() {
-                    add(p.to_string_lossy().into_owned(), package_name(&p).unwrap_or_else(|| stem(&p)));
+                    add(
+                        p.to_string_lossy().into_owned(),
+                        package_name(&p).unwrap_or_else(|| stem(&p)),
+                    );
                 } else if p.is_dir() {
                     pictures(&p, &mut add);
                 }
@@ -252,7 +262,12 @@ fn builtin(name: &str, arg: &str, out: &mut BTreeMap<String, String>) -> Result<
             pictures(&expand("~/.local/share/wallpapers"), &mut add);
             pictures(&expand("$XDG_PICTURES_DIR"), &mut add);
             const NAMES: [&str; 5] = ["wallpaper", "fondo", "background", "hintergr", "sfond"];
-            for p in fs::read_dir(expand("$XDG_PICTURES_DIR")).into_iter().flatten().flatten().map(|e| e.path()) {
+            for p in fs::read_dir(expand("$XDG_PICTURES_DIR"))
+                .into_iter()
+                .flatten()
+                .flatten()
+                .map(|e| e.path())
+            {
                 let name = stem(&p).to_lowercase();
                 if NAMES.iter().any(|n| name.contains(n)) && p.is_dir() {
                     pictures(&p, &mut add);
@@ -263,7 +278,11 @@ fn builtin(name: &str, arg: &str, out: &mut BTreeMap<String, String>) -> Result<
             let tool = argv(&["libexec:kwin-applywindowdecoration", "--list-themes"]);
             for l in command::run(&tool, command::READ_TIMEOUT)?.lines() {
                 // " * Breeze (theme name: Breeze - current theme for this Plasma session)"
-                let Some((label, rest)) = l.trim_start().strip_prefix("* ").and_then(|l| l.rsplit_once(" (theme name: ")) else {
+                let Some((label, rest)) = l
+                    .trim_start()
+                    .strip_prefix("* ")
+                    .and_then(|l| l.rsplit_once(" (theme name: "))
+                else {
                     continue;
                 };
                 let id = rest.split(" - ").next().unwrap_or(rest).trim_end_matches(')');
@@ -380,10 +399,20 @@ fn argv(parts: &[&str]) -> Vec<String> {
 /// Images right inside a folder; not further, home folders can be huge.
 fn pictures(dir: &std::path::Path, add: &mut impl FnMut(String, String)) {
     const KINDS: [&str; 6] = ["png", "jpg", "jpeg", "webp", "avif", "jxl"];
-    for p in fs::read_dir(dir).into_iter().flatten().flatten().map(|e| e.path()).take(400) {
+    for p in fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| e.path())
+        .take(400)
+    {
         let ext = p.extension().map(|x| x.to_string_lossy().to_lowercase());
         if ext.is_some_and(|x| KINDS.contains(&x.as_str())) {
-            let label = p.file_stem().unwrap_or_default().to_string_lossy().replace(['_', '-'], " ");
+            let label = p
+                .file_stem()
+                .unwrap_or_default()
+                .to_string_lossy()
+                .replace(['_', '-'], " ");
             add(p.to_string_lossy().into_owned(), label);
         }
     }

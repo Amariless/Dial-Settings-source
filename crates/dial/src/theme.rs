@@ -305,9 +305,14 @@ fn kdeglobals() -> kconfig::KDoc {
 /// By the window color; Plasma leaves it out while its first theme is in use.
 fn desktop_is_dark() -> bool {
     let kde = kdeglobals();
-    let window = kde.get(&["Colors:Window".to_string()], "BackgroundNormal").and_then(parse);
+    let window = kde
+        .get(&["Colors:Window".to_string()], "BackgroundNormal")
+        .and_then(parse);
     window.map_or_else(
-        || kde.get(&["KDE".to_string()], "LookAndFeelPackage").is_some_and(|t| t.contains("dark")),
+        || {
+            kde.get(&["KDE".to_string()], "LookAndFeelPackage")
+                .is_some_and(|t| t.contains("dark"))
+        },
         |c| luminance(c) < 0.18,
     )
 }

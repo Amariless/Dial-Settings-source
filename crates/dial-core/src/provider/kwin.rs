@@ -186,7 +186,12 @@ pub fn generate(root: &Path) -> Vec<Descriptor> {
             o.section = Some(p.name.clone());
             o.keywords.push(short.into());
             o.depends = Some(enabled.clone());
-            o.apply = vec![call(None, "/Effects", &format!("{EFFECTS}.reconfigureEffect"), &[&p.id])];
+            o.apply = vec![call(
+                None,
+                "/Effects",
+                &format!("{EFFECTS}.reconfigureEffect"),
+                &[&p.id],
+            )];
             eff.setting.push(o);
         }
     }

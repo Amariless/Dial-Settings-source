@@ -255,7 +255,10 @@ impl Nav {
             let rank = |p: &Page| order.iter().position(|o| **o == p.title).unwrap_or(usize::MAX);
             t.pages.sort_by_key(rank);
             if let Some(last) = t.blocks.last() {
-                let loose = t.pages.iter().filter(|p| t.blocks.iter().all(|b| !b.pages.contains(&p.title)));
+                let loose = t
+                    .pages
+                    .iter()
+                    .filter(|p| t.blocks.iter().all(|b| !b.pages.contains(&p.title)));
                 let loose: Vec<String> = loose.map(|p| p.title.clone()).collect();
                 let last = last.title.clone();
                 for b in &mut t.blocks {

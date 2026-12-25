@@ -26,7 +26,10 @@ fn text(e: zbus::Error) -> String {
 
 pub fn read(target: &str) -> Result<Table, String> {
     match target {
-        SHORTCUTS => Ok(shortcuts()?.into_iter().map(|s| (s.id(), keys::names(&s.keys).into())).collect()),
+        SHORTCUTS => Ok(shortcuts()?
+            .into_iter()
+            .map(|s| (s.id(), keys::names(&s.keys).into()))
+            .collect()),
         DESKTOPS => {
             let names: Vec<Value> = desktops()?.into_iter().map(|(_, n)| n.into()).collect();
             Ok(HashMap::from([("names".to_string(), names.into())]))
@@ -94,7 +97,10 @@ fn set_shortcut(id: &str, value: &str) -> Result<(), String> {
     type Sequence = (Vec<i32>,);
     let new = keys::codes(value).ok_or_else(|| tr!("«{}» no es un atajo de teclado", value))?;
     let all = shortcuts()?;
-    let s = all.iter().find(|s| s.id() == id).ok_or_else(|| tr!("Esa acción ya no existe"))?;
+    let s = all
+        .iter()
+        .find(|s| s.id() == id)
+        .ok_or_else(|| tr!("Esa acción ya no existe"))?;
     let accel = Proxy::new(bus()?, ACCEL.0, ACCEL.1, ACCEL.2).map_err(text)?;
     let now: Vec<Sequence> = accel.call("shortcutKeys", &(s.address())).map_err(text)?;
     if now.iter().any(|(k,)| k.iter().skip(1).any(|k| *k != 0)) {
@@ -104,7 +110,12 @@ fn set_shortcut(id: &str, value: &str) -> Result<(), String> {
         let by = all.iter().find(|o| o.id() != id && o.keys.contains(k));
         by.map(|o| (*k, o))
     }) {
-        return Err(tr!("«{}» ya lo usa «{}» ({})", keys::name(k), by.action_name, by.program_name));
+        return Err(tr!(
+            "«{}» ya lo usa «{}» ({})",
+            keys::name(k),
+            by.action_name,
+            by.program_name
+        ));
     }
     let list: Vec<Sequence> = new.iter().map(|k| (vec![*k, 0, 0, 0],)).collect();
     // The call that KDE's own page makes: it tells the program as well.
@@ -204,14 +215,19 @@ fn wallpaper() -> Result<String, String> {
 fn set_wallpaper(value: &str) -> Result<(), String> {
     let p = Proxy::new(bus()?, SHELL.0, SHELL.1, SHELL.2).map_err(text)?;
     let set = |i: usize, plugin: &str, params: HashMap<&str, Z>| {
-        p.call::<_, _, ()>("setWallpaper", &(plugin, params, i as u32)).map_err(text)
+        p.call::<_, _, ()>("setWallpaper", &(plugin, params, i as u32))
+            .map_err(text)
     };
     if value.starts_with('[') {
         let all: Vec<Map<String, Value>> = serde_json::from_str(value).map_err(|e| e.to_string())?;
         for (i, m) in all.iter().enumerate() {
             let plugin = m.get("wallpaperPlugin").and_then(Value::as_str).unwrap_or(PICTURE);
             let params = m.iter().filter(|(k, _)| *k != "wallpaperPlugin");
-            set(i, plugin, params.filter_map(|(k, v)| Some((k.as_str(), variant(v)?))).collect())?;
+            set(
+                i,
+                plugin,
+                params.filter_map(|(k, v)| Some((k.as_str(), variant(v)?))).collect(),
+            )?;
         }
         return Ok(());
     }

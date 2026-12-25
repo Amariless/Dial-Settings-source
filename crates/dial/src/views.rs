@@ -130,7 +130,9 @@ impl Ui {
     }
 
     pub(super) fn modified(&self, r: &Ref) -> bool {
-        self.values.get(r).is_some_and(|v| v.as_ref().is_ok_and(Reading::modified))
+        self.values
+            .get(r)
+            .is_some_and(|v| v.as_ref().is_ok_and(Reading::modified))
     }
 
     /// The other setting of a view whose id ends like this.
@@ -257,8 +259,9 @@ impl Ui {
     /// Many pictures arrive together: draws them in one go.
     fn refresh_soon(&mut self) {
         if !self.soon.running() {
-            self.soon
-                .start(TimerMode::SingleShot, Duration::from_millis(30), || with(|u| u.refresh()));
+            self.soon.start(TimerMode::SingleShot, Duration::from_millis(30), || {
+                with(|u| u.refresh())
+            });
         }
     }
 
@@ -315,14 +318,19 @@ impl Ui {
         let groups = self.buttons(at)?;
         let mut cells = Vec::new();
         for (g, zone) in groups.iter().zip(["l", "r", "t"]) {
-            cells.extend(g.iter().enumerate().map(|(i, b)| Cell {
-                kind: b.to_string().into(),
-                label: button_name(*b).into(),
-                detail: zone.into(),
-                x: i as f32,
-                index: cells.len() as i32 + i as i32,
-                ..Default::default()
-            }).collect::<Vec<_>>());
+            cells.extend(
+                g.iter()
+                    .enumerate()
+                    .map(|(i, b)| Cell {
+                        kind: b.to_string().into(),
+                        label: button_name(*b).into(),
+                        detail: zone.into(),
+                        x: i as f32,
+                        index: cells.len() as i32 + i as i32,
+                        ..Default::default()
+                    })
+                    .collect::<Vec<_>>(),
+            );
         }
         (row.wide, row.tall) = (groups[0].len() as f32, groups[1].len() as f32);
         row.index = 1;
@@ -496,7 +504,10 @@ impl Ui {
     // ---- desktops ----
 
     fn desktops(&mut self, row: &mut Row, at: &Ref, value: &Value) -> Option<()> {
-        let rows = self.other(at, "rows").and_then(|r| self.now(&r)?.as_f64()).unwrap_or(1.0);
+        let rows = self
+            .other(at, "rows")
+            .and_then(|r| self.now(&r)?.as_f64())
+            .unwrap_or(1.0);
         let names = list(Some(value));
         row.tall = (rows as f32).clamp(1.0, names.len().max(1) as f32);
         let cells = names.iter().map(|n| Cell {
@@ -534,8 +545,15 @@ impl Ui {
         let (_, s) = snap.setting(at).ok()?;
         let known = self.options_for(at, s);
         let cells = self.used_layouts(at).into_iter().map(|(id, name)| Cell {
-            label: find_option(&known, &id.as_str().into()).map_or(id.as_str(), |o| o.label.as_str()).into(),
-            kind: if name.is_empty() { id.split('(').next().unwrap_or(&id) } else { &name }.into(),
+            label: find_option(&known, &id.as_str().into())
+                .map_or(id.as_str(), |o| o.label.as_str())
+                .into(),
+            kind: if name.is_empty() {
+                id.split('(').next().unwrap_or(&id)
+            } else {
+                &name
+            }
+            .into(),
             ..Default::default()
         });
         let cells = cells.collect();
@@ -576,14 +594,16 @@ impl Ui {
         self.win.set_picker_title(self.title(&r).into());
         self.win.set_capture_keys(empty());
         self.win.set_capture_taken("".into());
-        self.win.set_capture_has(!self.now(&r).map(plain).unwrap_or_default().is_empty());
+        self.win
+            .set_capture_has(!self.now(&r).map(plain).unwrap_or_default().is_empty());
         self.views.capture = Some((r, None));
         self.win.set_overlay("capture".into());
         // Otherwise "Meta+E" would open the file manager instead of coming
         // here. Another process gives them back even if this one dies.
         std::thread::spawn(|| crate::cli::hold_shortcuts(true));
         let limit = Duration::from_secs(crate::cli::HOLD_SECONDS - 1);
-        self.limit.start(TimerMode::SingleShot, limit, || with(|u| u.stop_capture()));
+        self.limit
+            .start(TimerMode::SingleShot, limit, || with(|u| u.stop_capture()));
     }
 
     pub(super) fn stop_capture(&mut self) {
@@ -595,7 +615,9 @@ impl Ui {
     }
 
     pub(super) fn pressed(&mut self, text: &str, ctrl: bool, alt: bool, shift: bool, meta: bool) {
-        let Some((r, _)) = self.views.capture.clone() else { return };
+        let Some((r, _)) = self.views.capture.clone() else {
+            return;
+        };
         let Some(key) = key_name(text) else { return };
         let mut combo = String::new();
         for (on, name) in [(meta, "Meta+"), (ctrl, "Ctrl+"), (alt, "Alt+")] {
@@ -614,7 +636,8 @@ impl Ui {
         self.win.set_capture_keys(ModelRc::new(VecModel::from(chips(&combo))));
         if let Some((_, by)) = self.owner(code, &r) {
             self.views.capture = Some((r, Some(code)));
-            self.win.set_capture_taken(tr!("Ahora lo usa «{}». Si sigues, ahí se quita.", by).into());
+            self.win
+                .set_capture_taken(tr!("Ahora lo usa «{}». Si sigues, ahí se quita.", by).into());
             return;
         }
         let plain_key = !(meta || ctrl || alt) && key.chars().count() == 1;
@@ -678,7 +701,9 @@ impl Ui {
             ("gallery", "pick") => {
                 let mut all = self.options_for(&at, s);
                 let shown_first = s.kind == Kind::Path
-                    && self.now(&at).is_some_and(|v| plain(v).starts_with('/') && find_option(&all, v).is_none());
+                    && self
+                        .now(&at)
+                        .is_some_and(|v| plain(v).starts_with('/') && find_option(&all, v).is_none());
                 if shown_first {
                     if n == 0 {
                         return;
@@ -779,7 +804,12 @@ impl Ui {
                 if all[n].on && all.iter().filter(|s| s.on).count() == 1 {
                     return;
                 }
-                let end = all.iter().filter(|s| s.on).map(|s| s.at.0 + s.size.0).max().unwrap_or(0);
+                let end = all
+                    .iter()
+                    .filter(|s| s.on)
+                    .map(|s| s.at.0 + s.size.0)
+                    .max()
+                    .unwrap_or(0);
                 let last = all.iter().map(|s| s.rank).max().unwrap_or(0);
                 let s = &mut all[n];
                 s.on = !s.on;
@@ -873,7 +903,18 @@ fn key_name(text: &str) -> Option<String> {
         (Key::Space, "Space"),
     ];
     let functions = [
-        Key::F1, Key::F2, Key::F3, Key::F4, Key::F5, Key::F6, Key::F7, Key::F8, Key::F9, Key::F10, Key::F11, Key::F12,
+        Key::F1,
+        Key::F2,
+        Key::F3,
+        Key::F4,
+        Key::F5,
+        Key::F6,
+        Key::F7,
+        Key::F8,
+        Key::F9,
+        Key::F10,
+        Key::F11,
+        Key::F12,
     ];
     let is = |k: &Key| SharedString::from(*k) == text;
     if let Some((_, n)) = special.iter().find(|(k, _)| is(k)) {
@@ -918,7 +959,12 @@ fn overlap(a: (i32, i32), sa: (i32, i32), b: &Screen) -> bool {
 /// when it's close: a gap would trap the pointer.
 fn drop_at(all: &mut [Screen], n: usize, want: (i32, i32)) {
     let size = all[n].size;
-    let others: Vec<Screen> = all.iter().enumerate().filter(|(i, s)| *i != n && s.on).map(|(_, s)| s.clone()).collect();
+    let others: Vec<Screen> = all
+        .iter()
+        .enumerate()
+        .filter(|(i, s)| *i != n && s.on)
+        .map(|(_, s)| s.clone())
+        .collect();
     // Along the shared side: lines up starts, ends or middles.
     let along = |p: i32, len: i32, from: i32, to: i32| {
         let near = (to / 8).max(len / 8);
@@ -983,7 +1029,10 @@ mod tests {
                 settle(&mut all);
                 assert_eq!(corner(&all), (0, 0));
                 for (i, a) in all.iter().enumerate() {
-                    assert!(!all[i + 1..].iter().any(|b| overlap(a.at, a.size, b)), "{x},{y}: {all:?}");
+                    assert!(
+                        !all[i + 1..].iter().any(|b| overlap(a.at, a.size, b)),
+                        "{x},{y}: {all:?}"
+                    );
                 }
                 let grown = (all[1].size.0 + 2, all[1].size.1 + 2);
                 let at = (all[1].at.0 - 1, all[1].at.1 - 1);
