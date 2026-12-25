@@ -2,7 +2,7 @@
 # usage: ventana-aislada.sh CFGDIR  (EXTRA = xdotool steps; app sees CFGDIR as config home)
 # Both compositors get a throwaway config so the user's files are never touched.
 S=${S:-/tmp/dial-pruebas}; export S; mkdir -p "$S"
-export REAL_CFG=$1 KW=$S/kwcfg-$$; mkdir -p $KW/a $KW/b $KW/dial; [ -n "$PREFS" ] && printf "$PREFS" > $KW/dial/dial.toml
+export REAL_CFG=$1 KW=$S/kwcfg-$$; mkdir -p $KW/a $KW/b $KW/dial; PREFS=${PREFS-'welcomed = true\nupdates = false\n'}; [ -n "$PREFS" ] && printf "$PREFS" > $KW/dial/dial.toml
 cat > $S/inner-$$.sh <<'IN'
 #!/bin/bash
 S=${S:-/tmp/dial-pruebas}; export S; mkdir -p "$S"

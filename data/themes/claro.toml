@@ -1,0 +1,14 @@
+name = "Claro"
+description = "Papel y verde de esmalte, para sitios con luz."
+
+[colors]
+bg = "#eef2ee"
+panel = "#e2e9e3"
+surface = "#f9fbf8"
+raised = "#dfe7e1"
+line = "#ccd7cf"
+text = "#14211e"
+dim = "#50625c"
+accent = "#0d6e5b"
+on-accent = "#f4faf6"
+danger = "#b03a26"

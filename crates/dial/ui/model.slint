@@ -138,6 +138,12 @@ export global Actions {
     callback capture(int);
     callback pressed(string, bool, bool, bool, bool);
     callback stop-capture();
+    // The letters of KDE for the buttons of a title bar: I, A or X.
+    callback window(string);
+    callback resized();
+    // theme | language | titlebar | done
+    callback welcome(string, int);
+    callback open-update();
     callback reset(int);
     callback run(int);
     callback leave(int);

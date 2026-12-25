@@ -86,6 +86,11 @@ pub fn run_all(root: &Path) -> Vec<Descriptor> {
         hs.into_iter()
             .filter_map(|(_, h)| h.ok()?.join().ok())
             .flatten()
+            // Page names and the like are written in Spanish, as in data/.
+            .map(|mut d| {
+                d.translate();
+                d
+            })
             .collect()
     })
 }

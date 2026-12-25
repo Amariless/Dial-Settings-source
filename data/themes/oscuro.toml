@@ -1,0 +1,14 @@
+name = "Oscuro"
+description = "Verde casi negro, para trabajar con poca luz."
+
+[colors]
+bg = "#18201e"
+panel = "#121917"
+surface = "#202a28"
+raised = "#2d3936"
+line = "#313e3a"
+text = "#e6efe9"
+dim = "#9db0a8"
+accent = "#8fd0c5"
+on-accent = "#0e211d"
+danger = "#f0917d"

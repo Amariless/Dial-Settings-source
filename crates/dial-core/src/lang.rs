@@ -50,9 +50,9 @@ fn load(code: &str) -> HashMap<String, String> {
 
 /// `None` follows the system.
 pub fn select(code: Option<&str>) -> &'static str {
-    let code = LANGUAGES
-        .iter()
-        .find(|(c, _)| Some(*c) == code)
+    let known = LANGUAGES.iter().find(|(c, _)| Some(*c) == code);
+    crate::i18n::select(known.map(|(c, _)| *c));
+    let code = known
         .map_or_else(system, |(c, _)| c);
     let mut texts = HashMap::new();
     if code != "es" {
@@ -110,4 +110,21 @@ pub fn fill(text: &str, args: &[&dyn std::fmt::Display]) -> String {
 macro_rules! tr {
     ($t:literal) => { $crate::lang::t($t) };
     ($t:literal, $($a:expr),+ $(,)?) => { $crate::lang::fill(&$crate::lang::t($t), &[$(&$a),+]) };
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// tools/textos.py finds texts that lack a translation; this, broken ones.
+    #[test]
+    fn translations_keep_their_gaps() {
+        for (code, _) in LANGUAGES.iter().filter(|(c, _)| *c != "es") {
+            let texts = load(code);
+            assert!(texts.len() > 1500, "{code}: {} texts", texts.len());
+            for (es, t) in texts {
+                assert!(!t.is_empty() && t.matches("{}").count() == es.matches("{}").count(), "{code}: {es}");
+            }
+        }
+    }
 }

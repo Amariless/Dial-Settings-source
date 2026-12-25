@@ -23,6 +23,35 @@ view = "gallery"
 default = "sistema"
 
 [[setting]]
+id = "language"
+key = "language"
+title = "Idioma"
+description = "Los nombres de los ajustes de KDE también cambian."
+type = "enum"
+options = [
+  { value = "auto", label = "Automático (idioma del sistema)" },
+  { value = "es", label = "Español" },
+  { value = "en", label = "English" },
+  { value = "pt", label = "Português" },
+  { value = "fr", label = "Français" },
+  { value = "de", label = "Deutsch" },
+  { value = "it", label = "Italiano" },
+]
+default = "auto"
+
+[[setting]]
+id = "titlebar"
+key = "titlebar"
+title = "Barra de título"
+description = "La propia lleva los colores del tema y tus botones de KDE, en su orden."
+type = "enum"
+options = [
+  { value = "own", label = "La de Dial" },
+  { value = "system", label = "La del sistema" },
+]
+default = "own"
+
+[[setting]]
 id = "scale"
 key = "scale"
 title = "Tamaño del texto"
@@ -110,6 +139,15 @@ title = "Mostrar siempre los ajustes avanzados"
 page = "Contenido"
 type = "bool"
 default = false
+
+[[setting]]
+id = "updates"
+key = "updates"
+title = "Avisar cuando haya una versión nueva"
+description = "Pregunta a GitHub una vez al día. No descarga ni instala nada."
+page = "Contenido"
+type = "bool"
+default = true
 
 [[setting]]
 id = "open-config"

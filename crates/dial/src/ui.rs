@@ -1,6 +1,8 @@
 //! Connects the window to the service. Holds what is being shown; every
 //! value comes from the service and every change goes through it.
 
+#[path = "frame.rs"]
+mod frame;
 #[path = "views.rs"]
 mod views;
 
@@ -91,6 +93,7 @@ struct Ui {
     filter: String,
     soon: Timer,
     limit: Timer,
+    fitted: bool,
 }
 
 thread_local! {
@@ -119,6 +122,9 @@ pub struct Start {
 pub fn run(start: Start) -> Result<(), Box<dyn std::error::Error>> {
     let began = std::time::Instant::now();
     let win = MainWindow::new()?;
+    // Before anything writes a text.
+    let prefs = Prefs::load();
+    frame::speak(&prefs.language);
     if std::env::var_os("DIAL_TIMING").is_some() {
         // The first frames: an empty window, then the catalog, then values.
         let mut left = 5;
@@ -135,7 +141,6 @@ pub fn run(start: Start) -> Result<(), Box<dyn std::error::Error>> {
         })?;
     }
     slint::set_xdg_app_id("dial")?;
-    let prefs = Prefs::load();
     let theme_error = theme::apply(&win, &prefs).err();
     win.set_version(env!("CARGO_PKG_VERSION").into());
     connect(&win);
@@ -185,9 +190,15 @@ pub fn run(start: Start) -> Result<(), Box<dyn std::error::Error>> {
         filter: String::new(),
         soon: Timer::default(),
         limit: Timer::default(),
+        fitted: false,
     }));
     with(move |u| {
         u.win.set_advanced(u.advanced);
+        u.dress();
+        if !u.prefs.welcomed && u.goto.is_none() && u.query.is_empty() {
+            u.show_welcome();
+        }
+        u.look_for_update();
         if let Some(e) = theme_error {
             u.say(&e, true, false);
         }
@@ -220,6 +231,18 @@ fn connect(win: &MainWindow) {
     a.on_set_number(|i, v| with(move |u| u.set_number(i, v)));
     a.on_set_text(|i, t| with(move |u| u.set(i, t.as_str().into())));
     a.on_set_index(|i, n| with(move |u| u.set_index(i, n as usize)));
+    a.on_window(|b| with(move |u| u.window(&b)));
+    a.on_resized(|| {
+        with(|u| {
+            // Its screen is known once it's shown.
+            if !u.fitted {
+                u.fitted = u.fit();
+            }
+            u.dress();
+        })
+    });
+    a.on_welcome(|what, i| with(move |u| u.welcome(&what, i.max(0) as usize)));
+    a.on_open_update(frame::open_releases);
     a.on_act(|i, what, a, b| with(move |u| u.act(i, &what, a, b)));
     a.on_act_text(|i, what, a, t| with(move |u| u.act_text(i, &what, a, &t)));
     a.on_capture(|i| with(move |u| u.start_capture(i)));
@@ -467,7 +490,16 @@ impl Ui {
         if let Err(e) = theme::apply(&self.win, &prefs) {
             self.say(&e, true, false);
         }
-        self.prefs = prefs;
+        let spoken = std::mem::replace(&mut self.prefs, prefs).language;
+        self.dress();
+        if spoken != self.prefs.language {
+            frame::speak(&self.prefs.language);
+            self.options.clear();
+            self.service.send(Request::Rescan);
+            if self.win.get_welcoming() {
+                self.show_welcome();
+            }
+        }
     }
 
     // ---- navigation ----

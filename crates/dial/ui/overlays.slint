@@ -10,6 +10,7 @@ import { Toggle, Field, SliderBar, SelectButton } from "widgets/controls.slint";
 component Shade inherits Rectangle {
     callback dismiss;
     background: #000000.with-alpha(0.38);
+    border-radius: Theme.corner;
     TouchArea {
         clicked => { root.dismiss(); }
         // Nothing behind may scroll or react.
@@ -397,7 +398,7 @@ export component AboutPanel inherits Rectangle {
         body := VerticalLayout {
             padding: 20px;
             spacing: 12px;
-            Label { text: "Dial " + version; font-weight: Theme.title-weight; font-size: Theme.size * 1.3; }
+            Label { text: "Dial Settings " + version; font-weight: Theme.title-weight; font-size: Theme.size * 1.3; }
             Text { text: summary; color: Theme.dim; font-size: Theme.size; wrap: word-wrap; }
             Rectangle {
                 height: 110px;

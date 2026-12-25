@@ -1,0 +1,50 @@
+# Follows the Plasma color scheme and font. The other themes start from it:
+# whatever a theme leaves out comes from `extends`, or from here.
+#
+# A color is one of:
+#   "#rrggbb"
+#   "kde:Window.BackgroundNormal"    a color of the Plasma scheme
+#   "caelestia:primary"              a color of the Caelestia scheme
+#   "accent", "bg", ...              another color of the theme
+#   "mix(a, b, 0.2)"                 a with 20 % of b
+#   "ink(a)"                         black or white, whichever reads better on a
+# A theme with `light` and `dark` only chooses between two others, by the
+# colors of the desktop: see sistema.toml.
+# With " | " between several, the first one that exists is used.
+name = "Colores del sistema"
+description = "El esquema de colores y la letra de Plasma."
+
+[colors]
+bg = "kde:Window.BackgroundNormal | #202326"
+panel = "mix(bg, surface, 0.5)"
+surface = "kde:View.BackgroundNormal | #141618"
+raised = "mix(bg, text, 0.12)"
+line = "mix(surface, text, 0.14)"
+text = "kde:Window.ForegroundNormal | #fcfcfc"
+dim = "kde:Window.ForegroundInactive | #a1a9b1"
+accent = "kde:Window.DecorationFocus | kde:Selection.BackgroundNormal | #3daee9"
+on-accent = "ink(accent)"
+danger = "kde:Window.ForegroundNegative | #da4453"
+
+[type]
+font = "system"
+size = 0          # px; 0 = the system's
+title-weight = 600
+
+[shape]
+radius = 10
+control-radius = 6
+line-width = 1
+
+[space]
+density = 1.0
+measure = 840     # widest a page gets
+sidebar = 240
+
+[layout]
+nav = "sidebar"   # sidebar | columns | rail
+rows = "cards"    # cards | lines | tiles
+toggle = "switch" # switch | check
+
+[motion]
+ms = 140          # 0 turns animations off

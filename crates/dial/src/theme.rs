@@ -1,18 +1,20 @@
 //! Theme files -> the `Theme` global of the window. The format is explained
-//! in data/themes/sistema.toml.
+//! in data/themes/colores.toml.
 
 use std::collections::{BTreeMap, HashMap};
 use std::path::PathBuf;
 
 use dial_core::backend::kconfig;
 use dial_core::fsutil::expand;
-use dial_core::{data, value};
+use dial_core::{data, tr, value};
 use serde::Deserialize;
 use slint::{Color, ComponentHandle};
 
 use crate::{MainWindow, Theme};
 
-const BASE: &str = "sistema";
+/// Has everything; the others only say what they change.
+const BASE: &str = "colores";
+const DEFAULT: &str = "sistema";
 
 /// What the user chose in Dial's own page (~/.config/dial/dial.toml).
 #[derive(Debug, Clone, PartialEq, Deserialize)]
@@ -27,12 +29,18 @@ pub struct Prefs {
     pub density: String,
     pub accent: String,
     pub advanced: bool,
+    /// "own" or "system".
+    pub titlebar: String,
+    pub language: String,
+    /// The welcome was already seen.
+    pub welcomed: bool,
+    pub updates: bool,
 }
 
 impl Default for Prefs {
     fn default() -> Self {
         Prefs {
-            theme: BASE.into(),
+            theme: DEFAULT.into(),
             scale: 100.0,
             motion: true,
             nav: "auto".into(),
@@ -41,6 +49,10 @@ impl Default for Prefs {
             density: "auto".into(),
             accent: String::new(),
             advanced: false,
+            titlebar: "own".into(),
+            language: "auto".into(),
+            welcomed: false,
+            updates: true,
         }
     }
 }
@@ -60,6 +72,8 @@ struct File {
     #[allow(dead_code)]
     description: String,
     extends: Option<String>,
+    light: Option<String>,
+    dark: Option<String>,
     colors: BTreeMap<String, String>,
     r#type: Type,
     shape: Shape,
@@ -102,6 +116,8 @@ impl File {
             name: self.name,
             description: self.description,
             extends: None,
+            light: None,
+            dark: None,
             colors,
             r#type: self.r#type.over(base.r#type),
             shape: self.shape.over(base.shape),
@@ -133,8 +149,13 @@ fn load(id: &str) -> Result<File, String> {
         let text = std::fs::read_to_string(user_dir().join(&file))
             .ok()
             .or_else(|| data::text(&format!("themes/{file}")))
-            .ok_or_else(|| format!("no existe el tema «{id}»"))?;
-        let t: File = toml::from_str(&text).map_err(|e| format!("tema «{id}»: {}", e.message()))?;
+            .ok_or_else(|| tr!("No existe el tema «{}»", id))?;
+        let t: File = toml::from_str(&text).map_err(|e| tr!("Tema «{}»: {}", id, e.message()))?;
+        if let (Some(light), Some(dark)) = (&t.light, &t.dark) {
+            next = Some(if desktop_is_dark() { dark } else { light }.clone());
+            seen.push(id);
+            continue;
+        }
         if id != BASE {
             next = Some(t.extends.clone().unwrap_or(BASE.into()));
         }
@@ -275,12 +296,23 @@ fn qt_font(t: &str) -> Option<(String, f32)> {
     Some((family, (points * 96.0 / 72.0).round()))
 }
 
+fn kdeglobals() -> kconfig::KDoc {
+    let texts = ["/etc/xdg/kdeglobals", "$XDG_CONFIG_HOME/kdeglobals"]
+        .map(|p| std::fs::read_to_string(expand(p)).unwrap_or_default());
+    kconfig::parse(&texts.join("\n"))
+}
+
+/// By the window color; Plasma leaves it out while its first theme is in use.
+fn desktop_is_dark() -> bool {
+    let kde = kdeglobals();
+    let window = kde.get(&["Colors:Window".to_string()], "BackgroundNormal").and_then(parse);
+    window.map_or_else(
+        || kde.get(&["KDE".to_string()], "LookAndFeelPackage").is_some_and(|t| t.contains("dark")),
+        |c| luminance(c) < 0.18,
+    )
+}
+
 fn palette(defs: BTreeMap<String, String>) -> Palette {
-    let kde = ["/etc/xdg/kdeglobals", "$XDG_CONFIG_HOME/kdeglobals"]
-        .iter()
-        .map(|p| std::fs::read_to_string(expand(p)).unwrap_or_default())
-        .collect::<Vec<_>>()
-        .join("\n");
     let scheme: Option<serde_json::Value> = std::fs::read_to_string(caelestia_scheme())
         .ok()
         .and_then(|t| serde_json::from_str(&t).ok());
@@ -293,7 +325,7 @@ fn palette(defs: BTreeMap<String, String>) -> Palette {
         .collect();
     Palette {
         defs,
-        kde: kconfig::parse(&kde),
+        kde: kdeglobals(),
         caelestia,
     }
 }
@@ -308,7 +340,7 @@ pub fn sample(id: &str) -> Option<[Color; 5]> {
 pub fn apply(win: &MainWindow, prefs: &Prefs) -> Result<(), String> {
     let (t, res) = match load(&prefs.theme) {
         Ok(t) => (t, Ok(())),
-        Err(e) if prefs.theme != BASE => (load(BASE)?, Err(e)),
+        Err(e) if prefs.theme != DEFAULT => (load(DEFAULT)?, Err(e)),
         Err(e) => return Err(e),
     };
     let mut p = palette(t.colors);

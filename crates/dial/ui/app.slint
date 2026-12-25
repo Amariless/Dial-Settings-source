@@ -4,6 +4,7 @@ import { Theme, Icons } from "theme.slint";
 import { Topic, Page, Row, Tile, Cell, Choice, Draft, Actions } from "model.slint";
 import { Icon, Label, Button, ListView } from "widgets/base.slint";
 import { Field } from "widgets/controls.slint";
+import { TitleBar, Welcome } from "frame.slint";
 import { SettingRow } from "row.slint";
 import { TopicList, PageList, PageTabs, SearchBox } from "nav.slint";
 import { Picker, Capture, ColorPicker, Editor, AddPanel, AboutPanel, ConfirmBar, Toast } from "overlays.slint";
@@ -11,14 +12,33 @@ import { Picker, Capture, ColorPicker, Editor, AddPanel, AboutPanel, ConfirmBar,
 export { Theme, Actions, Topic, Page, Row, Tile, Cell, Choice, Draft }
 
 export component MainWindow inherits Window {
-    title: "Dial";
+    title: "Dial Settings";
     preferred-width: 1120px;
     preferred-height: 760px;
     min-width: 520px;
     min-height: 400px;
-    background: Theme.bg;
+    background: own-bar && !root.maximized ? transparent : Theme.bg;
+    no-frame: own-bar;
+    resize-border-width: own-bar && !root.maximized ? 6px : 0px;
+    changed width => { Actions.resized(); }
+    changed maximized => { Actions.resized(); }
     default-font-family: Theme.font;
     default-font-size: Theme.size;
+
+    in property <bool> own-bar: true;
+    in property <[string]> bar-left;
+    in property <[string]> bar-right;
+    // What the content leaves free at the top.
+    property <length> top: own-bar ? Theme.control * 1.1 : 0px;
+    property <length> air: own-bar ? 4px : 12px;
+
+    in property <bool> welcoming;
+    in property <[Tile]> welcome-themes;
+    in property <int> welcome-theme;
+    in property <[string]> languages;
+    in property <int> language;
+    // A newer version, when there is one.
+    in property <string> update;
 
     in property <[Topic]> topics;
     in property <int> topic: 0;
@@ -102,6 +122,10 @@ export component MainWindow inherits Window {
             reject
         }
 
+        Rectangle {
+            background: Theme.bg;
+            border-radius: Theme.corner;
+        }
         // x/y keep the layouts out of their parents' minimum size, so what they
         // show may depend on the width of the window.
         HorizontalLayout {
@@ -112,10 +136,12 @@ export component MainWindow inherits Window {
             side := Rectangle {
                 width: rail ? Theme.control * 1.12 + 26px : Theme.sidebar;
                 background: Theme.panel;
+                border-top-left-radius: Theme.corner;
+                border-bottom-left-radius: Theme.corner;
                 VerticalLayout {
                     x: 0;
                     y: 0;
-                    padding-top: 12px;
+                    padding-top: root.top + air;
                     padding-bottom: 8px;
                     spacing: 10px;
                     if !rail: Rectangle { height: Theme.control * 1.1; }
@@ -123,6 +149,18 @@ export component MainWindow inherits Window {
                         topics: root.topics;
                         current: searching ? -1 : root.topic;
                         icon-only: rail;
+                    }
+                    if update != "": HorizontalLayout {
+                        padding-left: 10px;
+                        padding-right: 10px;
+                        Button {
+                            horizontal-stretch: 1;
+                            on: true;
+                            icon: Icons.above;
+                            hint: @tr("Hay una versión nueva: {}", update);
+                            label: rail ? "" : @tr("Versión {} disponible", update);
+                            clicked => { Actions.open-update(); }
+                        }
                     }
                     HorizontalLayout {
                         padding-left: 10px;
@@ -144,7 +182,7 @@ export component MainWindow inherits Window {
                 width: max(190px, Theme.sidebar * 0.92);
                 background: Theme.nav == "sidebar" ? Theme.bg : Theme.panel;
                 VerticalLayout {
-                    padding-top: rail ? 12px + Theme.control * 1.1 + 10px : 14px;
+                    padding-top: root.top + air + (rail ? Theme.control * 1.1 + 10px : 2px);
                     padding-bottom: 8px;
                     spacing: 10px;
                     if blocks.length == 0: PageList { pages: root.pages; current: root.page; chosen(i) => { Actions.page(i); } }
@@ -155,17 +193,18 @@ export component MainWindow inherits Window {
 
             main := Rectangle {
                 horizontal-stretch: 1;
+                property <bool> tight: self.width < 600px;
                 property <length> side-pad: max(16px, min(36px, self.width * 0.04));
                 property <length> column: min(self.width - side-pad * 2, Theme.measure);
                 VerticalLayout {
                     x: 0;
                     y: 0;
                     // Room for the search box, which has no column of its own here.
-                    if rail && !page-column: Rectangle { height: 12px + Theme.control * 1.1; }
+                    if rail && !page-column: Rectangle { height: root.top + air + Theme.control * 1.1; }
                     head := HorizontalLayout {
                         padding-left: side-pad;
                         padding-right: side-pad;
-                        padding-top: 14px;
+                        padding-top: rail && !page-column ? 14px : root.top + air + 2px;
                         spacing: 8px;
                         VerticalLayout {
                             horizontal-stretch: 1;
@@ -184,9 +223,9 @@ export component MainWindow inherits Window {
                             HorizontalLayout {
                                 spacing: 6px;
                                 if root.has-kde && !searching: Button { quiet: true; icon: Icons.external; hint: @tr("Abrir esta página en KDE"); clicked => { Actions.open-kde(); } }
-                                Button { quiet: true; enabled: root.can-undo; icon: Icons.undo; hint: @tr("Deshacer"); label: narrow ? "" : @tr("Deshacer"); clicked => { Actions.undo(); } }
-                                Button { quiet: true; on: root.editing; icon: Icons.edit; hint: @tr("Ordenar"); label: narrow ? "" : root.editing ? @tr("Listo") : @tr("Ordenar"); clicked => { Actions.toggle-editing(); } }
-                                Button { quiet: true; on: root.advanced; icon: Icons.tune; hint: @tr("Avanzado"); label: narrow ? "" : @tr("Avanzado"); clicked => { Actions.toggle-advanced(); } }
+                                Button { quiet: true; enabled: root.can-undo; icon: Icons.undo; hint: @tr("Deshacer"); label: tight ? "" : @tr("Deshacer"); clicked => { Actions.undo(); } }
+                                Button { quiet: true; on: root.editing; icon: Icons.edit; hint: @tr("Ordenar"); label: tight ? "" : root.editing ? @tr("Listo") : @tr("Ordenar"); clicked => { Actions.toggle-editing(); } }
+                                Button { quiet: true; on: root.advanced; icon: Icons.tune; hint: @tr("Avanzado"); label: tight ? "" : @tr("Avanzado"); clicked => { Actions.toggle-advanced(); } }
                             }
                         }
                     }
@@ -266,11 +305,20 @@ export component MainWindow inherits Window {
         // One search box that moves with the layout, so it never loses focus.
         search := SearchBox {
             x: !rail ? 10px : page-column ? side.width + 10px : side.width + main.side-pad;
-            y: 12px;
+            y: root.top + air;
             width: !rail ? Theme.sidebar - 20px : page-column ? max(190px, Theme.sidebar * 0.92) - 20px : main.column;
             query <=> root.query;
         }
 
+        if own-bar: TitleBar {
+            x: 0;
+            y: 0;
+            width: parent.width;
+            height: root.top;
+            lefts: bar-left;
+            rights: bar-right;
+            maximized: root.maximized;
+        }
         if overlay == "editor": Editor { draft: root.draft; close => { root.overlay = ""; } }
         if overlay == "add": AddPanel { close => { root.overlay = ""; } }
         if overlay == "about": AboutPanel {
@@ -312,6 +360,30 @@ export component MainWindow inherits Window {
             close => { root.overlay = ""; }
         }
         if confirm-seconds > 0: ConfirmBar { what: root.confirm-what; seconds: root.confirm-seconds; }
+        if welcoming: Welcome {
+            themes: welcome-themes;
+            theme: welcome-theme;
+            languages: root.languages;
+            language: root.language;
+            own-bar: root.own-bar;
+            summary: root.summary;
+            top: root.top;
+        }
+        if welcoming && own-bar: TitleBar {
+            x: 0;
+            y: 0;
+            width: parent.width;
+            height: root.top;
+            lefts: bar-left;
+            rights: bar-right;
+            maximized: root.maximized;
+        }
+        // KWin draws no border around a window without its frame.
+        if own-bar && !root.maximized: Rectangle {
+            border-radius: Theme.corner;
+            border-width: 1px;
+            border-color: Theme.text.with-alpha(0.16);
+        }
         Toast {
             room: root.width - 40px;
             x: (root.width - self.width) / 2;

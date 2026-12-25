@@ -5,7 +5,7 @@ use std::io::Write;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 
-use dial_core::Descriptor;
+use dial_core::{Descriptor, tr};
 use dial_core::fsutil::{atomic_write, expand};
 
 fn file(id: &str) -> PathBuf {
@@ -25,7 +25,7 @@ fn parse(text: &str) -> Result<Descriptor, String> {
     let id = &d.app.id;
     let ok = |c: char| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.');
     if id.is_empty() || id.starts_with('.') || !id.chars().all(ok) {
-        return Err("app.id solo puede tener letras sin tilde, números, - y _".into());
+        return Err(tr!("app.id solo puede tener letras sin tilde, números, - y _"));
     }
     match d.problems().as_slice() {
         [] => Ok(d),
@@ -44,19 +44,20 @@ pub fn check(text: &str) -> (String, bool) {
         Err(e) => return (e, false),
     };
     let mut out = match d.setting.len() {
-        1 => format!("{}: un ajuste.", d.app.name),
-        n => format!("{}: {n} ajustes.", d.app.name),
+        1 => tr!("{}: un ajuste.", d.app.name),
+        n => tr!("{}: {} ajustes.", d.app.name, n),
     };
     if file(&d.app.id).exists() {
-        out += " Reemplaza al que ya tenías.";
+        out += " ";
+        out += &tr!("Reemplaza al que ya tenías.");
     }
     let files: BTreeSet<&str> = d.source.iter().filter_map(|s| s.path.as_deref()).collect();
     if !files.is_empty() {
-        out += &format!("\nArchivos: {}", files.into_iter().collect::<Vec<_>>().join(", "));
+        out += &format!("\n{}", tr!("Archivos: {}", files.into_iter().collect::<Vec<_>>().join(", ")));
     }
     let commands = commands(&d);
     if !commands.is_empty() {
-        out += &format!("\nEjecuta: {}", commands.into_iter().collect::<Vec<_>>().join(" · "));
+        out += &format!("\n{}", tr!("Ejecuta: {}", commands.into_iter().collect::<Vec<_>>().join(" · ")));
     }
     (out, true)
 }
@@ -104,6 +105,7 @@ mod tests {
 
     #[test]
     fn commands_are_announced() {
+        dial_core::lang::select(Some("es"));
         let (t, ok) = check(GOOD);
         assert!(ok, "{t}");
         assert!(t.contains("Ejecuta: cat /x"), "{t}");

@@ -1,0 +1,321 @@
+// The window's own title bar and the welcome.
+
+import { Theme, Icons } from "theme.slint";
+import { Tile, Actions } from "model.slint";
+import { Icon, Label, Button, FocusRing } from "widgets/base.slint";
+import { Mock } from "views.slint";
+
+component WindowButton inherits Rectangle {
+    in property <string> kind;   // KDE's letters: M I A X _
+    in property <bool> maximized;
+    property <bool> closes: kind == "X";
+    width: kind == "_" ? 10px : Theme.control * 1.05;
+    height: Theme.control * 0.95;
+    border-radius: Theme.control-radius;
+    background: t.pressed ? (closes ? Theme.danger : Theme.pressed) : t.has-hover ? (closes ? Theme.danger.with-alpha(0.85) : Theme.hover) : transparent;
+    accessible-role: button;
+    accessible-label: closes ? @tr("Cerrar") : kind == "I" ? @tr("Minimizar") : maximized ? @tr("Restaurar") : @tr("Maximizar");
+    accessible-action-default => { Actions.window(kind); }
+    if kind != "_": Icon {
+        source: kind == "X" ? Icons.close : kind == "I" ? Icons.minus : kind == "M" ? Icons.dial : maximized ? Icons.restore : Icons.maximize;
+        side: round(Theme.size * 1.15 / 1px) * 1px;
+        tint: closes && (t.has-hover || t.pressed) ? Theme.surface : kind == "M" ? Theme.accent : Theme.dim;
+    }
+    t := TouchArea {
+        enabled: kind != "_" && kind != "M";
+        clicked => { Actions.window(kind); }
+    }
+}
+
+// Empty parts of it move the window.
+export component TitleBar inherits Rectangle {
+    in property <[string]> lefts;
+    in property <[string]> rights;
+    in property <bool> maximized;
+    WindowMoveArea {
+        TouchArea { double-clicked => { Actions.window("A"); } }
+    }
+    HorizontalLayout {
+        x: 0;
+        width: parent.width;
+        padding-left: 6px;
+        padding-right: 6px;
+        VerticalLayout {
+            alignment: center;
+            HorizontalLayout {
+                spacing: 1px;
+                for k in lefts: WindowButton { kind: k; maximized: root.maximized; }
+            }
+        }
+        Rectangle { horizontal-stretch: 1; }
+        VerticalLayout {
+            alignment: center;
+            HorizontalLayout {
+                spacing: 1px;
+                for k in rights: WindowButton { kind: k; maximized: root.maximized; }
+            }
+        }
+    }
+}
+
+// The knob of the icon. It turns with the wheel, like a real one.
+component Knob inherits Rectangle {
+    in property <int> steps;
+    in property <int> at;
+    callback turn(int);
+    property <float> side: min(self.width, self.height) / 1px;
+    property <angle> sweep: 270deg / max(1, steps - 1);
+    property <angle> hand: -135deg + at * sweep;
+    animate hand { duration: Theme.motion * 3; easing: ease-out-back; }
+
+    for i in steps: Rectangle {
+        property <angle> a: -135deg + i * sweep;
+        property <length> r: side * 0.44 * 1px;
+        width: i == at ? side * 0.045 * 1px : side * 0.028 * 1px;
+        height: self.width;
+        border-radius: self.width / 2;
+        x: parent.width / 2 + sin(a) * r - self.width / 2;
+        y: parent.height / 2 - cos(a) * r - self.height / 2;
+        background: i == at ? Theme.accent : Theme.dim.with-alpha(0.5);
+        animate width, background { duration: Theme.motion * 2; }
+    }
+    Rectangle {
+        width: side * 0.7 * 1px;
+        height: self.width;
+        border-radius: self.width / 2;
+        background: Theme.raised;
+        border-width: Theme.line-width;
+        border-color: Theme.line;
+        drop-shadow-blur: side * 0.09 * 1px;
+        drop-shadow-offset-y: side * 0.035 * 1px;
+        drop-shadow-color: #000000.with-alpha(0.28);
+    }
+    Rectangle {
+        width: side * 0.56 * 1px;
+        height: self.width;
+        border-radius: self.width / 2;
+        background: Theme.surface;
+    }
+    Rectangle {
+        property <length> r: side * 0.185 * 1px;
+        width: side * 0.05 * 1px;
+        height: side * 0.15 * 1px;
+        border-radius: self.width / 2;
+        x: parent.width / 2 + sin(hand) * r - self.width / 2;
+        y: parent.height / 2 - cos(hand) * r - self.height / 2;
+        transform-rotation: hand;
+        background: Theme.accent;
+    }
+    TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.turn(mod(at + 1, steps)); }
+        scroll-event(e) => {
+            root.turn(clamp(at + (e.delta-y < 0 ? 1 : -1), 0, steps - 1));
+            accept
+        }
+    }
+}
+
+component Question inherits VerticalLayout {
+    in property <string> text;
+    spacing: 8px;
+    Label { text: root.text; font-weight: 600; }
+    @children
+}
+
+component Option inherits Rectangle {
+    in property <string> label;
+    in property <bool> on;
+    callback clicked;
+    height: Theme.control;
+    border-radius: Theme.control-radius;
+    background: on ? Theme.accent : t.has-hover ? Theme.pressed : Theme.raised;
+    accessible-role: radio-button;
+    accessible-label: label;
+    accessible-checked: on;
+    accessible-action-default => { root.clicked(); }
+    HorizontalLayout {
+        alignment: center;
+        padding-left: 8px;
+        padding-right: 8px;
+        Label { text: label; color: on ? Theme.on-accent : Theme.text; }
+    }
+    t := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+    fs := FocusScope {
+        focus-on-click: false;
+        key-pressed(e) => {
+            if (e.text == " " || e.text == Key.Return) {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+        FocusRing { shown: fs.has-focus; }
+    }
+}
+
+export component Welcome inherits Rectangle {
+    in property <[Tile]> themes;
+    in property <int> theme;
+    in property <[string]> languages;
+    in property <int> language;
+    in property <bool> own-bar;
+    in property <string> summary;
+    in property <length> top;
+    property <bool> wide: self.width >= 780px;
+    background: Theme.bg;
+    border-radius: Theme.corner;
+    TouchArea { }
+
+    if wide: Rectangle {
+        x: 0;
+        width: 38%;
+        background: Theme.panel;
+        border-top-left-radius: Theme.corner;
+        border-bottom-left-radius: Theme.corner;
+        VerticalLayout {
+            alignment: center;
+            spacing: 18px;
+            padding: 24px;
+            HorizontalLayout {
+                alignment: center;
+                Knob {
+                    width: min(300px, root.width * 0.3, root.height * 0.52);
+                    height: self.width;
+                    steps: themes.length;
+                    at: root.theme;
+                    turn(i) => { Actions.welcome("theme", i); }
+                }
+            }
+            Text {
+                text: "Dial Settings";
+                horizontal-alignment: center;
+                color: Theme.text;
+                font-size: Theme.size * 1.9;
+                font-weight: Theme.title-weight;
+            }
+            Text {
+                text: summary;
+                horizontal-alignment: center;
+                color: Theme.dim;
+                font-size: Theme.size;
+                wrap: word-wrap;
+            }
+        }
+    }
+    flick := Flickable {
+        x: wide ? parent.width * 0.38 : 0px;
+        y: root.top;
+        width: parent.width - self.x;
+        height: parent.height - root.top;
+        content-height: max(self.height, body.preferred-height);
+        content-width: self.width;
+        body := VerticalLayout {
+            width: flick.width;
+            height: max(self.preferred-height, flick.height);
+            alignment: center;
+            padding: 28px;
+            spacing: 24px;
+            property <length> room: flick.width - 56px;
+            Text {
+                text: @tr("Déjalo a tu gusto");
+                color: Theme.text;
+                font-size: Theme.size * 1.55;
+                font-weight: Theme.title-weight;
+            }
+            Question {
+                text: @tr("Tema");
+                grid := Rectangle {
+                    property <int> columns: max(2, floor((body.room + 10px) / (Theme.size * 10)));
+                    property <length> cell: (body.room - 10px * (columns - 1)) / columns;
+                    property <length> art: round(cell * 0.5 / 1px) * 1px;
+                    property <length> line: art + Theme.small * 1.5 + 14px;
+                    height: ceil(themes.length / columns) * line - 4px;
+                    for tile[i] in themes: Rectangle {
+                        x: mod(i, grid.columns) * (grid.cell + 10px);
+                        y: floor(i / grid.columns) * grid.line;
+                        width: grid.cell;
+                        height: grid.line;
+                        accessible-role: radio-button;
+                        accessible-label: tile.label;
+                        accessible-checked: i == root.theme;
+                        accessible-action-default => { Actions.welcome("theme", i); }
+                        Rectangle {
+                            y: 0;
+                            height: grid.art;
+                            border-radius: Theme.control-radius + 2px;
+                            clip: true;
+                            Mock { tile: tile; }
+                        }
+                        Rectangle {
+                            y: 0;
+                            height: grid.art;
+                            border-radius: Theme.control-radius + 2px;
+                            border-width: i == root.theme || pick.has-hover ? 2px : Theme.line-width;
+                            border-color: i == root.theme ? Theme.accent : pick.has-hover ? Theme.dim : Theme.line;
+                        }
+                        Text {
+                            x: 2px;
+                            y: grid.art + 4px;
+                            width: parent.width - 4px;
+                            text: tile.label;
+                            overflow: elide;
+                            color: i == root.theme ? Theme.text : Theme.dim;
+                            font-size: Theme.small;
+                            font-weight: i == root.theme ? 600 : 400;
+                        }
+                        pick := TouchArea { mouse-cursor: pointer; clicked => { Actions.welcome("theme", i); } }
+                        fs := FocusScope {
+                            y: 0;
+                            height: grid.art;
+                            focus-on-click: false;
+                            key-pressed(e) => {
+                                if (e.text == " " || e.text == Key.Return) {
+                                    Actions.welcome("theme", i);
+                                    return accept;
+                                }
+                                reject
+                            }
+                            FocusRing { shown: fs.has-focus; }
+                        }
+                    }
+                }
+            }
+            Question {
+                text: @tr("Idioma");
+                langs := Rectangle {
+                    property <int> columns: body.room > 600px ? 7 : 4;
+                    property <length> cell: (body.room - 6px * (columns - 1)) / columns;
+                    height: ceil(languages.length / columns) * (Theme.control + 6px) - 6px;
+                    for name[i] in languages: Option {
+                        x: mod(i, langs.columns) * (langs.cell + 6px);
+                        y: floor(i / langs.columns) * (Theme.control + 6px);
+                        width: langs.cell;
+                        label: i == 0 ? @tr("Automático") : name;
+                        on: i == root.language;
+                        clicked => { Actions.welcome("language", i); }
+                    }
+                }
+            }
+            Question {
+                text: @tr("Barra de título");
+                HorizontalLayout {
+                    alignment: start;
+                    spacing: 6px;
+                    Option { label: @tr("La de Dial, con el tema"); on: own-bar; clicked => { Actions.welcome("titlebar", 0); } }
+                    Option { label: @tr("La del sistema"); on: !own-bar; clicked => { Actions.welcome("titlebar", 1); } }
+                }
+            }
+            Text {
+                text: @tr("Antes de cada cambio se guarda una copia, y todo se puede deshacer. Esto también se cambia luego, en la sección Dial.");
+                color: Theme.dim;
+                font-size: Theme.size;
+                wrap: word-wrap;
+            }
+            HorizontalLayout {
+                alignment: start;
+                Button { label: @tr("Ver los ajustes"); primary: true; clicked => { Actions.welcome("done", 0); } }
+            }
+        }
+    }
+}

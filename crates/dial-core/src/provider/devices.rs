@@ -10,6 +10,7 @@ use crate::backend::{command, dbus, kconfig};
 use crate::descriptor::*;
 use crate::fsutil::expand;
 use crate::options::{self, ini_name};
+use crate::tr;
 
 fn run(parts: &[&str]) -> Option<String> {
     command::run(&argv(parts), command::READ_TIMEOUT).ok()
@@ -66,7 +67,7 @@ pub fn screens() -> Vec<Descriptor> {
         let new = |id: &str, title: &str, kind, pattern, confirm: bool| Setting {
             id: format!("{name}.{id}"),
             title: title.into(),
-            section: Some(format!("Pantalla {name}")),
+            section: Some(tr!("Pantalla {}", name)),
             kind,
             read: Some(argv(&read)),
             pattern,

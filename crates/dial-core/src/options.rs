@@ -347,7 +347,7 @@ fn builtin(name: &str, arg: &str, out: &mut BTreeMap<String, String>) -> Result<
                     .into_owned();
                 let doc: Option<toml::Table> = toml::from_str(&text).ok();
                 let label = doc.and_then(|t| Some(t.get("name")?.as_str()?.to_string()));
-                add(id.clone(), label.unwrap_or(id));
+                add(id.clone(), label.map_or(id, |l| crate::lang::t(&l)));
             }
         }
         "audio-sinks" | "audio-sources" => {

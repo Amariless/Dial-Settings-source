@@ -3,31 +3,48 @@
 
 use std::collections::HashMap;
 use std::path::Path;
-use std::sync::OnceLock;
+use std::sync::RwLock;
+
+static LANGS: RwLock<Option<&'static [String]>> = RwLock::new(None);
 
 /// Language candidates, most specific first: ["es_CO", "es"].
 pub fn languages() -> &'static [String] {
-    static LANGS: OnceLock<Vec<String>> = OnceLock::new();
-    LANGS.get_or_init(|| {
-        let raw = ["LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"]
-            .iter()
-            .filter_map(|v| std::env::var(v).ok())
-            .find(|v| !v.is_empty())
-            .unwrap_or_default();
-        let mut out: Vec<String> = Vec::new();
-        for l in raw.split(':') {
-            let l = l.split(['.', '@']).next().unwrap_or("");
-            if l.starts_with("en") || l == "C" || l == "POSIX" {
-                break; // sources are in English: nothing to look up
-            }
-            for c in [l, l.split('_').next().unwrap_or(l)] {
-                if !c.is_empty() && !out.iter().any(|x| x == c) {
-                    out.push(c.to_string());
-                }
+    if let Some(l) = *LANGS.read().unwrap() {
+        return l;
+    }
+    let raw = ["LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"]
+        .iter()
+        .filter_map(|v| std::env::var(v).ok())
+        .find(|v| !v.is_empty())
+        .unwrap_or_default();
+    set(&raw)
+}
+
+/// `None` follows the system.
+pub fn select(code: Option<&str>) {
+    match code {
+        Some(c) => drop(set(c)),
+        None => *LANGS.write().unwrap() = None,
+    }
+}
+
+fn set(list: &str) -> &'static [String] {
+    let mut out: Vec<String> = Vec::new();
+    for l in list.split(':') {
+        let l = l.split(['.', '@']).next().unwrap_or("");
+        if l.starts_with("en") || l == "C" || l == "POSIX" {
+            break; // sources are in English: nothing to look up
+        }
+        for c in [l, l.split('_').next().unwrap_or(l)] {
+            if !c.is_empty() && !out.iter().any(|x| x == c) {
+                out.push(c.to_string());
             }
         }
-        out
-    })
+    }
+    // A few words each time the user picks another language.
+    let out: &'static [String] = out.leak();
+    *LANGS.write().unwrap() = Some(out);
+    out
 }
 
 /// Picks `key[lang]` from a lookup function, falling back to `key`.

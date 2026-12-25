@@ -17,6 +17,8 @@ export global Theme {
     // Shape
     in property <length> radius: 10px;
     in property <length> control-radius: 7px;
+    // Of the window: 0 when something else frames it.
+    in property <length> corner;
     in property <length> line-width: 1px;
 
     // Type
@@ -82,5 +84,6 @@ export global Icons {
     out property <image> shade: @image-url("icons/shade.svg");
     out property <image> star: @image-url("icons/star.svg");
     out property <image> power: @image-url("icons/power.svg");
+    out property <image> dial: @image-url("icons/dial.svg");
     out property <image> copy: @image-url("icons/copy.svg");
 }
